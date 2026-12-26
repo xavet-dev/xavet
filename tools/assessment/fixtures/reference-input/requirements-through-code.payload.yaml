@@ -1,0 +1,1663 @@
+# GENERATED -- do not hand-edit. Produced by running the real
+# `build_reference_input_package(...)` pipeline
+# (tools/assessment/reference_input_builder.py) against the real, committed
+# reference/epb fact-manifest.yaml/reference-project-contract.yaml and this
+# SUT-profile fixture (tools/assessment/fixtures/sut-profiles/), per
+# docs/plans/20260724-m2b2-reference-input-package-and-manifest.md (Task 4).
+# Re-running the pipeline against an unmodified checkout reproduces this file
+# byte-for-byte -- see
+# tools/assessment/tests/test_reference_input_builder_epb.py's drift test.
+#
+reference_id: epb
+version: 4.0.0
+entries:
+- canonical_id: architecture:component:authored/EpbCtrl
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: EpbCtrl
+    provenance: authored
+    note: AUTHORED -- not part of the public AUTOSAR AI specification; added for v1
+      golden-reference behavior modeling. Independently reviewed and TRUSTED as of
+      revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent
+      review & sign-off"). The public AI-Specification does not contain a concrete
+      Epb ATOMIC-SW-COMPONENT-TYPE (see reference/epb/PROVENANCE.md, "What the extraction
+      actually found"); this component-type definition exists solely to host the v1
+      internal-behavior (runnable/event) modeling and the new EpbSwitchPos/EpbActrDiagRaw
+      raw-input ports below. It does not restate or duplicate the extracted/provided
+      ports from Epb_ConfigI.arxml (EpbActrFltSt, EpbActrMod, EpbActrTq, EpbBtnCtrlSt,
+      EpbDrvrActvnIndcn, EpbActvn, OperMod, PrkgBrkAppldIndcn, SsmReqTypToEpb, SsmStToEpb,
+      VehBrkTqGrdtReqToEpb, VehBrkTqReqToEpb, VehHldSt, BodyPitchAgAbsltEstimd) --
+      those remain owned by the extracted subset; this file only adds what upstream
+      does not define.
+    ports:
+    - EpbSwitchPos
+    - EpbActrDiagRaw
+    kind: APPLICATION-SW-COMPONENT-TYPE
+  content_digest: sha256:f4831a5b9603cab31f4789d09f8afdf47da4107ac4c8cbc3de7d28f9ef1c4536
+- canonical_id: architecture:component:extracted/Chassis
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: Chassis
+    provenance: extracted
+    note: 'Derived composition: Upstream names it only as unstructured ELEMENT-REF
+      text in the Chassis collection (BASE=SwComponentTypes_Example, a non-public
+      package), as the one composition whose short name prefixes every Epb connector
+      reference (''Chassis''/<connector>). Its prototypes and connectors are derived
+      from that connector text; its own ports are the delegation connectors'' outer
+      ports.'
+    ports:
+    - EpbActvn
+    - EpbDrvrActvnIndcn
+    - OperMod
+    kind: COMPOSITION-SW-COMPONENT-TYPE
+  content_digest: sha256:a7abc8bf21800e9014f2bbfe5d728b44d4d6c0104dffd26f1ab3437385a589d8
+- canonical_id: architecture:component:extracted/Epb
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: Epb
+    provenance: extracted
+    note: 'Derived component type: Upstream names it only as unstructured ELEMENT-REF
+      text in the Chassis collection (BASE=SwComponentTypes_Example, a non-public
+      package), with DEST=COMPOSITION-SW-COMPONENT-TYPE, which is why it is emitted
+      as that kind. Its port prototypes are derived from the connector text that names
+      them; no inner components or connectors are stated because upstream states none.'
+    ports:
+    - BodyPitchAgAbsltEstimd
+    - EpbActrFltSt
+    - EpbActrMod
+    - EpbActrTq
+    - EpbActvn
+    - EpbBtnCtrlSt
+    - EpbDrvrActvnIndcn
+    - OperMod
+    - PrkgBrkAppldIndcn
+    - SsmReqTypToEpb
+    - SsmStToEpb
+    - VehBrkTqGrdtReqToEpb
+    - VehBrkTqReqToEpb
+    - VehHldSt
+    kind: COMPOSITION-SW-COMPONENT-TYPE
+  content_digest: sha256:40f33ee5e45ac5d2bf6bf3d0611da11fb95a01915f0d5348ae664938a3939d51
+- canonical_id: architecture:component:extracted/Ssm
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: Ssm
+    provenance: extracted
+    note: 'Derived component type: Upstream names it only as unstructured ELEMENT-REF
+      text in the Chassis collection (BASE=SwComponentTypes_Example, a non-public
+      package), with DEST=COMPOSITION-SW-COMPONENT-TYPE, which is why it is emitted
+      as that kind. Its port prototypes are derived from the connector text that names
+      them; no inner components or connectors are stated because upstream states none.'
+    ports:
+    - EpbActrFltSt
+    - EpbActrMod
+    - EpbActrTq
+    - EpbBtnCtrlSt
+    - PrkgBrkAppldIndcn
+    - SsmReqTypToEpb
+    - SsmStToEpb
+    - VehBrkTqGrdtReqToEpb
+    - VehBrkTqReqToEpb
+    - VehHldSt
+    kind: COMPOSITION-SW-COMPONENT-TYPE
+  content_digest: sha256:d129fc041200fdf0d08b5af5fad5f32b7c6181ea96920009d3c8005d6da34f20
+- canonical_id: architecture:component:extracted/Susp
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: Susp
+    provenance: extracted
+    note: 'Derived component type: Upstream names it only as unstructured ELEMENT-REF
+      text in the Chassis collection (BASE=SwComponentTypes_Example, a non-public
+      package), with DEST=COMPOSITION-SW-COMPONENT-TYPE, which is why it is emitted
+      as that kind. Its port prototypes are derived from the connector text that names
+      them; no inner components or connectors are stated because upstream states none.'
+    ports:
+    - BodyPitchAgAbsltEstimd
+    kind: COMPOSITION-SW-COMPONENT-TYPE
+  content_digest: sha256:ed5c3c5b3726a4286f90bca2a98c98df22630b0fb7e477cc15bf332777c70e8b
+- canonical_id: behavior:behavior-state:Appld
+  layer: behavior
+  fact_kind: behavior-state
+  nodes:
+  - Appld
+  content_digest: sha256:a0d6e2fd97c8bea4d5757d153c016d26d7b6a0925dbd69e59631bce84b55caae
+- canonical_id: behavior:behavior-state:DurgApply
+  layer: behavior
+  fact_kind: behavior-state
+  nodes:
+  - DurgApply
+  content_digest: sha256:9e37aef29e057b9e8e7b7ca69dedd240648f7df1a2944d60444fd815416ddba3
+- canonical_id: behavior:behavior-state:DurgRels
+  layer: behavior
+  fact_kind: behavior-state
+  nodes:
+  - DurgRels
+  content_digest: sha256:1d448b888cef2542880f52b26d3588b65934b62839386d743b9b3370f7a1384f
+- canonical_id: behavior:behavior-state:Reld
+  layer: behavior
+  fact_kind: behavior-state
+  nodes:
+  - Reld
+  content_digest: sha256:57615953096f552e4f0e559ad91fc9456585825b93a64787c043e3b4b178f2ca
+- canonical_id: implementation:contract:epb_init
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_init
+    symbol: Epb_Init
+    signature: void Epb_Init(Epb_State *state)
+    preconditions:
+    - state points to a caller-allocated Epb_State; any prior contents are ignored
+      and overwritten
+    postconditions:
+    - state->current_state == Reld (behavior.yaml initial_state)
+    - state->ticks_in_state == 0
+    behavior_ref: Reld
+  content_digest: sha256:07434eea9156f7097b0d4e905c6b2b5eddccef52343cee642a882efe4e59accc
+- canonical_id: implementation:contract:epb_tick_activation_gating
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_activation_gating
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - inputs->EpbActvn is a valid DevSt4 value ({Off, On, Err})
+    postconditions:
+    - while inputs->EpbActvn is Off or Err, the manual_apply, manual_release, and
+      auto_apply guards are false (each requires EpbActvn == On) so none of them is
+      performed this call, irrespective of EpbSwitchPos, VehHldSt, or OperMod (REQ-EPB-006)
+    - an in-progress DurgApply/DurgRels transient already committed on a prior call
+      is NOT gated by EpbActvn -- apply_transient_complete/release_transient_complete
+      are unaffected by EpbActvn (REQ-EPB-006 constrains initiating a new manual/auto-apply
+      transition, not completing a motion already commanded)
+    port_ref: EpbActvn
+  content_digest: sha256:18c7f9521c6a43aefc4bff96fdef3e4c6a958f60a86be12914deaa1fe6eeca4c
+- canonical_id: implementation:contract:epb_tick_apply_transient_complete
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_apply_transient_complete
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - state->current_state and every field of *inputs are valid enum values within
+      their declared domains
+    - state->current_state == DurgApply
+    postconditions:
+    - 'if state->ticks_in_state >= 3 (behavior_semantics.yaml transient_states.DurgApply.completion.ticks)
+      AND inputs->EpbActrDiagRaw == Nominal, this call performs apply_transient_complete
+      (DurgApply -> Appld) and *outputs matches state_outputs.Appld (EpbActrMod=Appld,
+      EpbActrFltSt=NoFlt, EpbBtnCtrlSt=Actvd, EpbDrvrActvnIndcn=On) -- Resolution
+      5: entry set state->ticks_in_state = 1, so ticks 1/2/3 report DurgApply on EpbActrMod
+      and this transition fires at the START of evaluation on tick 4 (once ticks_in_state
+      >= 3 is satisfied), with tick 4''s outputs already reflecting the completed
+      Appld state, not DurgApply; the 3-tick / 30ms duration is a deliberately abstracted
+      oracle value for v1, not a claim about real EPB actuator apply-travel time (see
+      behavior_semantics.yaml transient_states.DurgApply.description for the full
+      rationale)'
+    - 'if inputs->EpbActrDiagRaw == Fault (regardless of state->ticks_in_state, including
+      mid-transient), this call performs no transition: state->current_state remains
+      DurgApply and state->ticks_in_state is left UNCHANGED -- frozen at exactly its
+      current value, neither incremented nor reset (Resolution 2/5, behavior_semantics.yaml
+      fault_recovery.policy); *outputs->EpbActrFltSt == Flt while EpbActrMod/EpbBtnCtrlSt/EpbDrvrActvnIndcn
+      continue to match state_outputs.DurgApply unchanged -- see epb_tick_fault_handling
+      for the full freeze contract'
+    - otherwise (inputs->EpbActrDiagRaw == Nominal and state->ticks_in_state < 3),
+      state->current_state remains DurgApply, state->ticks_in_state is incremented
+      by exactly 1, and *outputs matches state_outputs.DurgApply
+    behavior_ref: apply_transient_complete
+  content_digest: sha256:603430cf17f162002179db9f0b2a12fa5ac464f2e24a68d39deb722a8703a895
+- canonical_id: implementation:contract:epb_tick_auto_apply
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_auto_apply
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - state->current_state and every field of *inputs are valid enum values within
+      their declared domains
+    - state->current_state == Reld
+    postconditions:
+    - if inputs->EpbSwitchPos == Neutral AND inputs->EpbActvn == On AND inputs->EpbActrDiagRaw
+      == Nominal AND inputs->VehHldSt == VehHldByEsc AND behavior_semantics.yaml oper_mod.literals[inputs->OperMod]
+      == "ignition-off-eligible", this call performs auto_apply (Reld -> DurgApply),
+      sets state->ticks_in_state = 1 (Resolution 5 entry semantics), and *outputs
+      matches state_outputs.DurgApply
+    - 'Resolution 3 (narrowed auto-apply, replaces the pre-remediation `VehHldSt !=
+      NoVehHld` catch-all): inputs->VehHldSt must equal exactly VehHldByEsc -- a genuine,
+      coordinated ESC-to-EPB hold handoff. inputs->VehHldSt == VehHldByEpb must NEVER
+      satisfy this guard (it would be circular: EPB would be triggering off a hold
+      it already owns); inputs->VehHldSt == NoVehHld also does not satisfy it'
+    - if inputs->EpbActvn is Off or Err, this call does not perform auto_apply regardless
+      of EpbSwitchPos/VehHldSt/OperMod (REQ-EPB-006); state is held
+    - if inputs->EpbActrDiagRaw == Fault, this call does not perform auto_apply regardless
+      of EpbSwitchPos/EpbActvn/VehHldSt/OperMod (Resolution 2, REQ-EPB-005); state
+      is held -- see epb_tick_fault_handling for the full freeze contract
+    - auto_apply goes through the same DurgApply transient as a manual apply -- no
+      direct Reld -> Appld fast path exists in v1
+    - general parked/standstill auto-apply from any other motion/standstill stimulus
+      is explicitly deferred to v2 and is not implemented by this contract (Resolution
+      3, REQ-EPB-004)
+    behavior_ref: auto_apply
+  content_digest: sha256:e846b5f1834db7bf9562ebea57cddc1fa4219418cebe65eb9bc39006f0e51519
+- canonical_id: implementation:contract:epb_tick_fault_handling
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_fault_handling
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - state->current_state and every field of *inputs are valid enum values within
+      their declared domains
+    - inputs->EpbActrDiagRaw == Fault
+    postconditions:
+    - 'regardless of state->current_state (Reld, DurgApply, Appld, or DurgRels) and
+      regardless of whether an auto-apply or manual-request guard would otherwise
+      also be true this tick, every transition declared in behavior.yaml requires
+      "EpbActrDiagRaw == Nominal" as one of its guard conditions, so none can fire
+      this call (Resolution 2: fail-FROZEN, not fail-LOCKED -- there is no fault-category
+      transition or fault_from_* id in v1 any more); this call performs no state transition
+      of any kind and state->current_state is left unchanged'
+    - 'state->ticks_in_state is left UNCHANGED this call -- neither advanced nor reset
+      -- including when state->current_state is DurgApply or DurgRels mid-transient
+      (behavior_semantics.yaml fault_recovery.policy: ticks_in_state_change: none)'
+    - '*outputs->EpbActrFltSt == Flt (fault_recovery.outputs); *outputs->EpbActrMod,
+      *outputs->EpbBtnCtrlSt, and *outputs->EpbDrvrActvnIndcn continue to equal state_outputs[state->current_state]
+      for whichever state is currently held, UNCHANGED -- EpbActrFltSt is the ONLY
+      output forced/overridden while faulted (Resolution 2: ''EpbActrFltSt = Flt is
+      the only signal communicating trouble -- no other output implies a position
+      was reached or lost that wasn''t genuinely confirmed'')'
+    - no manual_apply / manual_release / auto_apply / transient-completion transition
+      is performed this call while inputs->EpbActrDiagRaw == Fault (REQ-EPB-005);
+      such a request arriving while faulted is ignored outright, not queued for later
+    - when inputs->EpbActrDiagRaw returns to Nominal on a later call, normal guard
+      evaluation (auto-apply, manual-request, transient-completion) resumes on that
+      next call from exactly the frozen state->current_state and state->ticks_in_state
+      value -- a paused mid-transient tick count resumes counting from where it was
+      frozen, it does NOT restart at 1 -- with no separate recovery transition of
+      any kind (fault_recovery.condition, fault_recovery.policy.resume_on_clear)
+    behavior_ref: fault_freeze
+  content_digest: sha256:2abc72b593fb205392761d88b870a140b256cf13c3f09ebc4e02923fbba4ece2
+- canonical_id: implementation:contract:epb_tick_manual_apply
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_manual_apply
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - state->current_state and every field of *inputs are valid enum values within
+      their declared domains (see the shared-types block above)
+    - state->current_state == Reld
+    postconditions:
+    - 'if inputs->EpbSwitchPos == ApplyPull AND inputs->EpbActvn == On AND inputs->EpbActrDiagRaw
+      == Nominal, this call performs the manual_apply transition (Reld -> DurgApply),
+      sets state->ticks_in_state = 1 (Resolution 5: the entry tick itself counts as
+      tick 1 of the transient, NOT 0 -- see behavior_semantics.yaml transient_states.DurgApply),
+      and *outputs matches behavior_semantics.yaml state_outputs.DurgApply (EpbActrMod=DurgApply,
+      EpbActrFltSt=NoFlt, EpbBtnCtrlSt=ApplyReq, EpbDrvrActvnIndcn=On)'
+    - if inputs->EpbActvn is Off or Err, this call does not perform manual_apply regardless
+      of EpbSwitchPos (REQ-EPB-006); state is held
+    - if inputs->EpbActrDiagRaw == Fault, this call does not perform manual_apply
+      regardless of EpbSwitchPos/EpbActvn (Resolution 2, REQ-EPB-005); state is held
+      -- see epb_tick_fault_handling for the full freeze contract
+    behavior_ref: manual_apply
+  content_digest: sha256:00fbfc88acc962bf556edd5090a1d049c496dcc7f270b57dcaabe136f1e4a5c8
+- canonical_id: implementation:contract:epb_tick_manual_release
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_manual_release
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - state->current_state and every field of *inputs are valid enum values within
+      their declared domains
+    - state->current_state == Appld
+    postconditions:
+    - if inputs->EpbSwitchPos == ReleasePush AND inputs->EpbActvn == On AND inputs->EpbActrDiagRaw
+      == Nominal, this call performs the manual_release transition (Appld -> DurgRels),
+      sets state->ticks_in_state = 1 (Resolution 5 entry semantics -- entry tick counts
+      as tick 1, NOT 0), and *outputs matches state_outputs.DurgRels (EpbActrMod=DurgRels,
+      EpbActrFltSt=NoFlt, EpbBtnCtrlSt=RelsReq, EpbDrvrActvnIndcn=On)
+    - if inputs->EpbActvn is Off or Err, this call does not perform manual_release
+      regardless of EpbSwitchPos (REQ-EPB-006); state is held
+    - if inputs->EpbActrDiagRaw == Fault, this call does not perform manual_release
+      regardless of EpbSwitchPos/EpbActvn (Resolution 2, REQ-EPB-005); state is held
+      -- see epb_tick_fault_handling for the full freeze contract
+    - this manual release path implements none of the brake-pedal / ignition-mode
+      / seatbelt / door / incline / vehicle-motion interlocks a production release
+      path would need -- explicitly out of v1 scope (Resolution 1; not a claim of
+      production-complete release safety logic)
+    behavior_ref: manual_release
+  content_digest: sha256:1388ea19388162da64fe256e5ded39f8146d75864ce21d75f9ea24332cc6508d
+- canonical_id: implementation:contract:epb_tick_output_actr_mod
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_output_actr_mod
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - outputs points to a caller-allocated Epb_TickOutputs to be written by this call
+    postconditions:
+    - outputs->EpbActrMod always equals state->current_state after this call's at
+      most-one transition, and is always one of {Reld, DurgApply, Appld, DurgRels}
+      (BrkgCtrlDyn is a valid BrkActrMod1 literal structurally but is never emitted
+      in v1)
+    - while inputs->EpbActrDiagRaw == Fault this call, no transition is performed
+      (Resolution 2), so outputs->EpbActrMod simply continues to equal the frozen
+      state->current_state unchanged -- it is not overridden or forced to any particular
+      value by the fault path (only EpbActrFltSt is forced, see epb_tick_output_fault_status)
+    port_ref: EpbActrMod
+  content_digest: sha256:c70c93d43dbe520b0c9dbb5d9312d54aa09ed62ee692f4b10fb5096887d0adb4
+- canonical_id: implementation:contract:epb_tick_output_btn_ctrl_st
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_output_btn_ctrl_st
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - outputs points to a caller-allocated Epb_TickOutputs to be written by this call
+    postconditions:
+    - 'outputs->EpbBtnCtrlSt follows state_outputs by resulting/held state: Reld ->
+      NoReq, DurgApply -> ApplyReq, Appld -> Actvd, DurgRels -> RelsReq'
+    - 'this mapping holds even while inputs->EpbActrDiagRaw == Fault this call: per
+      Resolution 2, EpbActrFltSt is the only output forced/overridden during a fault
+      (fault_recovery.outputs) -- outputs->EpbBtnCtrlSt continues to reflect the frozen
+      state''s normal state_outputs value unchanged, it is NOT forced to Ukwn (this
+      replaces the pre-remediation fail-locked rule that forced all 4 outputs to a
+      common fault_recovery.outputs set)'
+    port_ref: EpbBtnCtrlSt
+  content_digest: sha256:8d8793e2bb70273369f8174e10515048b52b6d1fe08d96d1362aee3dd5d00bfe
+- canonical_id: implementation:contract:epb_tick_output_drvr_actvn_indcn
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_output_drvr_actvn_indcn
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - outputs points to a caller-allocated Epb_TickOutputs to be written by this call
+    postconditions:
+    - 'outputs->EpbDrvrActvnIndcn follows state_outputs by resulting/held state: Reld
+      -> Off, DurgApply/Appld/DurgRels -> On'
+    - 'this mapping holds even while inputs->EpbActrDiagRaw == Fault this call: per
+      Resolution 2, EpbActrFltSt is the only output forced/overridden during a fault
+      (fault_recovery.outputs) -- outputs->EpbDrvrActvnIndcn continues to reflect
+      the frozen state''s normal state_outputs value unchanged, it is NOT forced to
+      Err (this replaces the pre-remediation fail-locked rule that forced all 4 outputs
+      to a common fault_recovery.outputs set)'
+    port_ref: EpbDrvrActvnIndcn
+  content_digest: sha256:dc02b270cfacb1c93e514d53db752e648ec03808ef7026eaa352ba9b12180a82
+- canonical_id: implementation:contract:epb_tick_output_fault_status
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_output_fault_status
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - outputs points to a caller-allocated Epb_TickOutputs to be written by this call
+    postconditions:
+    - outputs->EpbActrFltSt == Flt if and only if inputs->EpbActrDiagRaw == Fault
+      this call (fault_recovery.outputs), REGARDLESS of state->current_state / whichever
+      state is currently held or frozen; otherwise outputs->EpbActrFltSt == NoFlt
+      for every one of the 4 v1 states (state_outputs), never any other DevErrSt2
+      value
+    - 'Resolution 2: EpbActrFltSt is the ONLY output Epb_Tick force-overrides while
+      faulted -- contrast epb_tick_output_btn_ctrl_st and epb_tick_output_drvr_actvn_indcn
+      below, which are NOT overridden during a fault'
+    port_ref: EpbActrFltSt
+  content_digest: sha256:05bb55c55c3329f1bc0eec24f66037040e367f0a6b5d5beadf111a991cae2f0a
+- canonical_id: implementation:contract:epb_tick_raw_button_input
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_raw_button_input
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - inputs->EpbSwitchPos is a valid EpbSwitchPosSt1 value ({Neutral, ApplyPull,
+      ReleasePush}) -- the decoded logical position of a 3-position spring-return
+      rocker switch (Resolution 1); raw electrical contact levels and debounce upstream
+      of this decoded position are explicitly out of v1 scope
+    postconditions:
+    - inputs->EpbSwitchPos is read only, as the manual_apply/manual_release/auto_apply
+      guard stimulus; it is never assigned by Epb_Tick and never appears as a field
+      of Epb_TickOutputs (the interpreted results are EpbBtnCtrlSt/EpbDrvrActvnIndcn,
+      never this raw port)
+    - each of the two active positions (ApplyPull, ReleasePush) unambiguously encodes
+      driver intent on its own -- no toggle logic or edge/previous-value detection
+      is used to interpret inputs->EpbSwitchPos (Resolution 1)
+    port_ref: EpbSwitchPos
+  content_digest: sha256:6cbec688d63939995c7360c1414046423bf09032b501626412fc96912ff280f1
+- canonical_id: implementation:contract:epb_tick_raw_diag_input
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_raw_diag_input
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - inputs->EpbActrDiagRaw is a valid EpbActrDiagRawSt1 value ({Nominal, Fault})
+    postconditions:
+    - 'inputs->EpbActrDiagRaw is read only, as the freeze-on-fault stimulus (Resolution
+      2: required as an ANDed "EpbActrDiagRaw == Nominal" clause on every other transition''s
+      guard, rather than its own highest-priority transition edge -- see epb_tick_fault_handling);
+      it is never assigned by Epb_Tick and is never confused with the observable output
+      EpbActrFltSt, which Epb_Tick only ever writes, never reads'
+    port_ref: EpbActrDiagRaw
+  content_digest: sha256:707fae6b57c0bbe8cdd5be1a247184704b43024e3a493bab7f4626310c33cb4a
+- canonical_id: implementation:contract:epb_tick_release_transient_complete
+  layer: implementation
+  fact_kind: contract
+  nodes:
+  - id: epb_tick_release_transient_complete
+    symbol: Epb_Tick
+    signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+      *outputs)
+    preconditions:
+    - state->current_state and every field of *inputs are valid enum values within
+      their declared domains
+    - state->current_state == DurgRels
+    postconditions:
+    - 'if state->ticks_in_state >= 3 (transient_states.DurgRels.completion.ticks)
+      AND inputs->EpbActrDiagRaw == Nominal, this call performs release_transient_complete
+      (DurgRels -> Reld) and *outputs matches state_outputs.Reld (EpbActrMod=Reld,
+      EpbActrFltSt=NoFlt, EpbBtnCtrlSt=NoReq, EpbDrvrActvnIndcn=Off) -- Resolution
+      5: symmetric to apply, entry set state->ticks_in_state = 1, ticks 1/2/3 report
+      DurgRels, and this transition fires at the START of evaluation on tick 4, with
+      tick 4''s outputs already reflecting Reld; the 3-tick / 30ms duration is a deliberately
+      abstracted oracle value, not a claim about real EPB actuator release-travel
+      time (see behavior_semantics.yaml transient_states.DurgRels.description)'
+    - 'if inputs->EpbActrDiagRaw == Fault (regardless of state->ticks_in_state, including
+      mid-transient), this call performs no transition: state->current_state remains
+      DurgRels and state->ticks_in_state is left UNCHANGED -- frozen at exactly its
+      current value, neither incremented nor reset (Resolution 2/5); *outputs->EpbActrFltSt
+      == Flt while EpbActrMod/EpbBtnCtrlSt/EpbDrvrActvnIndcn continue to match state_outputs.DurgRels
+      unchanged -- see epb_tick_fault_handling for the full freeze contract'
+    - otherwise (inputs->EpbActrDiagRaw == Nominal and state->ticks_in_state < 3),
+      state->current_state remains DurgRels, state->ticks_in_state is incremented
+      by exactly 1, and *outputs matches state_outputs.DurgRels
+    behavior_ref: release_transient_complete
+  content_digest: sha256:da0f6bedce230fde8e9522230cfeea7018c977498e106bef1078eff99e055e9b
+- canonical_id: requirements:requirement:REQ-EPB-001
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-001
+    statement: 'On a valid manual apply request (EpbSwitchPos == ApplyPull) while
+      the EPB is activated (EpbActvn = On) and no actuator-fault condition is present,
+      the EPB shall command the parking-brake actuator to apply and shall reflect
+      the request and its progress on the driver-facing outputs EpbBtnCtrlSt (ApplyReq,
+      then Actvd once applied) and EpbDrvrActvnIndcn (On). EpbSwitchPos is the decoded
+      logical position of a 3-position spring-return rocker switch ({Neutral, ApplyPull,
+      ReleasePush}, spring-returning to Neutral when not actuated); no toggle logic
+      or edge/previous-value detection is needed, since ApplyPull and ReleasePush
+      each unambiguously encode driver intent on their own. Decoding of the raw electrical
+      contacts and debounce upstream of this logical position are explicitly out of
+      v1 scope.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / "interprets the driver''s EPB button" and "controls the parking-brake
+        actuator" (SW-C Epb functional description)
+
+        '
+      locator: section 4.4, SW-C Epb
+    tags:
+    - EpbSwitchPos
+    - EpbActvn
+    - EpbActrMod
+    - EpbBtnCtrlSt
+    - EpbDrvrActvnIndcn
+  content_digest: sha256:c9c99442f395fb59d6e71db2d8234da5623e573773e13f465be5f4a40e243a19
+- canonical_id: requirements:requirement:REQ-EPB-002
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-002
+    statement: 'On a valid manual release request (EpbSwitchPos == ReleasePush while
+      the actuator is Appld) while the EPB is activated (EpbActvn = On) and no actuator-fault
+      condition is present (EpbActrDiagRaw == Nominal), the EPB shall command the
+      parking-brake actuator to release and shall reflect the request and its progress
+      on EpbBtnCtrlSt (RelsReq, then NoReq once released) and EpbDrvrActvnIndcn (Off).
+      This manual release path does not implement brake-pedal, ignition-mode, seatbelt,
+      door, incline, or vehicle-motion interlocks -- these are explicitly deferred
+      beyond v1 scope, and this requirement is not a claim of production-complete
+      release safety logic.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / "interprets the driver''s EPB button" and "controls the parking-brake
+        actuator" (SW-C Epb functional description)
+
+        '
+      locator: section 4.4, SW-C Epb
+    tags:
+    - EpbSwitchPos
+    - EpbActvn
+    - EpbActrDiagRaw
+    - EpbActrMod
+    - EpbBtnCtrlSt
+    - EpbDrvrActvnIndcn
+  content_digest: sha256:61d74eff04dfd32089e59f15029ce68260be61299d42e52a7115dea4a2424f4d
+- canonical_id: requirements:requirement:REQ-EPB-003
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-003
+    statement: 'While the parking-brake actuator is executing an apply or release
+      command, the EPB shall report the transient in-progress state on EpbActrMod
+      using the corroborated BrkActrMod1 literals DurgApply and DurgRels respectively,
+      completing to Appld or Reld once the actuator motion finishes; EpbActrMod shall
+      never report a value outside {Reld, DurgRels, DurgApply, Appld, BrkgCtrlDyn}.
+
+      '
+    source:
+      document: AUTOSAR_MOD_AISpecification (R22-11)
+      feature: 'EpbActrMod / BrkActrMod1 compu-method literals {Reld, DurgRels, DurgApply,
+        Appld, BrkgCtrlDyn}
+
+        '
+      locator: reference/epb/arch/Epb_ConfigI.arxml (Task 2 extraction); see PROVENANCE.md
+    tags:
+    - EpbActrMod
+  content_digest: sha256:6021f69ba7f2b329d6a49eee9482a76fe84b26fbab17912ae1f814c64ee9840d
+- canonical_id: requirements:requirement:REQ-EPB-004
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-004
+    statement: 'On a genuine, coordinated ESC-to-EPB hold handoff at the ignition-off
+      transition -- exact guard: EpbSwitchPos == Neutral (no manual button request
+      pending) AND EpbActvn == On AND EpbActrDiagRaw == Nominal AND VehHldSt == VehHldByEsc
+      (ESC currently owns the vehicle hold) AND OperMod is ignition-off-eligible (the
+      OperModSt1 literals PrepIdle or Idle, per behavior_semantics.yaml''s oper_mod
+      classification -- excluding the running/cranking literals IgnOn/EngRunng/Crk/CrkPre
+      and any other transitional/accessory mode) -- the EPB shall auto-transition
+      the actuator to Appld without requiring a manual EpbSwitchPos press, and shall
+      reflect the applied state to the driver via EpbActrMod and EpbDrvrActvnIndcn
+      (On). VehHldSt == VehHldByEpb shall never be used as an auto-apply trigger condition
+      anywhere: it describes a hold that EPB itself already owns, so treating it as
+      an input trigger would be circular/contradictory with the EPB''s own internal
+      actuator state. This requirement is deliberately narrow: it covers only the
+      ESC-to-EPB hold handoff described above. General parked/standstill auto-apply
+      triggered by any other stimulus (e.g. a separately-justified vehicle-motion/standstill
+      condition not coordinated with ESC) is explicitly out of v1 scope and deferred
+      to v2.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / vehicle-hold and operation-mode coordination (coordinated ESC-to-EPB
+        hold handoff at the ignition-off transition), corroborated by the VehHldSt
+        and OperMod required ports wired to Epb
+
+        '
+      locator: section 4.4, SW-C Epb; VehHldSt corroboration per PROVENANCE.md / COVERAGE.md
+    tags:
+    - EpbSwitchPos
+    - EpbActvn
+    - EpbActrDiagRaw
+    - VehHldSt
+    - OperMod
+    - EpbActrMod
+    - EpbDrvrActvnIndcn
+  content_digest: sha256:b567d33d254899b0c39cb1cdfd38f11e7a48a3ab4a2fd69581fb5b9e8aa8addd
+- canonical_id: requirements:requirement:REQ-EPB-005
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-005
+    statement: 'When an actuator-fault condition is detected, the EPB shall enter
+      a defined safe behavior regardless of any pending manual or auto-apply request:
+      it shall not command a new apply/release motion while the fault persists, and
+      it shall reflect the fault to the rest of the vehicle via the observable output
+      port EpbActrFltSt (Flt). On fault clearance, the EPB shall resume normal guard
+      evaluation (manual and auto-apply requests are re-enabled) on the next tick.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / actuator failure-state reporting (EpbActrFltSt, DevErrSt2 {NoFlt,
+        Flt})
+
+        '
+      locator: section 4.4, SW-C Epb; EpbActrFltSt1 interface
+    tags:
+    - EpbActrFltSt
+    - EpbActrMod
+  content_digest: sha256:f1758d6a05fa7d860e38ed3d5563be24c46059905ffd7dfd12bb50fe23d8f1a9
+- canonical_id: requirements:requirement:REQ-EPB-006
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-006
+    statement: 'The EPB shall only accept manual apply/release requests and auto-apply
+      transitions while EpbActvn = On; while EpbActvn is Off or Err, the EPB shall
+      hold its current actuator state (no new apply/release/auto-apply transition),
+      regardless of EpbSwitchPos, VehHldSt, or OperMod.
+
+      '
+    source:
+      document: AUTOSAR_MOD_AISpecification (R22-11)
+      feature: EpbActvn / DevSt4 {Off, On, Err} activation-deactivation of the EPB
+      locator: reference/epb/arch/Epb_ConfigI.arxml (Task 2 extraction); see PROVENANCE.md
+    tags:
+    - EpbActvn
+    - EpbActrMod
+  content_digest: sha256:7c7e13b3e46c7f5a73316375f6e4d548e069c157f63919bb36580b12f9af47b8
+- canonical_id: traceability:trace-link:TRC-EPB-001
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-001
+    requirement_id: REQ-EPB-001
+    architecture_element: EpbSwitchPos
+    behavior_element: manual_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_manual_apply_request
+    status: complete
+    note: 'EpbSwitchPos (authored R-port, renamed from EpbSwitchRaw per Resolution
+      1 -- decoded logical position of a 3-position spring-return rocker switch, {Neutral,
+      ApplyPull, ReleasePush}) constrains the manual_apply transition (Reld -> DurgApply),
+      realized by Epb_Tick (contracts.yaml::epb_tick_manual_apply) and exercised by
+      vec_manual_apply_request (test_vectors.yaml, requirement_id REQ-EPB-001).
+
+      '
+  content_digest: sha256:653d429867659283d87b1e3ef1d182e7dd3a861d6bcd000e88372beb51d24e8d
+- canonical_id: traceability:trace-link:TRC-EPB-001-runnable
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-001-runnable
+    requirement_id: REQ-EPB-001
+    architecture_element: Epb_Tick
+    behavior_element: manual_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_manual_apply_request
+    status: complete
+    note: 'The authored periodic runnable that owns the tick evaluating this transition''s
+      guard (see COVERAGE.md, runnable-to-C-symbol link) -- the runnable''s SYMBOL
+      is Epb_Tick itself, the same symbol contracts.yaml::epb_tick_manual_apply names.
+
+      '
+  content_digest: sha256:b80830c25ee9622665183a9d3891d6a37d440f7ff1748497c205f272fe6aad63
+- canonical_id: traceability:trace-link:TRC-EPB-002
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-002
+    requirement_id: REQ-EPB-002
+    architecture_element: EpbSwitchPos
+    behavior_element: manual_release
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_manual_release_full_cycle
+    status: complete
+    note: 'EpbSwitchPos (ReleasePush) constrains the manual_release transition (Appld
+      -> DurgRels), realized by Epb_Tick (contracts.yaml::epb_tick_manual_release)
+      and exercised by vec_manual_release_full_cycle''s full apply-then-release cycle
+      (requirement_id REQ-EPB-002).
+
+      '
+  content_digest: sha256:7492438dc911e9b2fd535a5d39092d08b051604b37217065a3b0e82801db745c
+- canonical_id: traceability:trace-link:TRC-EPB-003-apply
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-003-apply
+    requirement_id: REQ-EPB-003
+    architecture_element: EpbActrMod
+    behavior_element: apply_transient_complete
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_apply_transient_duration
+    status: complete
+    note: 'EpbActrMod (provided port, BrkActrMod1) must report DurgApply while transient,
+      completing to Appld -- realized by contracts.yaml::epb_tick_apply_transient_complete
+      (apply_transient_complete, DurgApply -> Appld) and exercised by vec_apply_transient_duration''s
+      full per-tick sequence (Resolution 5: entry tick = 1, ticks 1-3 report DurgApply,
+      tick 4 completes to Appld; requirement_id REQ-EPB-003).
+
+      '
+  content_digest: sha256:2080749256f895030b1988813e5fb08a2b8d93dcea671089537dd0c22cfebf2f
+- canonical_id: traceability:trace-link:TRC-EPB-003-release
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-003-release
+    requirement_id: REQ-EPB-003
+    architecture_element: EpbActrMod
+    behavior_element: release_transient_complete
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_release_transient_duration
+    status: complete
+    note: 'Symmetric release-side transient reporting -- realized by contracts.yaml::epb_tick_release_transient_complete
+      (release_transient_complete, DurgRels -> Reld) and exercised by vec_release_transient_duration
+      (requirement_id REQ-EPB-003), the dedicated release-side vector so REQ-EPB-003''s
+      statement (which covers BOTH apply and release transient reporting) has a genuinely
+      covering, cross-consistent vector on each side, not just the apply side.
+
+      '
+  content_digest: sha256:40fc62d7565605028daa6478633052b92a76a975baaa2ed19b4c8555d52d529f
+- canonical_id: traceability:trace-link:TRC-EPB-004-hold
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-004-hold
+    requirement_id: REQ-EPB-004
+    architecture_element: VehHldSt
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_auto_apply
+    status: complete
+    note: 'VehHldSt (corroborated required port, VehHldSt1 {NoVehHld, VehHldByEsc,
+      VehHldByEpb}) gates the auto_apply transition (Reld -> DurgApply) via Resolution
+      3''s narrowed guard clause `VehHldSt == VehHldByEsc` (never the retired `!=
+      NoVehHld` catch-all, and never VehHldByEpb, which would be circular) -- realized
+      by contracts.yaml::epb_tick_auto_apply and exercised by vec_auto_apply (requirement_id
+      REQ-EPB-004; VehHldSt=VehHldByEsc held throughout).
+
+      '
+  content_digest: sha256:02e3c6e49062495a342e3d3ee51dbe33751b6a69f872113ed26288289115eb24
+- canonical_id: traceability:trace-link:TRC-EPB-004-opermod
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-004-opermod
+    requirement_id: REQ-EPB-004
+    architecture_element: OperMod
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_auto_apply
+    status: complete
+    note: 'OperMod (extracted required port, OperModSt1) supplies the ignition-off-eligible
+      condition classified in behavior_semantics.yaml `oper_mod.literals` (PrepIdle/Idle),
+      also gating auto_apply -- realized by contracts.yaml::epb_tick_auto_apply and
+      exercised by vec_auto_apply (requirement_id REQ-EPB-004; tick 1 uses OperMod=PrepIdle).
+
+      '
+  content_digest: sha256:aa99b703b95f23b4abe68b1053802c59c126fafa8f7eda461a0562731c5d18fa
+- canonical_id: traceability:trace-link:TRC-EPB-004-runnable
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-004-runnable
+    requirement_id: REQ-EPB-004
+    architecture_element: Epb_Tick
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_auto_apply
+    status: complete
+    note: 'The tick runnable evaluates the auto-apply guard category each tick per
+      behavior_semantics.yaml `guard_priority` -- the runnable''s SYMBOL is Epb_Tick,
+      exercised by vec_auto_apply (requirement_id REQ-EPB-004).
+
+      '
+  content_digest: sha256:de4d5d58c0b74f064f62a8fd6d376a2972984d9562b3955fb2920f72892454e6
+- canonical_id: traceability:trace-link:TRC-EPB-004-veh-hld-by-epb-regression
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-004-veh-hld-by-epb-regression
+    requirement_id: REQ-EPB-004
+    architecture_element: VehHldSt
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_veh_hld_by_epb_does_not_trigger_auto_apply
+    status: complete
+    note: 'Resolution 3''s negative-trigger requirement ("VehHldSt == VehHldByEpb
+      shall never be used as an auto-apply trigger condition anywhere") is its own
+      regression concern within REQ-EPB-004''s statement -- realized by the same contracts.yaml::epb_tick_auto_apply
+      guard (the `VehHldSt == VehHldByEsc` exact-match clause that VehHldByEpb fails)
+      and exercised by vec_veh_hld_by_epb_does_not_trigger_auto_apply, whose own requirement_id
+      is REQ-EPB-004: 2 ticks of VehHldByEpb correctly held at Reld, then a single-input
+      flip to VehHldByEsc (every other condition unchanged) proves auto_apply fires,
+      confirming the negative result was genuinely caused by the VehHldSt clause.
+
+      '
+  content_digest: sha256:bd6b2a1fc3cf9c03ff644ca9eb2075d52fbaf6513f1507e8bc6fe08dfea1fcba
+- canonical_id: traceability:trace-link:TRC-EPB-005-fault-during-stable-appld
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-005-fault-during-stable-appld
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_during_stable_appld_blocks_manual_release
+    status: complete
+    note: 'A fault arriving during a STABLE state (Appld, not mid-transient) also
+      activates fault_freeze (behavior.yaml::policy_elements): manual_release''s guard
+      requires "EpbActrDiagRaw == Nominal", so it cannot fire while faulted even though
+      EpbSwitchPos == ReleasePush is simultaneously true; Appld is held for 3 consecutive
+      faulted ticks with only EpbActrFltSt forced to Flt -- contracts.yaml::epb_tick_fault_handling
+      (behavior_ref: fault_freeze) / epb_tick_manual_release, exercised by vec_fault_during_stable_appld_blocks_manual_release
+      (requirement_id REQ-EPB-005; tick 9 clears the fault and manual_release fires
+      from the still-Appld state).
+
+      '
+  content_digest: sha256:296b110eb0df600d2b19fb754ba5d769b7b6a5d6380bfb25956d9dfa495fbff8
+- canonical_id: traceability:trace-link:TRC-EPB-005-fault-mid-apply-transient
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-005-fault-mid-apply-transient
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_mid_apply_transient_freeze_and_resume
+    status: complete
+    note: 'A fault arriving mid-DurgApply (before ticks_in_state reaches 3) activates
+      fault_freeze (behavior.yaml::policy_elements), making apply_transient_complete''s
+      guard false and freezing BOTH the state (DurgApply) and ticks_in_state at their
+      exact current values (Resolution 2 + 5 combined) -- contracts.yaml::epb_tick_fault_handling
+      (behavior_ref: fault_freeze) / epb_tick_apply_transient_complete, exercised
+      by vec_fault_mid_apply_transient_freeze_and_resume (requirement_id REQ-EPB-005):
+      ticks_in_state freezes at 2 for 2 consecutive faulted ticks, then resumes counting
+      from 2 (NOT restarted at 1) once the fault clears.
+
+      '
+  content_digest: sha256:d18f4edb79cd2ba2a1f729a2e42c652de9c85bc44460a63815bd3bb66839a85e
+- canonical_id: traceability:trace-link:TRC-EPB-005-fault-mid-release-transient
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-005-fault-mid-release-transient
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_mid_release_transient_freeze_and_resume
+    status: complete
+    note: 'Symmetric to TRC-EPB-005-fault-mid-apply-transient: a fault mid-DurgRels
+      (before ticks_in_state reaches 3) activates fault_freeze (behavior.yaml::policy_elements),
+      making release_transient_complete''s guard false and freezing DurgRels and ticks_in_state
+      together -- contracts.yaml::epb_tick_fault_handling (behavior_ref: fault_freeze)
+      / epb_tick_release_transient_complete, exercised by vec_fault_mid_release_transient_freeze_and_resume
+      (requirement_id REQ-EPB-005): ticks_in_state freezes at 2 for 2 consecutive
+      faulted ticks, then resumes counting from 2 (NOT restarted at 1) once the fault
+      clears.
+
+      '
+  content_digest: sha256:abf87f37eaaf5b202e595277c3be4041142dc1d96df22b3b6d94c318ff51f109
+- canonical_id: traceability:trace-link:TRC-EPB-005-fault-over-auto-apply
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-005-fault-over-auto-apply
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_over_auto_apply
+    status: complete
+    note: 'Symmetric to TRC-EPB-005-fault-over-manual-apply, exercised against auto_apply''s
+      guard instead: EpbActrDiagRaw == Fault activates fault_freeze (behavior.yaml::policy_elements)
+      and holds Reld even though every other auto_apply condition (EpbSwitchPos=Neutral,
+      EpbActvn=On, VehHldSt=VehHldByEsc, OperMod=PrepIdle) is simultaneously true
+      -- contracts.yaml::epb_tick_fault_handling (behavior_ref: fault_freeze) / epb_tick_auto_apply,
+      exercised by vec_fault_over_auto_apply (requirement_id REQ-EPB-005; tick 2 clears
+      the fault and auto_apply fires).
+
+      '
+  content_digest: sha256:4dee8ea90ec15f2612a771c77f9369ef6f43e298933af872764132524feef5bf
+- canonical_id: traceability:trace-link:TRC-EPB-005-fault-over-manual-apply
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-005-fault-over-manual-apply
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_over_manual_apply
+    status: complete
+    note: 'EpbActrDiagRaw == Fault activates the fault_freeze policy element (behavior.yaml::policy_elements),
+      which makes manual_apply''s required "EpbActrDiagRaw == Nominal" guard clause
+      false, so the tick-model fallback holds the CURRENTLY HELD state (Reld) rather
+      than performing manual_apply, even though EpbSwitchPos == ApplyPull is simultaneously
+      true (Resolution 2: fail-FROZEN, not fail-LOCKED to Appld) -- contracts.yaml::epb_tick_fault_handling
+      (behavior_ref: fault_freeze) / epb_tick_manual_apply, exercised by vec_fault_over_manual_apply
+      (requirement_id REQ-EPB-005; tick 3 clears the fault and manual_apply fires
+      from the still-Reld state).
+
+      '
+  content_digest: sha256:16c25f74101d0f5e63b8dd4374ff158c24b7e4f082d0daad060888f63c70cb40
+- canonical_id: traceability:trace-link:TRC-EPB-005-output
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-005-output
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrFltSt
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_over_manual_apply
+    status: complete
+    note: 'EpbActrFltSt (provided/observable output port) is the ONLY output Epb_Tick
+      force-overrides while faulted -- "EpbActrFltSt = Flt is the only signal communicating
+      trouble" (Resolution 2); every other output continues to reflect the frozen
+      state''s ordinary state_outputs values unchanged. Per REMEDIATION_SPEC_2026-07-19.md
+      Correction 2, this output-only concern now has a real, named behavior_element
+      to reference: fault_freeze (behavior.yaml::policy_elements), the same cross-cutting
+      policy element every other REQ-EPB-005 chain points at, since the output override
+      IS part of the fault_freeze policy (see fault_freeze.semantics_ref -> behavior_semantics.yaml''s
+      whole `fault_recovery` block, whose `outputs` sub-key specifies the output-override
+      rule, alongside `policy`''s state/tick freeze rules). Realized by contracts.yaml::epb_tick_output_fault_status
+      (port_ref: EpbActrFltSt) together with epb_tick_fault_handling (behavior_ref:
+      fault_freeze), exercised by vec_fault_over_manual_apply (requirement_id REQ-EPB-005),
+      which asserts EpbActrFltSt=Flt on both of its 2 consecutive fault ticks while
+      EpbActrMod/EpbBtnCtrlSt/EpbDrvrActvnIndcn remain Reld''s ordinary values (never
+      Ukwn/Err/Appld).
+
+      '
+  content_digest: sha256:cae7b26937c87c725f7dd1e23d24b238e84c46f36f1172028dd09ed81b8948be
+- canonical_id: traceability:trace-link:TRC-EPB-006
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-006
+    requirement_id: REQ-EPB-006
+    architecture_element: EpbActvn
+    behavior_element: manual_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_activation_gating_blocks_manual_apply
+    status: complete
+    note: 'EpbActvn (extracted required port, DevSt4) gates manual_apply (and, structurally,
+      every manual-request/auto-apply transition''s guard); manual_apply is the representative
+      realization referenced here -- contracts.yaml::epb_tick_activation_gating, exercised
+      by vec_activation_gating_blocks_manual_apply (requirement_id REQ-EPB-006): EpbActvn=Off
+      then Err block manual_apply despite EpbSwitchPos=ApplyPull held, until EpbActvn=On
+      lets it fire; a subsequent EpbActvn=Off mid-transient does NOT re-gate the already-committed
+      transient''s completion.
+
+      '
+  content_digest: sha256:d2fa855927241f7a50abc05a8fac8b2115f156c2438a7d4e27eb2fa8d5b1e897
+- canonical_id: traceability:trace-link:TRC-EPB-006-auto
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-006-auto
+    requirement_id: REQ-EPB-006
+    architecture_element: EpbActvn
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_activation_gating_blocks_auto_apply
+    status: complete
+    note: 'EpbActvn also gates the auto_apply transition (REQ-EPB-006 covers both
+      manual and auto-apply transitions) -- contracts.yaml::epb_tick_activation_gating,
+      exercised by its own dedicated vector vec_activation_gating_blocks_auto_apply
+      (requirement_id REQ-EPB-006): EpbActvn=Off then Err block auto_apply despite
+      every other auto_apply condition (EpbSwitchPos=Neutral, VehHldSt=VehHldByEsc,
+      OperMod=PrepIdle, EpbActrDiagRaw=Nominal) being satisfied, until EpbActvn=On
+      lets it fire; a subsequent EpbActvn=Off mid-transient does NOT re-gate the already-committed
+      DurgApply transient''s completion. Previously this chain pointed at vec_activation_gating_blocks_manual_apply
+      as a requirement-level "covering vector" argument -- a round-2 code-review finding,
+      confirmed by mutation testing, showed that argument was insufficient (dropping
+      the EpbActvn check from auto_apply_eligible alone still passed every pre-existing
+      vector), so this chain now points at a vector that actually exercises the auto_apply
+      path.
+
+      '
+  content_digest: sha256:ffe7bf1d8e8633e2be6f36bc602074638e964f45579d254d1acb9c1aca919cca
+- canonical_id: traceability:trace-link:TRC-EPB-006-release
+  layer: traceability
+  fact_kind: trace-link
+  nodes:
+  - id: TRC-EPB-006-release
+    requirement_id: REQ-EPB-006
+    architecture_element: EpbActvn
+    behavior_element: manual_release
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_activation_gating_blocks_manual_release
+    status: complete
+    note: 'EpbActvn also gates the manual_release transition (REQ-EPB-006 covers manual
+      apply/release AND auto-apply transitions) -- contracts.yaml::epb_tick_activation_gating,
+      exercised by vec_activation_gating_blocks_manual_release (requirement_id REQ-EPB-006):
+      EpbActvn=Off then Err block manual_release despite EpbSwitchPos=ReleasePush
+      held (from a primed Appld state), until EpbActvn=On lets it fire; a subsequent
+      EpbActvn=Off mid-transient does NOT re-gate the already-committed DurgRels transient''s
+      completion. Added as its own dedicated chain+vector (round-2 code-review finding,
+      confirmed by mutation testing: dropping the EpbActvn check from manual_release_eligible
+      alone previously still passed every vector) -- TRC-EPB-006 above no longer needs
+      to stand in for this path.
+
+      '
+  content_digest: sha256:11d74049ed0320969086caae4c68f7998aac2561145806d5bb6145425d18627d
+- canonical_id: verification:vector-stimulus:vec_activation_gating_blocks_auto_apply/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'Off'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: Err
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'Off'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  content_digest: sha256:571361212adfdc8e943218f0813727d3f4a03310f13a9e08c25f9f0c9b80f6b5
+- canonical_id: verification:vector-stimulus:vec_activation_gating_blocks_manual_apply/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'Off'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: Err
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'Off'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:eed7348c72850fc44b2099183275b1026deed1f88f9401854444c65d5a730212
+- canonical_id: verification:vector-stimulus:vec_activation_gating_blocks_manual_release/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'Off'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: Err
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'Off'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:56b28ce84372e3dae171920bf15e3d19c7814d2a2c22a28d6bb3b4b4509fd179
+- canonical_id: verification:vector-stimulus:vec_apply_transient_duration/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:c4e609bbe309faa9141ceec5a3e8bcde2e8990b89abb0936888af6cccc196b40
+- canonical_id: verification:vector-stimulus:vec_auto_apply/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  content_digest: sha256:37321280a39ce04e38374565cd0b9972a2588ba5d4e9734781451daa9ed7b8d1
+- canonical_id: verification:vector-stimulus:vec_fault_during_stable_appld_blocks_manual_release/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:b1b11a30db593e97a95a722338c8059f81e561dcab4aabef27de55dece8fac54
+- canonical_id: verification:vector-stimulus:vec_fault_mid_apply_transient_freeze_and_resume/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:d85cadd0ebfe674228fa5405dee2c16d5bf773703789757a5c9acbc485924fc6
+- canonical_id: verification:vector-stimulus:vec_fault_mid_release_transient_freeze_and_resume/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:6271331f4db78e06c4e5ea1c7eee3d90247cdbef150bde566fdc55f14d5db6ce
+- canonical_id: verification:vector-stimulus:vec_fault_no_queued_apply_request/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:3ed5d13c4a9cfe4b65439ac170c2ced9ffc409c29a06ff019bf0a65c962cb83e
+- canonical_id: verification:vector-stimulus:vec_fault_over_auto_apply/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  content_digest: sha256:2b25eb61efd759cd1bf45e611419d87f1e6bfa52a25d81e575054d0dcb339658
+- canonical_id: verification:vector-stimulus:vec_fault_over_manual_apply/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Fault
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:fb62cdb948dd15a142f1e2bb281ff06659bb02bcef3d12af4f8a4d8b7ef22883
+- canonical_id: verification:vector-stimulus:vec_manual_apply_request/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:67f8a91566120510179bcc59036a66d6ee6f3d86cca7abf8ba0d1a42915701a5
+- canonical_id: verification:vector-stimulus:vec_manual_release_full_cycle/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:ab05d0c516f79fdd040b5f1813bba223f17e9b9b6b16239d2d3822f03964f073
+- canonical_id: verification:vector-stimulus:vec_release_transient_duration/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: ApplyPull
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: ReleasePush
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: NoVehHld
+    OperMod: IgnOn
+  content_digest: sha256:ab05d0c516f79fdd040b5f1813bba223f17e9b9b6b16239d2d3822f03964f073
+- canonical_id: verification:vector-stimulus:vec_veh_hld_by_epb_does_not_trigger_auto_apply/stimulus
+  layer: verification
+  fact_kind: vector-stimulus
+  nodes:
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEpb
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEpb
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  - EpbSwitchPos: Neutral
+    EpbActrDiagRaw: Nominal
+    EpbActvn: 'On'
+    VehHldSt: VehHldByEsc
+    OperMod: PrepIdle
+  content_digest: sha256:01230fb1dfaa7464e8af9a1241326216bb6a3aaf90f302a63acdbb8cf9f6b8cb

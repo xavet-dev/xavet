@@ -1,0 +1,21 @@
+{
+  "schema_version": "1",
+  "entities": {
+    "components": {},
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [],
+  "source": {
+    "file_name": "candidate.arxml",
+    "content_hash": "d312cc0f8d76cecda262c139ef8d08cf24bb1b3549902dbaecab4618aa0c3e8d",
+    "byte_size": 4096
+  },
+  "defects": []
+}

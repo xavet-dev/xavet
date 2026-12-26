@@ -1,0 +1,11 @@
+{
+  "server_version": "0.1.0",
+  "protocol_version": "1.0",
+  "methods": [
+    "workspace.show",
+    "workspace.validate",
+    "intake.show",
+    "scope.show",
+    "plan.show"
+  ]
+}

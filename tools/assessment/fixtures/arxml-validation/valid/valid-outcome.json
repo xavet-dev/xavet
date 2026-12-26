@@ -1,0 +1,15 @@
+{
+  "outcome": "valid",
+  "reason": null,
+  "schema": {
+    "entry": "AUTOSAR_00051.xsd",
+    "release": "AUTOSAR CP R22-11",
+    "source_label": "operator-local copy, not redistributed",
+    "closure_digests": {
+      "AUTOSAR_00051.xsd": "923fe53966c6cd9343e11af776cd4b05be315ea4b200b02e4d5dfb0f929b73bf",
+      "common/xml.xsd": "bf92a04e60b4b2362d45490e5142e47b687c2ebb5898da6bc71b697602016e6e"
+    }
+  },
+  "document_digest": "1fb08630b1ed4e62fa4993f5961697dacaee177b8b4a2b87b5630f024d8b8435",
+  "violations": []
+}

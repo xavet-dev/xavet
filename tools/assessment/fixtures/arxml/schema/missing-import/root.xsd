@@ -1,0 +1,15 @@
+<!-- XAVET project-authored fixture; not an AUTOSAR schema and not licensed content. -->
+<!-- Imports a sibling that is not there. An incomplete closure is refused whole: a validator run
+     against whatever did resolve would be a partial answer wearing a complete one's name. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:t="urn:xavet:fixture:types"
+           elementFormDefault="qualified">
+  <xs:import namespace="urn:xavet:fixture:types" schemaLocation="absent.xsd"/>
+  <xs:element name="CONFIGURATION">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ITEM" type="t:IdentifierType" minOccurs="1" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

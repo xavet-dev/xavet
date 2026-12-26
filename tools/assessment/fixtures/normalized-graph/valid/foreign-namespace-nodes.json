@@ -1,0 +1,44 @@
+{
+  "schema_version": "1",
+  "source": {
+    "file_name": "vendor-extensions.arxml",
+    "content_hash": "f465948a115ed35f5eec0f1182766d4a8b56acff8d483511248b68e2dc6e2631",
+    "byte_size": 2210
+  },
+  "entities": {
+    "components": {
+      "/Sut/Components/EpbController": {
+        "short_name": "EpbController",
+        "kind": "APPLICATION-SW-COMPONENT-TYPE",
+        "ports": [],
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]",
+        "location": {
+          "line": 12,
+          "column": 6
+        }
+      }
+    },
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [],
+  "unmodelled_nodes": {
+    "count": 9,
+    "tags": {
+      "http://autosar.org/schema/r4.0|AR-PACKAGES": 1,
+      "http://autosar.org/schema/r4.0|ELEMENTS": 1,
+      "http://autosar.org/schema/r4.0|ADMIN-DATA": 1,
+      "http://example-tooling.invalid/schema/extensions|TOOL-SETTINGS": 1,
+      "http://example-tooling.invalid/schema/extensions|PORT-PROTOTYPE": 2,
+      "http://example-tooling.invalid/schema/extensions|SHORT-NAME": 2,
+      "|LEGACY-NOTE": 1
+    }
+  },
+  "defects": []
+}

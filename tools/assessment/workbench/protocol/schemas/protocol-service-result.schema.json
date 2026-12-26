@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:protocol-service-result:v1",
+  "title": "XAVET stdio protocol service result",
+  "description": "The application service `Result` JSON, verbatim: `ok`, `data`, `issues`, exactly as `tools/assessment/workbench/errors.py`'s `Result.to_json()` produces it and exactly as the CLI's `--format json` prints it. The protocol performs no reshaping, so `ok: false` reaches the client as a *successful* response frame carrying a failed result -- the CLI's exit 1, not its exit 2/3. `data` is intentionally unconstrained here: it is the service's own tree, already contract-tested on the Python side, and re-specifying it in the wire contract would create a second opinion about it that could drift. Each read-only method's own result schema is a distinct document that references this one, so M2Dc can tighten a single method's `data` without touching any other method's contract (extensibility rules 2 and 6).",
+  "type": "object",
+  "required": [
+    "ok",
+    "data",
+    "issues"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean",
+      "description": "True exactly when `issues` is empty. Emitted for consumers reading the payload directly; `Result.from_json` re-derives it from `issues` rather than trusting it, so a payload claiming success while carrying issues cannot produce an internally inconsistent object."
+    },
+    "data": {
+      "description": "The service's own JSON tree, or `null`. Unconstrained by type on purpose -- see this schema's description. The per-verb key inventory is stated in `docs/assessor-workbench-cli.md` section 4.2, which is the parity contract this protocol is compared against."
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      },
+      "description": "Every problem the service found. Empty exactly when `ok` is true. A refusal is reported here, never as a protocol `error`."
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "required": [
+        "code",
+        "message",
+        "location"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A stable machine-readable slug clients and tests match on."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The human-readable explanation."
+        },
+        "location": {
+          "type": "string",
+          "description": "Where the problem is -- a workspace-relative path, an `objects` key -- or the empty string when the problem is workspace-wide. Always present, because `Issue.to_json()` always emits it."
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

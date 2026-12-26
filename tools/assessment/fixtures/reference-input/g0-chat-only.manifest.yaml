@@ -1,0 +1,160 @@
+# GENERATED -- do not hand-edit. Produced by running the real
+# `build_reference_input_package(...)` pipeline
+# (tools/assessment/reference_input_builder.py) against the real, committed
+# reference/epb fact-manifest.yaml/reference-project-contract.yaml and this
+# SUT-profile fixture (tools/assessment/fixtures/sut-profiles/), per
+# docs/plans/20260724-m2b2-reference-input-package-and-manifest.md (Task 4).
+# Re-running the pipeline against an unmodified checkout reproduces this file
+# byte-for-byte -- see
+# tools/assessment/tests/test_reference_input_builder_epb.py's drift test.
+#
+reference_id: epb
+version: 4.0.0
+scope_ref:
+  profile_id: fixture-g0-chat-only
+  layers:
+  - behavior
+  per_layer_operations:
+    behavior:
+    - generate
+selection_rules_ref:
+  id: reference-selection-rules
+  version: 0.1.0
+  content_hash: sha256:894f90c61a7dcca31baf13542aa3c4699ee5145a7b596dad8faf4565491cdaef
+source_manifest_ref:
+  path: contract/fact-manifest.yaml
+  content_hash: sha256:d4712a5759a77217934b16152f6687f3084d30c64f95ec0f339812df8638d9aa
+rpc_ref:
+  reference_id: epb
+  version: 4.0.0
+payload_ref:
+  content_hash: sha256:e3f7b3c3f74987f35dff9762951e46b2b23723b00fcd9db58e11c402b84e7e68
+selected_facts:
+- canonical_id: behavior:behavior-policy:fault_recovery
+  layer: behavior
+  fact_kind: behavior-policy
+  content_digest: sha256:472230605f06fc0498d0ed123c1e3853c499bd8ac0238bb17d79d4f34491d1cb
+  payload_ref: behavior:behavior-policy:fault_recovery
+- canonical_id: behavior:behavior-policy:tick_model
+  layer: behavior
+  fact_kind: behavior-policy
+  content_digest: sha256:1175a9c8c1467f7193ca1afc1959a321e8be7fe89a12dc3dd53c0e4ba677a9ea
+  payload_ref: behavior:behavior-policy:tick_model
+- canonical_id: behavior:behavior-policy:transient_states
+  layer: behavior
+  fact_kind: behavior-policy
+  content_digest: sha256:89145cefce45fa2718ae4953feaf2a13ce115eefcb53a923eab8cdc58646a9ea
+  payload_ref: behavior:behavior-policy:transient_states
+- canonical_id: behavior:behavior-state:Appld
+  layer: behavior
+  fact_kind: behavior-state
+  content_digest: sha256:a0d6e2fd97c8bea4d5757d153c016d26d7b6a0925dbd69e59631bce84b55caae
+  payload_ref: behavior:behavior-state:Appld
+- canonical_id: behavior:behavior-state:DurgApply
+  layer: behavior
+  fact_kind: behavior-state
+  content_digest: sha256:9e37aef29e057b9e8e7b7ca69dedd240648f7df1a2944d60444fd815416ddba3
+  payload_ref: behavior:behavior-state:DurgApply
+- canonical_id: behavior:behavior-state:DurgRels
+  layer: behavior
+  fact_kind: behavior-state
+  content_digest: sha256:1d448b888cef2542880f52b26d3588b65934b62839386d743b9b3370f7a1384f
+  payload_ref: behavior:behavior-state:DurgRels
+- canonical_id: behavior:behavior-state:Reld
+  layer: behavior
+  fact_kind: behavior-state
+  content_digest: sha256:57615953096f552e4f0e559ad91fc9456585825b93a64787c043e3b4b178f2ca
+  payload_ref: behavior:behavior-state:Reld
+- canonical_id: behavior:behavior-transition:apply_transient_complete
+  layer: behavior
+  fact_kind: behavior-transition
+  content_digest: sha256:45dca8b6c888eeabd9485d9cdf7200fe45f5ff70da0409d3b1474c98dda6ce08
+  payload_ref: behavior:behavior-transition:apply_transient_complete
+- canonical_id: behavior:behavior-transition:auto_apply
+  layer: behavior
+  fact_kind: behavior-transition
+  content_digest: sha256:228a585f88fc57a87f998eae02f2bee14776e61b7b94bd5e109c462e7af361aa
+  payload_ref: behavior:behavior-transition:auto_apply
+- canonical_id: behavior:behavior-transition:manual_apply
+  layer: behavior
+  fact_kind: behavior-transition
+  content_digest: sha256:e733e605089b5731528d30c1fb5120f92243301e7371c63d328630c3ffb3ddde
+  payload_ref: behavior:behavior-transition:manual_apply
+- canonical_id: behavior:behavior-transition:manual_release
+  layer: behavior
+  fact_kind: behavior-transition
+  content_digest: sha256:61e127268cc89891c617f4d1fe1bb418e975254f6704d95df6596abbde20f288
+  payload_ref: behavior:behavior-transition:manual_release
+- canonical_id: behavior:behavior-transition:release_transient_complete
+  layer: behavior
+  fact_kind: behavior-transition
+  content_digest: sha256:89a99d60e797146afa3bf077012d6c9cdf2824b7a8cd9d3a9ba2376bd6203e62
+  payload_ref: behavior:behavior-transition:release_transient_complete
+- canonical_id: requirements:requirement:REQ-EPB-001
+  layer: requirements
+  fact_kind: requirement
+  content_digest: sha256:c9c99442f395fb59d6e71db2d8234da5623e573773e13f465be5f4a40e243a19
+  payload_ref: requirements:requirement:REQ-EPB-001
+- canonical_id: requirements:requirement:REQ-EPB-002
+  layer: requirements
+  fact_kind: requirement
+  content_digest: sha256:61d74eff04dfd32089e59f15029ce68260be61299d42e52a7115dea4a2424f4d
+  payload_ref: requirements:requirement:REQ-EPB-002
+- canonical_id: requirements:requirement:REQ-EPB-003
+  layer: requirements
+  fact_kind: requirement
+  content_digest: sha256:6021f69ba7f2b329d6a49eee9482a76fe84b26fbab17912ae1f814c64ee9840d
+  payload_ref: requirements:requirement:REQ-EPB-003
+- canonical_id: requirements:requirement:REQ-EPB-004
+  layer: requirements
+  fact_kind: requirement
+  content_digest: sha256:b567d33d254899b0c39cb1cdfd38f11e7a48a3ab4a2fd69581fb5b9e8aa8addd
+  payload_ref: requirements:requirement:REQ-EPB-004
+- canonical_id: requirements:requirement:REQ-EPB-005
+  layer: requirements
+  fact_kind: requirement
+  content_digest: sha256:f1758d6a05fa7d860e38ed3d5563be24c46059905ffd7dfd12bb50fe23d8f1a9
+  payload_ref: requirements:requirement:REQ-EPB-005
+- canonical_id: requirements:requirement:REQ-EPB-006
+  layer: requirements
+  fact_kind: requirement
+  content_digest: sha256:7c7e13b3e46c7f5a73316375f6e4d548e069c157f63919bb36580b12f9af47b8
+  payload_ref: requirements:requirement:REQ-EPB-006
+payload_entries:
+- canonical_id: behavior:behavior-policy:fault_recovery
+  content_digest: sha256:472230605f06fc0498d0ed123c1e3853c499bd8ac0238bb17d79d4f34491d1cb
+- canonical_id: behavior:behavior-policy:tick_model
+  content_digest: sha256:1175a9c8c1467f7193ca1afc1959a321e8be7fe89a12dc3dd53c0e4ba677a9ea
+- canonical_id: behavior:behavior-policy:transient_states
+  content_digest: sha256:89145cefce45fa2718ae4953feaf2a13ce115eefcb53a923eab8cdc58646a9ea
+- canonical_id: behavior:behavior-state:Appld
+  content_digest: sha256:a0d6e2fd97c8bea4d5757d153c016d26d7b6a0925dbd69e59631bce84b55caae
+- canonical_id: behavior:behavior-state:DurgApply
+  content_digest: sha256:9e37aef29e057b9e8e7b7ca69dedd240648f7df1a2944d60444fd815416ddba3
+- canonical_id: behavior:behavior-state:DurgRels
+  content_digest: sha256:1d448b888cef2542880f52b26d3588b65934b62839386d743b9b3370f7a1384f
+- canonical_id: behavior:behavior-state:Reld
+  content_digest: sha256:57615953096f552e4f0e559ad91fc9456585825b93a64787c043e3b4b178f2ca
+- canonical_id: behavior:behavior-transition:apply_transient_complete
+  content_digest: sha256:45dca8b6c888eeabd9485d9cdf7200fe45f5ff70da0409d3b1474c98dda6ce08
+- canonical_id: behavior:behavior-transition:auto_apply
+  content_digest: sha256:228a585f88fc57a87f998eae02f2bee14776e61b7b94bd5e109c462e7af361aa
+- canonical_id: behavior:behavior-transition:manual_apply
+  content_digest: sha256:e733e605089b5731528d30c1fb5120f92243301e7371c63d328630c3ffb3ddde
+- canonical_id: behavior:behavior-transition:manual_release
+  content_digest: sha256:61e127268cc89891c617f4d1fe1bb418e975254f6704d95df6596abbde20f288
+- canonical_id: behavior:behavior-transition:release_transient_complete
+  content_digest: sha256:89a99d60e797146afa3bf077012d6c9cdf2824b7a8cd9d3a9ba2376bd6203e62
+- canonical_id: requirements:requirement:REQ-EPB-001
+  content_digest: sha256:c9c99442f395fb59d6e71db2d8234da5623e573773e13f465be5f4a40e243a19
+- canonical_id: requirements:requirement:REQ-EPB-002
+  content_digest: sha256:61d74eff04dfd32089e59f15029ce68260be61299d42e52a7115dea4a2424f4d
+- canonical_id: requirements:requirement:REQ-EPB-003
+  content_digest: sha256:6021f69ba7f2b329d6a49eee9482a76fe84b26fbab17912ae1f814c64ee9840d
+- canonical_id: requirements:requirement:REQ-EPB-004
+  content_digest: sha256:b567d33d254899b0c39cb1cdfd38f11e7a48a3ab4a2fd69581fb5b9e8aa8addd
+- canonical_id: requirements:requirement:REQ-EPB-005
+  content_digest: sha256:f1758d6a05fa7d860e38ed3d5563be24c46059905ffd7dfd12bb50fe23d8f1a9
+- canonical_id: requirements:requirement:REQ-EPB-006
+  content_digest: sha256:7c7e13b3e46c7f5a73316375f6e4d548e069c157f63919bb36580b12f9af47b8
+coverage_gaps: []

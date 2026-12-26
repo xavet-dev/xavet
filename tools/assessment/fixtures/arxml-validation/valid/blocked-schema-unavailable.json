@@ -1,0 +1,7 @@
+{
+  "outcome": "blocked",
+  "reason": "schema-unavailable",
+  "schema": null,
+  "document_digest": "f3314b0159ed076e16cb4b40f1c9ad1abc524ba103a73ed479449d4130d751aa",
+  "violations": []
+}

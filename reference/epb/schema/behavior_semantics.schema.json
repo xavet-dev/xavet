@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:reference:epb:behavior_semantics:v1",
+  "title": "EPB canonical behavior execution semantics (structural)",
+  "description": "Structural schema for reference/epb/canonical/behavior_semantics.yaml: the tick model, the total guard-priority table, transient-state completion, the OperMod literal mapping, and fault recovery. Structural only -- whether the guard table is truly total over every input combination, and whether OperMod literals match the ARXML-extracted OperModSt1 set, are semantic checks left to Task 6 (behavior.py) and Task 13 (resolver.py).",
+  "type": "object",
+  "required": [
+    "tick_model",
+    "guard_priority",
+    "transient_states",
+    "oper_mod",
+    "fault_recovery"
+  ],
+  "properties": {
+    "tick_model": {
+      "type": "object",
+      "required": ["unit", "description"],
+      "properties": {
+        "unit": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": true
+    },
+    "guard_priority": {
+      "type": "array",
+      "description": "Ordered, highest-to-lowest guard priority table. Must be a total permutation of the three guard categories (fault > auto-apply > manual-request).",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "enum": ["fault", "auto-apply", "manual-request"] }
+    },
+    "transient_states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["state", "completion"],
+        "properties": {
+          "state": { "enum": ["DurgApply", "DurgRels"] },
+          "completion": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["duration", "condition"] },
+              "ticks": { "type": "integer", "minimum": 1 },
+              "condition": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "oper_mod": {
+      "type": "object",
+      "description": "Concrete OperMod literal mapping (e.g. which OperModSt1 literals count as 'ignition off' / apply-eligible).",
+      "required": ["literals"],
+      "properties": {
+        "literals": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "PrepIdle", "Idle", "PrepIdn", "IdAprvd", "AcsyPost", "Acsy",
+              "IgnOnPost", "IgnOn", "EngRunng", "CrkPre", "Crk", "Invld"
+            ]
+          },
+          "additionalProperties": {
+            "enum": ["ignition-off-eligible", "ignition-on", "other"]
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "fault_recovery": {
+      "type": "object",
+      "description": "Concrete definition of safe behaviour on fault: the fault-entry/recovery condition and the output overrides. There is deliberately no single fixed 'target_state' field here: v1's fault policy is fail-FROZEN (hold whichever state was already current), not fail-locked to one common state, so no single enum value could be authoritative. See `policy` (an additional, non-schema-mandated key under this object) for the structured, mechanically-checkable restatement of the freeze/resume rule.",
+      "required": ["condition", "outputs"],
+      "properties": {
+        "condition": { "type": "string", "minLength": 1 },
+        "outputs": { "type": "object" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

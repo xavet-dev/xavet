@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored seeded-comparison fixture (M3C-0 code review, 2026-09-06). Not an
+  AUTOSAR artifact and not derived from one: every byte of it was written for this repository,
+  against the element names and content models AUTOSAR R22-11 publishes, and checked against
+  that schema before it was committed. The defect it seeds is therefore **semantic**: the
+  document is exactly as well-formed and as schema-valid as the known-good bundle beside it, and
+  what it gets wrong is what the model says, not how the XML is spelled.
+
+  `known-good.arxml` with exactly one thing changed.
+
+  **The change: a matched data type re-bound to a vendor unit.** `SwitchType`, which the
+  identity map binds, gains a `UNIT-REF` naming `/Vendor/Units/Evil`, and a top-level `/Vendor`
+  package holds that unit inside a `Units` sub-package. The reference and the package are one
+  change, because neither is the defect alone: the reference is the candidate's claim that the
+  package is *needed*, and the package is what the claim would carry into the comparison.
+
+  This is the escape the code review of the calibration found. `unit_key` is untranslatable on
+  both sides by design (the reader models no `units` collection and no fact names one), so the
+  comparator compares nothing for it: a matched data type re-bound to any unit differs in no
+  compared field. Under the accounting rule as first written, the reference alone admitted its
+  target, and the closure over ancestry then admitted `/Vendor/Units` and `/Vendor` above it, so
+  the vendor package travelled with **zero** findings under every policy. The rule now admits a
+  referenced target only where some container of it also holds matched content
+  (`/Epb_ConfigI/Units/Rad` beside the matched EPB interfaces qualifies; `/Vendor/Units/Evil`
+  does not), and all three keys are reported under `forbid`, from `unknown`, key-sorted.
+
+  On this family the re-binding is visible a second way, and the expectation row says so: the
+  seeded reference names no unit, so the expected `unit_key` is `null` against a candidate value
+  the map does not bind, which is `unmapped-reference-target` on `SwitchType`. On the EPB
+  reference, whose data types do name units, that finding does not fire and the three
+  `unexpected-entity` findings are all that stands between the vendor package and silence;
+  `test_compare_diff.py` and `test_epb_candidate.py` drive that exact shape.
+
+  `Evil` is a `UNIT` with only a `SHORT-NAME`, which R22-11 admits; nothing else in the document
+  refers to it, and no reference is dangling or repaired.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Sut</SHORT-NAME>
+      <AR-PACKAGES>
+        <AR-PACKAGE>
+          <SHORT-NAME>Datatypes</SHORT-NAME>
+          <ELEMENTS>
+            <COMPU-METHOD>
+              <SHORT-NAME>SwitchScale</SHORT-NAME>
+              <CATEGORY>TEXTTABLE</CATEGORY>
+              <COMPU-INTERNAL-TO-PHYS>
+                <COMPU-SCALES>
+                  <COMPU-SCALE>
+                    <COMPU-CONST>
+                      <VT>Off</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                  <COMPU-SCALE>
+                    <COMPU-CONST>
+                      <VT>On</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                </COMPU-SCALES>
+              </COMPU-INTERNAL-TO-PHYS>
+            </COMPU-METHOD>
+            <APPLICATION-PRIMITIVE-DATA-TYPE>
+              <SHORT-NAME>SwitchType</SHORT-NAME>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/Sut/Datatypes/SwitchScale</COMPU-METHOD-REF>
+                    <UNIT-REF DEST="UNIT">/Vendor/Units/Evil</UNIT-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+            </APPLICATION-PRIMITIVE-DATA-TYPE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+        <AR-PACKAGE>
+          <SHORT-NAME>Signals</SHORT-NAME>
+          <ELEMENTS>
+            <SENDER-RECEIVER-INTERFACE>
+              <SHORT-NAME>ActrIf</SHORT-NAME>
+              <IS-SERVICE>false</IS-SERVICE>
+              <DATA-ELEMENTS>
+                <VARIABLE-DATA-PROTOTYPE>
+                  <SHORT-NAME>Duty</SHORT-NAME>
+                  <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Sut/Datatypes/SwitchType</TYPE-TREF>
+                </VARIABLE-DATA-PROTOTYPE>
+              </DATA-ELEMENTS>
+            </SENDER-RECEIVER-INTERFACE>
+            <SENDER-RECEIVER-INTERFACE>
+              <SHORT-NAME>SwitchIf</SHORT-NAME>
+              <IS-SERVICE>false</IS-SERVICE>
+              <DATA-ELEMENTS>
+                <VARIABLE-DATA-PROTOTYPE>
+                  <SHORT-NAME>Pos</SHORT-NAME>
+                  <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Sut/Datatypes/SwitchType</TYPE-TREF>
+                </VARIABLE-DATA-PROTOTYPE>
+              </DATA-ELEMENTS>
+            </SENDER-RECEIVER-INTERFACE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+        <AR-PACKAGE>
+          <SHORT-NAME>Application</SHORT-NAME>
+          <ELEMENTS>
+            <APPLICATION-SW-COMPONENT-TYPE>
+              <SHORT-NAME>Ctrl</SHORT-NAME>
+              <PORTS>
+                <P-PORT-PROTOTYPE>
+                  <SHORT-NAME>ActrOut</SHORT-NAME>
+                  <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Sut/Signals/ActrIf</PROVIDED-INTERFACE-TREF>
+                </P-PORT-PROTOTYPE>
+                <R-PORT-PROTOTYPE>
+                  <SHORT-NAME>SwitchIn</SHORT-NAME>
+                  <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Sut/Signals/SwitchIf</REQUIRED-INTERFACE-TREF>
+                </R-PORT-PROTOTYPE>
+              </PORTS>
+            </APPLICATION-SW-COMPONENT-TYPE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+    <AR-PACKAGE>
+      <SHORT-NAME>Vendor</SHORT-NAME>
+      <AR-PACKAGES>
+        <AR-PACKAGE>
+          <SHORT-NAME>Units</SHORT-NAME>
+          <ELEMENTS>
+            <UNIT>
+              <SHORT-NAME>Evil</SHORT-NAME>
+            </UNIT>
+          </ELEMENTS>
+        </AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

@@ -1,0 +1,121 @@
+# reference/epb/expected/expected_traceability.yaml
+#
+# GENERATED (Task 12) -- do not hand-edit. Produced by
+# `python -m tools.harness.expected` as a normalized, chain-by-chain
+# projection of reference/epb/canonical/traceability.yaml (Task 11, all 17
+# chains `status: complete`): the req -> arch -> behavior -> impl_symbol ->
+# test_vector links in the reference. `note`/`status` (reference-authoring
+# bookkeeping) are dropped;
+# every remaining field is a fact tools.harness.expected.compare_traceability
+# checks -- a missing chain or any one broken link field is flagged, not
+# just "a chain with this id exists somewhere".
+#
+chains:
+- id: TRC-EPB-001
+  requirement_id: REQ-EPB-001
+  architecture_element: EpbSwitchPos
+  behavior_element: manual_apply
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_manual_apply_request
+- id: TRC-EPB-001-runnable
+  requirement_id: REQ-EPB-001
+  architecture_element: Epb_Tick
+  behavior_element: manual_apply
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_manual_apply_request
+- id: TRC-EPB-002
+  requirement_id: REQ-EPB-002
+  architecture_element: EpbSwitchPos
+  behavior_element: manual_release
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_manual_release_full_cycle
+- id: TRC-EPB-003-apply
+  requirement_id: REQ-EPB-003
+  architecture_element: EpbActrMod
+  behavior_element: apply_transient_complete
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_apply_transient_duration
+- id: TRC-EPB-003-release
+  requirement_id: REQ-EPB-003
+  architecture_element: EpbActrMod
+  behavior_element: release_transient_complete
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_release_transient_duration
+- id: TRC-EPB-004-hold
+  requirement_id: REQ-EPB-004
+  architecture_element: VehHldSt
+  behavior_element: auto_apply
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_auto_apply
+- id: TRC-EPB-004-opermod
+  requirement_id: REQ-EPB-004
+  architecture_element: OperMod
+  behavior_element: auto_apply
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_auto_apply
+- id: TRC-EPB-004-runnable
+  requirement_id: REQ-EPB-004
+  architecture_element: Epb_Tick
+  behavior_element: auto_apply
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_auto_apply
+- id: TRC-EPB-004-veh-hld-by-epb-regression
+  requirement_id: REQ-EPB-004
+  architecture_element: VehHldSt
+  behavior_element: auto_apply
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_veh_hld_by_epb_does_not_trigger_auto_apply
+- id: TRC-EPB-005-fault-during-stable-appld
+  requirement_id: REQ-EPB-005
+  architecture_element: EpbActrDiagRaw
+  behavior_element: fault_freeze
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_fault_during_stable_appld_blocks_manual_release
+- id: TRC-EPB-005-fault-mid-apply-transient
+  requirement_id: REQ-EPB-005
+  architecture_element: EpbActrDiagRaw
+  behavior_element: fault_freeze
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_fault_mid_apply_transient_freeze_and_resume
+- id: TRC-EPB-005-fault-mid-release-transient
+  requirement_id: REQ-EPB-005
+  architecture_element: EpbActrDiagRaw
+  behavior_element: fault_freeze
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_fault_mid_release_transient_freeze_and_resume
+- id: TRC-EPB-005-fault-over-auto-apply
+  requirement_id: REQ-EPB-005
+  architecture_element: EpbActrDiagRaw
+  behavior_element: fault_freeze
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_fault_over_auto_apply
+- id: TRC-EPB-005-fault-over-manual-apply
+  requirement_id: REQ-EPB-005
+  architecture_element: EpbActrDiagRaw
+  behavior_element: fault_freeze
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_fault_over_manual_apply
+- id: TRC-EPB-005-output
+  requirement_id: REQ-EPB-005
+  architecture_element: EpbActrFltSt
+  behavior_element: fault_freeze
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_fault_over_manual_apply
+- id: TRC-EPB-006
+  requirement_id: REQ-EPB-006
+  architecture_element: EpbActvn
+  behavior_element: manual_apply
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_activation_gating_blocks_manual_apply
+- id: TRC-EPB-006-auto
+  requirement_id: REQ-EPB-006
+  architecture_element: EpbActvn
+  behavior_element: auto_apply
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_activation_gating_blocks_auto_apply
+- id: TRC-EPB-006-release
+  requirement_id: REQ-EPB-006
+  architecture_element: EpbActvn
+  behavior_element: manual_release
+  impl_symbol: Epb_Tick
+  test_vector_id: vec_activation_gating_blocks_manual_release

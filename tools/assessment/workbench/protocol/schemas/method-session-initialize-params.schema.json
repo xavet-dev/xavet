@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:method-session-initialize-params:v1",
+  "title": "XAVET stdio protocol params for `session.initialize`",
+  "description": "The handshake. It must be the first frame of a session: a service method sent before it is answered with `handshake-required`, and a second one on the same session with `handshake-duplicate`. It dispatches onto no application service -- it is the one method that is about the connection rather than about an assessment.",
+  "type": "object",
+  "required": [
+    "client",
+    "client_version"
+  ],
+  "properties": {
+    "client": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the client is, for the server's stderr diagnostics. Never used to vary behavior: one contract, one set of answers, whoever is asking."
+    },
+    "client_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The client's own version, for diagnostics. Like `server_version` in the other direction, it is informational and must never gate a capability."
+    }
+  },
+  "unevaluatedProperties": false
+}

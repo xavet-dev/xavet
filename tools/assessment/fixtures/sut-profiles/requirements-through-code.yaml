@@ -1,0 +1,163 @@
+# tools/assessment/fixtures/sut-profiles/requirements-through-code.yaml
+#
+# Conformance fixture (Task 7): a complete profile whose one use case spans `requirements` through
+# `implementation`/`verification`/`traceability` -- four claimed layers, each with one complete
+# `mandatory-no-llm` operation and a matching authority entry. The `traceability` layer's claim
+# states a concrete requirement<->implementation linkage mirroring
+# `reference/epb/canonical/traceability.yaml`'s `REQ-EPB-*` <-> `Epb_Init`/`Epb_Tick` pattern (that
+# file's own ids -- REQ-EPB-001/002, Epb_Tick -- reused here as concrete illustrative content; this
+# is existing EPB reference data, not a Part-B manifest concept, so the fixture is free to be
+# concrete). Every claim is complete: schema-valid, invariant-clean, zero assessability findings
+# (see fixtures/expected-applicability/requirements-through-code.yaml).
+
+profile_id: fixture-requirements-through-code
+
+sut_identity:
+  name: Example Requirement-to-Code Toolchain
+
+configuration_baseline:
+  summary: Single frozen configuration baseline for this fixture; no variant handling claimed.
+
+system_boundary:
+  summary: >-
+    Requirement authoring/editing, C/H code generation from requirements-linked design, test
+    execution against generated code, and requirement<->implementation traceability validation.
+    No architecture/behavior/configuration layer is claimed by this fixture.
+
+use_cases:
+  - use_case_id: uc-req-to-code
+    title: Requirement-to-code traceability for EPB-style control logic
+    lifecycle_stage: production
+    users:
+      - developer
+      - assessor
+    inputs:
+      - REQ-EPB-001
+      - REQ-EPB-002
+    outputs:
+      - Epb_Init
+      - Epb_Tick
+    consequence_of_error: >-
+      An untraced requirement could ship without corresponding implementation coverage, or a symbol
+      could be claimed as realizing a requirement it does not actually implement.
+    target_asil: QM
+    prohibited_uses:
+      - Do not use to assert traceability completeness without independent chain verification.
+
+authority_map:
+  - use_case_ref: uc-req-to-code
+    layer: requirements
+    operation: edit
+    authority_level: A3
+  - use_case_ref: uc-req-to-code
+    layer: implementation
+    operation: generate
+    authority_level: A3
+  - use_case_ref: uc-req-to-code
+    layer: verification
+    operation: test
+    authority_level: A3
+  - use_case_ref: uc-req-to-code
+    layer: traceability
+    operation: validate
+    authority_level: A3
+
+ownership_map:
+  summary: SUT vendor owns requirements/implementation/verification/traceability sources.
+
+authoritative_sources:
+  summary: >-
+    The checked-in requirements register, generated C/H sources, test-vector suite, and
+    traceability chain file are each authoritative for their own layer.
+
+ai_model_agent_boundary:
+  summary: >-
+    No generative-model or agent service is involved in any of the four claimed operations'
+    mandatory-no-llm paths; all are deterministic CLI tools.
+
+deterministic_validators:
+  summary: >-
+    A schema validator checks the requirements register; the code generator's own consistency
+    checks run on generation; the test runner reports pass/fail per vector; the trace checker
+    verifies every chain resolves to a real requirement id and a real symbol.
+
+failure_behavior_notes:
+  summary: Every CLI tool exits non-zero and leaves prior artifacts unchanged on any failure.
+
+evidence_log_accessibility:
+  summary: Command output, generated sources, test reports, and trace-check reports are retained.
+
+recovery_and_reproducibility:
+  summary: Every run is reproducible from the frozen configuration baseline and its inputs.
+
+identity_conventions:
+  summary: >-
+    Requirement identity is the `REQ-EPB-###` tag; implementation identity is the C symbol name
+    (e.g. `Epb_Init`, `Epb_Tick`); both stable across regeneration.
+
+licenses_and_dependencies:
+  summary: Vendor-proprietary toolchain; no third-party dependency claims made by this fixture.
+
+layers:
+  - layer: requirements
+    operations:
+      - operation: edit
+        applicable: true
+        mandatory: true
+        use_case_refs:
+          - uc-req-to-code
+        instructions_ref: docs/dev/edit-requirements.md
+        import_export_formats: []
+        unsupported_or_lossy_transformations: []
+        paths:
+          - path_id: cli-edit-requirements
+            path_class: mandatory-no-llm
+            entrypoint: "req-edit --id REQ-EPB-001"
+            tool_ref: "req-edit v1.0"
+  - layer: implementation
+    operations:
+      - operation: generate
+        applicable: true
+        mandatory: true
+        use_case_refs:
+          - uc-req-to-code
+        instructions_ref: docs/dev/generate-implementation.md
+        import_export_formats:
+          - C
+          - H
+        unsupported_or_lossy_transformations: []
+        paths:
+          - path_id: cli-generate-implementation
+            path_class: mandatory-no-llm
+            entrypoint: "codegen --requirement REQ-EPB-001 --symbol Epb_Tick"
+            tool_ref: "codegen v3.1"
+  - layer: verification
+    operations:
+      - operation: test
+        applicable: true
+        mandatory: true
+        use_case_refs:
+          - uc-req-to-code
+        instructions_ref: docs/dev/run-tests.md
+        import_export_formats: []
+        unsupported_or_lossy_transformations: []
+        paths:
+          - path_id: cli-run-tests
+            path_class: mandatory-no-llm
+            entrypoint: "test-runner --vector vec_manual_apply_request"
+            tool_ref: "test-runner v2.0"
+  - layer: traceability
+    operations:
+      - operation: validate
+        applicable: true
+        mandatory: true
+        use_case_refs:
+          - uc-req-to-code
+        instructions_ref: docs/dev/validate-traceability.md
+        import_export_formats: []
+        unsupported_or_lossy_transformations: []
+        paths:
+          - path_id: cli-validate-traceability
+            path_class: mandatory-no-llm
+            entrypoint: "trace-check --requirement REQ-EPB-001 --impl-symbol Epb_Tick"
+            tool_ref: "trace-check v1.2"

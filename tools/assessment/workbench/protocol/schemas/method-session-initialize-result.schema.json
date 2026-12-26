@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:method-session-initialize-result:v1",
+  "title": "XAVET stdio protocol result for `session.initialize`",
+  "description": "The handshake result: the server's version, the contract version it implements, and the capability list a client must consult before calling a method.",
+  "$ref": "tag:tarandevich.org,2026:xavet:protocol:protocol-handshake-result:v1"
+}

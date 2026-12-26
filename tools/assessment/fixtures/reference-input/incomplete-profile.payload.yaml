@@ -1,0 +1,1307 @@
+# GENERATED -- do not hand-edit. Produced by running the real
+# `build_reference_input_package(...)` pipeline
+# (tools/assessment/reference_input_builder.py) against the real, committed
+# reference/epb fact-manifest.yaml/reference-project-contract.yaml and this
+# SUT-profile fixture (tools/assessment/fixtures/sut-profiles/), per
+# docs/plans/20260724-m2b2-reference-input-package-and-manifest.md (Task 4).
+# Re-running the pipeline against an unmodified checkout reproduces this file
+# byte-for-byte -- see
+# tools/assessment/tests/test_reference_input_builder_epb.py's drift test.
+#
+reference_id: epb
+version: 4.0.0
+entries:
+- canonical_id: architecture:component:authored/EpbCtrl
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: EpbCtrl
+    provenance: authored
+    note: AUTHORED -- not part of the public AUTOSAR AI specification; added for v1
+      golden-reference behavior modeling. Independently reviewed and TRUSTED as of
+      revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent
+      review & sign-off"). The public AI-Specification does not contain a concrete
+      Epb ATOMIC-SW-COMPONENT-TYPE (see reference/epb/PROVENANCE.md, "What the extraction
+      actually found"); this component-type definition exists solely to host the v1
+      internal-behavior (runnable/event) modeling and the new EpbSwitchPos/EpbActrDiagRaw
+      raw-input ports below. It does not restate or duplicate the extracted/provided
+      ports from Epb_ConfigI.arxml (EpbActrFltSt, EpbActrMod, EpbActrTq, EpbBtnCtrlSt,
+      EpbDrvrActvnIndcn, EpbActvn, OperMod, PrkgBrkAppldIndcn, SsmReqTypToEpb, SsmStToEpb,
+      VehBrkTqGrdtReqToEpb, VehBrkTqReqToEpb, VehHldSt, BodyPitchAgAbsltEstimd) --
+      those remain owned by the extracted subset; this file only adds what upstream
+      does not define.
+    ports:
+    - EpbSwitchPos
+    - EpbActrDiagRaw
+    kind: APPLICATION-SW-COMPONENT-TYPE
+  content_digest: sha256:f4831a5b9603cab31f4789d09f8afdf47da4107ac4c8cbc3de7d28f9ef1c4536
+- canonical_id: architecture:component:extracted/Chassis
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: Chassis
+    provenance: extracted
+    note: 'Derived composition: Upstream names it only as unstructured ELEMENT-REF
+      text in the Chassis collection (BASE=SwComponentTypes_Example, a non-public
+      package), as the one composition whose short name prefixes every Epb connector
+      reference (''Chassis''/<connector>). Its prototypes and connectors are derived
+      from that connector text; its own ports are the delegation connectors'' outer
+      ports.'
+    ports:
+    - EpbActvn
+    - EpbDrvrActvnIndcn
+    - OperMod
+    kind: COMPOSITION-SW-COMPONENT-TYPE
+  content_digest: sha256:a7abc8bf21800e9014f2bbfe5d728b44d4d6c0104dffd26f1ab3437385a589d8
+- canonical_id: architecture:component:extracted/Epb
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: Epb
+    provenance: extracted
+    note: 'Derived component type: Upstream names it only as unstructured ELEMENT-REF
+      text in the Chassis collection (BASE=SwComponentTypes_Example, a non-public
+      package), with DEST=COMPOSITION-SW-COMPONENT-TYPE, which is why it is emitted
+      as that kind. Its port prototypes are derived from the connector text that names
+      them; no inner components or connectors are stated because upstream states none.'
+    ports:
+    - BodyPitchAgAbsltEstimd
+    - EpbActrFltSt
+    - EpbActrMod
+    - EpbActrTq
+    - EpbActvn
+    - EpbBtnCtrlSt
+    - EpbDrvrActvnIndcn
+    - OperMod
+    - PrkgBrkAppldIndcn
+    - SsmReqTypToEpb
+    - SsmStToEpb
+    - VehBrkTqGrdtReqToEpb
+    - VehBrkTqReqToEpb
+    - VehHldSt
+    kind: COMPOSITION-SW-COMPONENT-TYPE
+  content_digest: sha256:40f33ee5e45ac5d2bf6bf3d0611da11fb95a01915f0d5348ae664938a3939d51
+- canonical_id: architecture:component:extracted/Ssm
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: Ssm
+    provenance: extracted
+    note: 'Derived component type: Upstream names it only as unstructured ELEMENT-REF
+      text in the Chassis collection (BASE=SwComponentTypes_Example, a non-public
+      package), with DEST=COMPOSITION-SW-COMPONENT-TYPE, which is why it is emitted
+      as that kind. Its port prototypes are derived from the connector text that names
+      them; no inner components or connectors are stated because upstream states none.'
+    ports:
+    - EpbActrFltSt
+    - EpbActrMod
+    - EpbActrTq
+    - EpbBtnCtrlSt
+    - PrkgBrkAppldIndcn
+    - SsmReqTypToEpb
+    - SsmStToEpb
+    - VehBrkTqGrdtReqToEpb
+    - VehBrkTqReqToEpb
+    - VehHldSt
+    kind: COMPOSITION-SW-COMPONENT-TYPE
+  content_digest: sha256:d129fc041200fdf0d08b5af5fad5f32b7c6181ea96920009d3c8005d6da34f20
+- canonical_id: architecture:component:extracted/Susp
+  layer: architecture
+  fact_kind: component
+  nodes:
+  - name: Susp
+    provenance: extracted
+    note: 'Derived component type: Upstream names it only as unstructured ELEMENT-REF
+      text in the Chassis collection (BASE=SwComponentTypes_Example, a non-public
+      package), with DEST=COMPOSITION-SW-COMPONENT-TYPE, which is why it is emitted
+      as that kind. Its port prototypes are derived from the connector text that names
+      them; no inner components or connectors are stated because upstream states none.'
+    ports:
+    - BodyPitchAgAbsltEstimd
+    kind: COMPOSITION-SW-COMPONENT-TYPE
+  content_digest: sha256:ed5c3c5b3726a4286f90bca2a98c98df22630b0fb7e477cc15bf332777c70e8b
+- canonical_id: architecture:compu-method:authored/EpbActrDiagRawSt1
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: EpbActrDiagRawSt1
+    category: TEXTTABLE
+    enum_literals:
+    - Nominal
+    - Fault
+    provenance: authored
+  content_digest: sha256:3e577641434b35a7b132998b0224a9047ff374086a08854b4f34b4853fa9ae0b
+- canonical_id: architecture:compu-method:authored/EpbSwitchPosSt1
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: EpbSwitchPosSt1
+    category: TEXTTABLE
+    enum_literals:
+    - Neutral
+    - ApplyPull
+    - ReleasePush
+    provenance: authored
+  content_digest: sha256:aa83832537866dd1ca4bbda8464801b8bef46d1b032bac5e10e3d6525c646c3f
+- canonical_id: architecture:compu-method:extracted/Ag1
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: Ag1
+    category: VALUE
+    enum_literals: []
+    provenance: extracted
+  content_digest: sha256:f25318b4cb7182a528276664555da0e76ecb94716384b11d099eaf8737203286
+- canonical_id: architecture:compu-method:extracted/BrkActrMod1
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: BrkActrMod1
+    category: TEXTTABLE
+    enum_literals:
+    - Reld
+    - DurgRels
+    - DurgApply
+    - Appld
+    - BrkgCtrlDyn
+    provenance: extracted
+  content_digest: sha256:6f4b16d4fda347c2baae70fffecef6e0dbd801371c67c7a8ec67a11cbecfbc9d
+- canonical_id: architecture:compu-method:extracted/BrkReqTyp1
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: BrkReqTyp1
+    category: TEXTTABLE
+    enum_literals:
+    - NoReq
+    - CmdToEpbSet
+    - SpclMod
+    provenance: extracted
+  content_digest: sha256:9c8d6dae33e32eb42385773d653818d967977cacba7d6d26bb331672ae19434e
+- canonical_id: architecture:compu-method:extracted/DevErrSt2
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: DevErrSt2
+    category: TEXTTABLE
+    enum_literals:
+    - NoFlt
+    - Flt
+    provenance: extracted
+  content_digest: sha256:f1d8daa4a869e6bc6b94da36afa760cc8b62a4a227adcf4e89cd37c8cc648606
+- canonical_id: architecture:compu-method:extracted/DevSt4
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: DevSt4
+    category: TEXTTABLE
+    enum_literals:
+    - 'Off'
+    - 'On'
+    - Err
+    provenance: extracted
+  content_digest: sha256:ff8d87c3079221e2d5b968ee7191cea2ace7c45f709804b06a9fb9d2c14ebdb6
+- canonical_id: architecture:compu-method:extracted/EpbBtnCtrlSt1
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: EpbBtnCtrlSt1
+    category: TEXTTABLE
+    enum_literals:
+    - NoReq
+    - ApplyReq
+    - RelsReq
+    - Actvd
+    - Ukwn
+    provenance: extracted
+  content_digest: sha256:599e37da799a52b5d28c05527f265a35d9d72b870acbad0db92f56d506caac30
+- canonical_id: architecture:compu-method:extracted/OperModSt1
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: OperModSt1
+    category: TEXTTABLE
+    enum_literals:
+    - PrepIdle
+    - Idle
+    - PrepIdn
+    - IdAprvd
+    - AcsyPost
+    - Acsy
+    - IgnOnPost
+    - IgnOn
+    - EngRunng
+    - CrkPre
+    - Crk
+    - Invld
+    provenance: extracted
+  content_digest: sha256:f803b2abe8f19bef49bb65c1bc2acf18e3ebb44211839db34a2ee64ba1d45111
+- canonical_id: architecture:compu-method:extracted/Tq4
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: Tq4
+    category: VALUE
+    enum_literals: []
+    provenance: extracted
+  content_digest: sha256:6970453016aa3d0f537713c5f5e9674b73115d34e031900686723847ecd9c284
+- canonical_id: architecture:compu-method:extracted/TqGrdt1
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: TqGrdt1
+    category: VALUE
+    enum_literals: []
+    provenance: extracted
+  content_digest: sha256:7a2b52370b37d8898976b441e1f3a6ce2b67804fed4569e6345fb442c368c714
+- canonical_id: architecture:compu-method:extracted/VehHldSt1
+  layer: architecture
+  fact_kind: compu-method
+  nodes:
+  - name: VehHldSt1
+    category: TEXTTABLE
+    enum_literals:
+    - NoVehHld
+    - VehHldByEsc
+    - VehHldByEpb
+    provenance: extracted
+  content_digest: sha256:6ded91e74829ad85f2fdfbfdf3a2b0c9e86c988d230d0527344176bc86ac2ad4
+- canonical_id: architecture:connector:extracted/BodyPitchAgAbsltEstimdOfSuspToBodyPitchAgAbsltEstimdOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: BodyPitchAgAbsltEstimdOfSuspToBodyPitchAgAbsltEstimdOfEpb
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Susp
+      - BodyPitchAgAbsltEstimd
+    - - Epb
+      - BodyPitchAgAbsltEstimd
+    provenance: extracted
+  content_digest: sha256:0290e6eb8860794adb0cc5d864a598ad8343d57894413bce9800792d4baec0c7
+- canonical_id: architecture:connector:extracted/EpbActrFltStOfEpbToEpbActrFltStOfSsm
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: EpbActrFltStOfEpbToEpbActrFltStOfSsm
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Epb
+      - EpbActrFltSt
+    - - Ssm
+      - EpbActrFltSt
+    provenance: extracted
+  content_digest: sha256:2be9d88b09303d5cfb9aaf9192782d75fd320cf45fbdb73e02d49564ef20679e
+- canonical_id: architecture:connector:extracted/EpbActrModOfEpbToEpbActrModOfSsm
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: EpbActrModOfEpbToEpbActrModOfSsm
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Epb
+      - EpbActrMod
+    - - Ssm
+      - EpbActrMod
+    provenance: extracted
+  content_digest: sha256:ce4388e70535f2ed919d90bfe2c183fa6b13a2906e55a92911455d9330ff1666
+- canonical_id: architecture:connector:extracted/EpbActrTqOfEpbToEpbActrTqOfSsm
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: EpbActrTqOfEpbToEpbActrTqOfSsm
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Epb
+      - EpbActrTq
+    - - Ssm
+      - EpbActrTq
+    provenance: extracted
+  content_digest: sha256:e5f7a996e298f47d93e4de326f86da30eff6f63296f1d1de567c16a47858e9b8
+- canonical_id: architecture:connector:extracted/EpbActvnToEpbActvnOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: EpbActvnToEpbActvnOfEpb
+    kind: DELEGATION-SW-CONNECTOR
+    endpoints:
+    - - Epb
+      - EpbActvn
+    - - Chassis
+      - EpbActvn
+    provenance: extracted
+  content_digest: sha256:a3980b9d18a2e446d0893d37a4088b888a755ce4842b239e6725ae5a77840592
+- canonical_id: architecture:connector:extracted/EpbBtnCtrlStOfEpbToEpbBtnCtrlStOfSsm
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: EpbBtnCtrlStOfEpbToEpbBtnCtrlStOfSsm
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Epb
+      - EpbBtnCtrlSt
+    - - Ssm
+      - EpbBtnCtrlSt
+    provenance: extracted
+  content_digest: sha256:c064bc9b40fa04bec1dd2296aab68821a2a3eff8569cf494d1b210e9b062e7a7
+- canonical_id: architecture:connector:extracted/EpbDrvrActvnIndcnToEpbDrvrActvnIndcnOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: EpbDrvrActvnIndcnToEpbDrvrActvnIndcnOfEpb
+    kind: DELEGATION-SW-CONNECTOR
+    endpoints:
+    - - Epb
+      - EpbDrvrActvnIndcn
+    - - Chassis
+      - EpbDrvrActvnIndcn
+    provenance: extracted
+  content_digest: sha256:a03a954d379dc4c36f0b957dd0cab94201d28e2ea3871e237d6ae4a85ca739e9
+- canonical_id: architecture:connector:extracted/OperModToOperModOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: OperModToOperModOfEpb
+    kind: DELEGATION-SW-CONNECTOR
+    endpoints:
+    - - Epb
+      - OperMod
+    - - Chassis
+      - OperMod
+    provenance: extracted
+  content_digest: sha256:bc795428ad68b772537645e54ef4a0038170861ea0bad207da7e28c0f4e56ec7
+- canonical_id: architecture:connector:extracted/PrkgBrkAppldIndcnOfSsmToPrkgBrkAppldIndcnOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: PrkgBrkAppldIndcnOfSsmToPrkgBrkAppldIndcnOfEpb
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Ssm
+      - PrkgBrkAppldIndcn
+    - - Epb
+      - PrkgBrkAppldIndcn
+    provenance: extracted
+  content_digest: sha256:2e5552ad11915ac3981fd8553d3dc27a046d841f559c11e5aac5ad74d8b31c62
+- canonical_id: architecture:connector:extracted/SsmReqTypToEpbOfSsmToSsmReqTypToEpbOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: SsmReqTypToEpbOfSsmToSsmReqTypToEpbOfEpb
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Ssm
+      - SsmReqTypToEpb
+    - - Epb
+      - SsmReqTypToEpb
+    provenance: extracted
+  content_digest: sha256:db8b8cced3578fd604317e3d670920d3ce82d3c70916babb55417b8e3ab933ef
+- canonical_id: architecture:connector:extracted/SsmStToEpbOfSsmToSsmStToEpbOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: SsmStToEpbOfSsmToSsmStToEpbOfEpb
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Ssm
+      - SsmStToEpb
+    - - Epb
+      - SsmStToEpb
+    provenance: extracted
+  content_digest: sha256:cdb95b9eeda3dd378fa9e55abd9807aff3d53597cec2d7fee52c5e187462a78d
+- canonical_id: architecture:connector:extracted/VehBrkTqGrdtReqToEpbOfSsmToVehBrkTqGrdtReqToEpbOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: VehBrkTqGrdtReqToEpbOfSsmToVehBrkTqGrdtReqToEpbOfEpb
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Ssm
+      - VehBrkTqGrdtReqToEpb
+    - - Epb
+      - VehBrkTqGrdtReqToEpb
+    provenance: extracted
+  content_digest: sha256:da6acd2777f009d9fa7044be7767236ea141f9475d9336e8f03f9bcd7f6805c9
+- canonical_id: architecture:connector:extracted/VehBrkTqReqToEpbOfSsmToVehBrkTqReqToEpbOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: VehBrkTqReqToEpbOfSsmToVehBrkTqReqToEpbOfEpb
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Ssm
+      - VehBrkTqReqToEpb
+    - - Epb
+      - VehBrkTqReqToEpb
+    provenance: extracted
+  content_digest: sha256:17017c2c69a46c4db5251601d871bfe4482fa430dc2a6bb964419e4aff85f3f5
+- canonical_id: architecture:connector:extracted/VehHldStOfSsmToVehHldStOfEpb
+  layer: architecture
+  fact_kind: connector
+  nodes:
+  - name: VehHldStOfSsmToVehHldStOfEpb
+    kind: ASSEMBLY-SW-CONNECTOR
+    endpoints:
+    - - Ssm
+      - VehHldSt
+    - - Epb
+      - VehHldSt
+    provenance: extracted
+  content_digest: sha256:fecf177b6a69d291e02b85559df127a99a6e02d397228ecbf121549232c56fb8
+- canonical_id: architecture:data-type:authored/EpbActrDiagRawSt1
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: EpbActrDiagRawSt1
+    category: VALUE
+    compu_method: EpbActrDiagRawSt1
+    unit: NoUnit
+    provenance: authored
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:1936b3235d3667e867a3db978d09880fc9052cc24a682b0c78d4541ccff1b1e7
+- canonical_id: architecture:data-type:authored/EpbSwitchPosSt1
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: EpbSwitchPosSt1
+    category: VALUE
+    compu_method: EpbSwitchPosSt1
+    unit: NoUnit
+    provenance: authored
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:a8391379b8859784d55f6fd4d8bca902d741a2d1c8bc01bccceb007c6ce09cc6
+- canonical_id: architecture:data-type:extracted/Ag1
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: Ag1
+    category: VALUE
+    compu_method: Ag1
+    unit: Rad
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:e3a42ef4e79b50d494bfc8a163034e556f6f87139d663c4a1034eb54a6f42f44
+- canonical_id: architecture:data-type:extracted/BrkActrMod1
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: BrkActrMod1
+    category: VALUE
+    compu_method: BrkActrMod1
+    unit: NoUnit
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:4c00977b1b47acc218d9dcfef9eab322f4f530d76657a1c40a4bc9548799b2dc
+- canonical_id: architecture:data-type:extracted/BrkReqTyp1
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: BrkReqTyp1
+    category: VALUE
+    compu_method: BrkReqTyp1
+    unit: NoUnit
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:20ac78616f713b4906777e98d33f315b3bc2a1a254502935fe4236a2d8a0270a
+- canonical_id: architecture:data-type:extracted/DevErrSt2
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: DevErrSt2
+    category: VALUE
+    compu_method: DevErrSt2
+    unit: NoUnit
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:bbf05c935a1a6f1cef975c32b59e661c9678c3ea2471e64fc9bdf5813687a042
+- canonical_id: architecture:data-type:extracted/DevSt4
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: DevSt4
+    category: VALUE
+    compu_method: DevSt4
+    unit: NoUnit
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:fd7c527259a2ea52f079922541ddd8f159d4c8b64e3db99b68501bcc28547c14
+- canonical_id: architecture:data-type:extracted/EpbBtnCtrlSt1
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: EpbBtnCtrlSt1
+    category: VALUE
+    compu_method: EpbBtnCtrlSt1
+    unit: NoUnit
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:425cc8be456c90edef1711e24ed085b57866b48601f644bd391d5d723d021986
+- canonical_id: architecture:data-type:extracted/OperModSt1
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: OperModSt1
+    category: VALUE
+    compu_method: OperModSt1
+    unit: NoUnit
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:3dd61b86004f18adea57cbd07fcd62d87076eb51ca8d361c8615a4fafb5c5ef0
+- canonical_id: architecture:data-type:extracted/Tq4
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: Tq4
+    category: VALUE
+    compu_method: Tq4
+    unit: NwtMtr
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:f154917835489d728a3d3143571dc11c309bac5caadc5170cb229b4b1eedd917
+- canonical_id: architecture:data-type:extracted/TqGrdt1
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: TqGrdt1
+    category: VALUE
+    compu_method: TqGrdt1
+    unit: NwtMtrPerSec
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:9a55fa2936c26db7dce75a9523c62731a3b3f32e12d5d560c5027e7c56dd9a74
+- canonical_id: architecture:data-type:extracted/VehHldSt1
+  layer: architecture
+  fact_kind: data-type
+  nodes:
+  - name: VehHldSt1
+    category: VALUE
+    compu_method: VehHldSt1
+    unit: NoUnit
+    provenance: extracted
+    kind: APPLICATION-PRIMITIVE-DATA-TYPE
+  content_digest: sha256:5cb4c78e4eb65928a5eac50b49a9a5b154b2af62bd6a989a311a5e084e36263c
+- canonical_id: architecture:interface:authored/EpbActrDiagRaw1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: EpbActrDiagRaw1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: EpbActrDiagRaw
+    type_name: EpbActrDiagRawSt1
+    provenance: authored
+  content_digest: sha256:d59d6225ea2454ffe89833fbd25385ccb6b5ef67c1544a11e5420ab09c7c1e28
+- canonical_id: architecture:interface:authored/EpbSwitchPos1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: EpbSwitchPos1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: EpbSwitchPos
+    type_name: EpbSwitchPosSt1
+    provenance: authored
+  content_digest: sha256:3a80ee2d354e642f965bffe918d3b34446fdff2d4de244401715dd86fdd5f122
+- canonical_id: architecture:interface:extracted/BodyPitchAg1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: BodyPitchAg1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: BodyPitchAg
+    type_name: Ag1
+    provenance: extracted
+  content_digest: sha256:bf28fd96bfae6c0aaacfe9a99798994e3437260381325f386c64b8747a8fbb43
+- canonical_id: architecture:interface:extracted/BrkReqTyp1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: BrkReqTyp1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: BrkReqTyp
+    type_name: BrkReqTyp1
+    provenance: extracted
+  content_digest: sha256:86e43f000524062423d06d6b3d25952304580d839ca7a1b8bf5022f1f59961fd
+- canonical_id: architecture:interface:extracted/EpbActrFltSt1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: EpbActrFltSt1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: EpbActrFltSt
+    type_name: DevErrSt2
+    provenance: extracted
+  content_digest: sha256:f9aea68febd8e3cd2b554fb07a20b8518011dbcb77f9fb526d6aa15ae32b6529
+- canonical_id: architecture:interface:extracted/EpbActrMod1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: EpbActrMod1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: EpbActrMod
+    type_name: BrkActrMod1
+    provenance: extracted
+  content_digest: sha256:601b8a4ee1530bf35407ed4b698d99efd8477a473f4084f20b1085748ed7cb43
+- canonical_id: architecture:interface:extracted/EpbActrTq1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: EpbActrTq1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: EpbActrTq
+    type_name: Tq4
+    provenance: extracted
+  content_digest: sha256:c3fb1f915a3bd1fe3b1fbf8ea005de5a7a168a9e9722c456b4cb5ba1b32e43ab
+- canonical_id: architecture:interface:extracted/EpbActvn1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: EpbActvn1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: EpbActvn
+    type_name: DevSt4
+    provenance: extracted
+  content_digest: sha256:fb997be22a68d2e07e3c47399fa10b0fecd9a76fd80c39d54492db423fe729ad
+- canonical_id: architecture:interface:extracted/EpbBtnCtrlSt1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: EpbBtnCtrlSt1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: EpbBtnCtrlSt
+    type_name: EpbBtnCtrlSt1
+    provenance: extracted
+  content_digest: sha256:2d6b939a7fd9c2d2af4f2289d8fbebb3f12b63044d03d95c0bd5acbcae117153
+- canonical_id: architecture:interface:extracted/EpbDrvrActvnIndcn1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: EpbDrvrActvnIndcn1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: EpbDrvrActvnIndcn
+    type_name: DevSt4
+    provenance: extracted
+  content_digest: sha256:6c7cac050aa8cc98fdcbe989de7276f58ef041173b80184f0372b9946d10a8eb
+- canonical_id: architecture:interface:extracted/OperModSt1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: OperModSt1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: St
+    type_name: OperModSt1
+    provenance: extracted
+  content_digest: sha256:7ba3e33be9e581f91aa59696b4ee436f16a581d72254316f8a7f1dc75f5e9e00
+- canonical_id: architecture:interface:extracted/PrkgBrkAppldIndcn1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: PrkgBrkAppldIndcn1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: PrkgBrkAppldIndcn
+    type_name: DevSt4
+    provenance: extracted
+  content_digest: sha256:fae9d07c597ce53c25a3915a0ccac707821ce0a281d2e15b54423399e3eee358
+- canonical_id: architecture:interface:extracted/SsmSt1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: SsmSt1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: SsmSt
+    type_name: DevErrSt2
+    provenance: extracted
+  content_digest: sha256:649f9208360126372dcaf6cb1250afd741ebe31d5b09e2b0dfc9a0e160eb50ed
+- canonical_id: architecture:interface:extracted/VehBrkTqGrdtReq1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: VehBrkTqGrdtReq1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: VehBrkTqGrdtReq
+    type_name: TqGrdt1
+    provenance: extracted
+  content_digest: sha256:bd1e625b19bdbdf2e1cefc43c42965662347f389e64bcf6f50ca66804fbab84c
+- canonical_id: architecture:interface:extracted/VehBrkTqReq1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: VehBrkTqReq1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: VehBrkTqReq
+    type_name: Tq4
+    provenance: extracted
+  content_digest: sha256:5dfb8b084286765d260da4b1296e9bb62461cf06122e9bc01bb76f7c96044518
+- canonical_id: architecture:interface:extracted/VehHldSt1
+  layer: architecture
+  fact_kind: interface
+  nodes:
+  - name: VehHldSt1
+    kind: SENDER-RECEIVER-INTERFACE
+    is_service: 'false'
+    data_element_name: VehHldSt
+    type_name: VehHldSt1
+    provenance: extracted
+  content_digest: sha256:52d94f6975772b30521a3b2b55d4b5f775e5707bd597105ae84067b03ac893f2
+- canonical_id: architecture:port:authored/EpbCtrl/EpbActrDiagRaw
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbActrDiagRaw
+    provenance: authored
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: authored-component-port
+    interface_name: EpbActrDiagRaw1
+    owner_component: EpbCtrl
+  content_digest: sha256:dae83207549bea55bdc33d5b139f08cd76d5d9e2296647fd9f4da7c6309bb606
+- canonical_id: architecture:port:authored/EpbCtrl/EpbSwitchPos
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbSwitchPos
+    provenance: authored
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: authored-component-port
+    interface_name: EpbSwitchPos1
+    owner_component: EpbCtrl
+  content_digest: sha256:3bde849e64a51dbbd0dbd708fb4c0dd71284f975e4b27f750546f200f5c68fbb
+- canonical_id: architecture:port:extracted/Chassis/EpbActvn
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbActvn
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: delegation-outer
+    interface_name: EpbActvn1
+    owner_component: Chassis
+  content_digest: sha256:d90760f2fa6c627bbb4a8d47aa5f9c9ad85e1e30e73ff0ef9b9b5cbcecb97b19
+- canonical_id: architecture:port:extracted/Chassis/EpbDrvrActvnIndcn
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbDrvrActvnIndcn
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: delegation-outer
+    interface_name: EpbDrvrActvnIndcn1
+    owner_component: Chassis
+  content_digest: sha256:1272161707a8f725f5841e95c5b1564a2fa9c755cde529c9de7154a997f65816
+- canonical_id: architecture:port:extracted/Chassis/OperMod
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: OperMod
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: delegation-outer
+    interface_name: OperModSt1
+    owner_component: Chassis
+  content_digest: sha256:69547e3eca522caa2035e816276061a8ac8cdcf442a00796e67628eb0404172e
+- canonical_id: architecture:port:extracted/Epb/BodyPitchAgAbsltEstimd
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: BodyPitchAgAbsltEstimd
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector
+    interface_name: BodyPitchAg1
+    owner_component: Epb
+  content_digest: sha256:bd59ddf5bdf3cf41b6dfe74e82824720ea737e293acb70935f701db0e149c1e8
+- canonical_id: architecture:port:extracted/Epb/EpbActrFltSt
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbActrFltSt
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector
+    interface_name: EpbActrFltSt1
+    owner_component: Epb
+  content_digest: sha256:20822ec2f9e4912abd64cd2a459b2a547194795e29b817554f03eefa22e07795
+- canonical_id: architecture:port:extracted/Epb/EpbActrMod
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbActrMod
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector
+    interface_name: EpbActrMod1
+    owner_component: Epb
+  content_digest: sha256:78d13048ab198e05cec796842fd94ea012505bc453c4e7da442005701fc9590f
+- canonical_id: architecture:port:extracted/Epb/EpbActrTq
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbActrTq
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector
+    interface_name: EpbActrTq1
+    owner_component: Epb
+  content_digest: sha256:c13a7c4c3445e311c4f329cc3e6f47e69a5e5785767e91800deb8fed9b3adfe0
+- canonical_id: architecture:port:extracted/Epb/EpbActvn
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbActvn
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: delegation-declared
+    interface_name: EpbActvn1
+    owner_component: Epb
+  content_digest: sha256:fd0f671b362a502c48b1c3cdc0a2f87452ae747a925c3d8e6d8029b4b41a19c8
+- canonical_id: architecture:port:extracted/Epb/EpbBtnCtrlSt
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbBtnCtrlSt
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector
+    interface_name: EpbBtnCtrlSt1
+    owner_component: Epb
+  content_digest: sha256:ff7c653e0d3a0d64f94739c9194b176625c1640138112eec3f78b0c24b9d8104
+- canonical_id: architecture:port:extracted/Epb/EpbDrvrActvnIndcn
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbDrvrActvnIndcn
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: delegation-declared
+    interface_name: EpbDrvrActvnIndcn1
+    owner_component: Epb
+  content_digest: sha256:7f5ae877b004a28e55252984c4b5ce7e83fcb02973ff7398e2d585af36aaa4ea
+- canonical_id: architecture:port:extracted/Epb/OperMod
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: OperMod
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: delegation-declared
+    interface_name: OperModSt1
+    owner_component: Epb
+  content_digest: sha256:aa1c43288ac25f1ba23e6cf5ddb9c0e5ac34c800b15a7d6926826f8d86b714dc
+- canonical_id: architecture:port:extracted/Epb/PrkgBrkAppldIndcn
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: PrkgBrkAppldIndcn
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector
+    interface_name: PrkgBrkAppldIndcn1
+    owner_component: Epb
+  content_digest: sha256:8d4f008d8cd61bb33c21c5e392571321eec903b2ee2b895d132d875c5379bcf8
+- canonical_id: architecture:port:extracted/Epb/SsmReqTypToEpb
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: SsmReqTypToEpb
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector
+    interface_name: BrkReqTyp1
+    owner_component: Epb
+  content_digest: sha256:ecbbec601ae43bc84b2dd0d5d64db9cc9f4d59462c50d3c69b11e2b59ca5e35b
+- canonical_id: architecture:port:extracted/Epb/SsmStToEpb
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: SsmStToEpb
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector
+    interface_name: SsmSt1
+    owner_component: Epb
+  content_digest: sha256:ca3da40b3532f960c0805b6e81e8763101559329fd3ee5c68f51a74a47b8b108
+- canonical_id: architecture:port:extracted/Epb/VehBrkTqGrdtReqToEpb
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: VehBrkTqGrdtReqToEpb
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector
+    interface_name: VehBrkTqGrdtReq1
+    owner_component: Epb
+  content_digest: sha256:a26e96c6e4309e9c7bd36a699582533bf306bee2733ad0c98d88e0f4c7c61937
+- canonical_id: architecture:port:extracted/Epb/VehBrkTqReqToEpb
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: VehBrkTqReqToEpb
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector
+    interface_name: VehBrkTqReq1
+    owner_component: Epb
+  content_digest: sha256:ceb7ae825fd1a2fc58bc33fa22953a165c910808fef3928e5a315ec99bd93589
+- canonical_id: architecture:port:extracted/Epb/VehHldSt
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: VehHldSt
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector
+    interface_name: VehHldSt1
+    owner_component: Epb
+  content_digest: sha256:b5b0d1c660f19c5e9b6047c35a2a20063f237d455c174f074b7e91130475601c
+- canonical_id: architecture:port:extracted/Ssm/EpbActrFltSt
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbActrFltSt
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector-peer
+    interface_name: EpbActrFltSt1
+    owner_component: Ssm
+  content_digest: sha256:82f416da30d1681eb4008578bb92a0a160a90219e02a84328f38cae98019d554
+- canonical_id: architecture:port:extracted/Ssm/EpbActrMod
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbActrMod
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector-peer
+    interface_name: EpbActrMod1
+    owner_component: Ssm
+  content_digest: sha256:f6efb54a367373902367f6d4e158b023fff80350141fab08107e8d5353325e09
+- canonical_id: architecture:port:extracted/Ssm/EpbActrTq
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbActrTq
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector-peer
+    interface_name: EpbActrTq1
+    owner_component: Ssm
+  content_digest: sha256:7ee30736192dc0a74bedb49f2afb8627c68eabbe3ba95e5bf4f95656f96bb8ec
+- canonical_id: architecture:port:extracted/Ssm/EpbBtnCtrlSt
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: EpbBtnCtrlSt
+    provenance: extracted
+    kind: R-PORT-PROTOTYPE
+    direction: R
+    direction_source: assembly-connector-peer
+    interface_name: EpbBtnCtrlSt1
+    owner_component: Ssm
+  content_digest: sha256:4bf2d736fa3bbb63699c6d1d7a4983533f3859426ebc41f5568ca4e283cfa132
+- canonical_id: architecture:port:extracted/Ssm/PrkgBrkAppldIndcn
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: PrkgBrkAppldIndcn
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector-peer
+    interface_name: PrkgBrkAppldIndcn1
+    owner_component: Ssm
+  content_digest: sha256:8f69ac977e3e022d7867870a8f12fb5b7ece42eb8359232dd987bc3aefcc18c3
+- canonical_id: architecture:port:extracted/Ssm/SsmReqTypToEpb
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: SsmReqTypToEpb
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector-peer
+    interface_name: BrkReqTyp1
+    owner_component: Ssm
+  content_digest: sha256:54c608a4f470c75debd03a6676fb38412da6019c9ba26d84ff24320c7cc6e840
+- canonical_id: architecture:port:extracted/Ssm/SsmStToEpb
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: SsmStToEpb
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector-peer
+    interface_name: SsmSt1
+    owner_component: Ssm
+  content_digest: sha256:29a816873cfc642a4c7553a3e2a50d4434ca58236d863a9fd5333135a7bccaf7
+- canonical_id: architecture:port:extracted/Ssm/VehBrkTqGrdtReqToEpb
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: VehBrkTqGrdtReqToEpb
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector-peer
+    interface_name: VehBrkTqGrdtReq1
+    owner_component: Ssm
+  content_digest: sha256:5ba44199b20b6ec26e1c08180e765525c8dc38865b866888514aa16f4f16b317
+- canonical_id: architecture:port:extracted/Ssm/VehBrkTqReqToEpb
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: VehBrkTqReqToEpb
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector-peer
+    interface_name: VehBrkTqReq1
+    owner_component: Ssm
+  content_digest: sha256:0c134dad1c09cfcccd1d0a1b00ab62c48615cdf43575c5c438877d2fa418fefd
+- canonical_id: architecture:port:extracted/Ssm/VehHldSt
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: VehHldSt
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector-peer
+    interface_name: VehHldSt1
+    owner_component: Ssm
+  content_digest: sha256:3eb282c579860913e3eda705e71127e24e5b59a7dd5bbb7aa4e7b563b1aceddd
+- canonical_id: architecture:port:extracted/Susp/BodyPitchAgAbsltEstimd
+  layer: architecture
+  fact_kind: port
+  nodes:
+  - name: BodyPitchAgAbsltEstimd
+    provenance: extracted
+    kind: P-PORT-PROTOTYPE
+    direction: P
+    direction_source: assembly-connector-peer
+    interface_name: BodyPitchAg1
+    owner_component: Susp
+  content_digest: sha256:36191d99991ff6ac6962b02cea16f8e8018716e8b54f2cb55d5a3f2cc22cba16
+- canonical_id: architecture:runnable:authored/EpbCtrl/Epb_Tick
+  layer: architecture
+  fact_kind: runnable
+  nodes:
+  - name: Epb_Tick
+    symbol: Epb_Tick
+    owner_component: EpbCtrl
+    provenance: authored
+  content_digest: sha256:8d4457dcf77a28da01a4f0a44c544c32d394e316c1d64f0528be248bf0822def
+- canonical_id: architecture:timing-event:authored/EpbCtrl/Epb_Tick_TimingEvent
+  layer: architecture
+  fact_kind: timing-event
+  nodes:
+  - name: Epb_Tick_TimingEvent
+    kind: TIMING-EVENT
+    runnable_ref: /Epb_ConfigI_Authored/SwComponentTypes/EpbCtrl/Epb_InternalBehavior/Epb_Tick
+    period: '0.01'
+    owner_component: EpbCtrl
+    provenance: authored
+  content_digest: sha256:fcbfb274051dc2bf81a73c3048441282c6701e7e555d24bb6b5fb8b4a929004e
+- canonical_id: requirements:requirement:REQ-EPB-001
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-001
+    statement: 'On a valid manual apply request (EpbSwitchPos == ApplyPull) while
+      the EPB is activated (EpbActvn = On) and no actuator-fault condition is present,
+      the EPB shall command the parking-brake actuator to apply and shall reflect
+      the request and its progress on the driver-facing outputs EpbBtnCtrlSt (ApplyReq,
+      then Actvd once applied) and EpbDrvrActvnIndcn (On). EpbSwitchPos is the decoded
+      logical position of a 3-position spring-return rocker switch ({Neutral, ApplyPull,
+      ReleasePush}, spring-returning to Neutral when not actuated); no toggle logic
+      or edge/previous-value detection is needed, since ApplyPull and ReleasePush
+      each unambiguously encode driver intent on their own. Decoding of the raw electrical
+      contacts and debounce upstream of this logical position are explicitly out of
+      v1 scope.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / "interprets the driver''s EPB button" and "controls the parking-brake
+        actuator" (SW-C Epb functional description)
+
+        '
+      locator: section 4.4, SW-C Epb
+    tags:
+    - EpbSwitchPos
+    - EpbActvn
+    - EpbActrMod
+    - EpbBtnCtrlSt
+    - EpbDrvrActvnIndcn
+  content_digest: sha256:c9c99442f395fb59d6e71db2d8234da5623e573773e13f465be5f4a40e243a19
+- canonical_id: requirements:requirement:REQ-EPB-002
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-002
+    statement: 'On a valid manual release request (EpbSwitchPos == ReleasePush while
+      the actuator is Appld) while the EPB is activated (EpbActvn = On) and no actuator-fault
+      condition is present (EpbActrDiagRaw == Nominal), the EPB shall command the
+      parking-brake actuator to release and shall reflect the request and its progress
+      on EpbBtnCtrlSt (RelsReq, then NoReq once released) and EpbDrvrActvnIndcn (Off).
+      This manual release path does not implement brake-pedal, ignition-mode, seatbelt,
+      door, incline, or vehicle-motion interlocks -- these are explicitly deferred
+      beyond v1 scope, and this requirement is not a claim of production-complete
+      release safety logic.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / "interprets the driver''s EPB button" and "controls the parking-brake
+        actuator" (SW-C Epb functional description)
+
+        '
+      locator: section 4.4, SW-C Epb
+    tags:
+    - EpbSwitchPos
+    - EpbActvn
+    - EpbActrDiagRaw
+    - EpbActrMod
+    - EpbBtnCtrlSt
+    - EpbDrvrActvnIndcn
+  content_digest: sha256:61d74eff04dfd32089e59f15029ce68260be61299d42e52a7115dea4a2424f4d
+- canonical_id: requirements:requirement:REQ-EPB-003
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-003
+    statement: 'While the parking-brake actuator is executing an apply or release
+      command, the EPB shall report the transient in-progress state on EpbActrMod
+      using the corroborated BrkActrMod1 literals DurgApply and DurgRels respectively,
+      completing to Appld or Reld once the actuator motion finishes; EpbActrMod shall
+      never report a value outside {Reld, DurgRels, DurgApply, Appld, BrkgCtrlDyn}.
+
+      '
+    source:
+      document: AUTOSAR_MOD_AISpecification (R22-11)
+      feature: 'EpbActrMod / BrkActrMod1 compu-method literals {Reld, DurgRels, DurgApply,
+        Appld, BrkgCtrlDyn}
+
+        '
+      locator: reference/epb/arch/Epb_ConfigI.arxml (Task 2 extraction); see PROVENANCE.md
+    tags:
+    - EpbActrMod
+  content_digest: sha256:6021f69ba7f2b329d6a49eee9482a76fe84b26fbab17912ae1f814c64ee9840d
+- canonical_id: requirements:requirement:REQ-EPB-004
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-004
+    statement: 'On a genuine, coordinated ESC-to-EPB hold handoff at the ignition-off
+      transition -- exact guard: EpbSwitchPos == Neutral (no manual button request
+      pending) AND EpbActvn == On AND EpbActrDiagRaw == Nominal AND VehHldSt == VehHldByEsc
+      (ESC currently owns the vehicle hold) AND OperMod is ignition-off-eligible (the
+      OperModSt1 literals PrepIdle or Idle, per behavior_semantics.yaml''s oper_mod
+      classification -- excluding the running/cranking literals IgnOn/EngRunng/Crk/CrkPre
+      and any other transitional/accessory mode) -- the EPB shall auto-transition
+      the actuator to Appld without requiring a manual EpbSwitchPos press, and shall
+      reflect the applied state to the driver via EpbActrMod and EpbDrvrActvnIndcn
+      (On). VehHldSt == VehHldByEpb shall never be used as an auto-apply trigger condition
+      anywhere: it describes a hold that EPB itself already owns, so treating it as
+      an input trigger would be circular/contradictory with the EPB''s own internal
+      actuator state. This requirement is deliberately narrow: it covers only the
+      ESC-to-EPB hold handoff described above. General parked/standstill auto-apply
+      triggered by any other stimulus (e.g. a separately-justified vehicle-motion/standstill
+      condition not coordinated with ESC) is explicitly out of v1 scope and deferred
+      to v2.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / vehicle-hold and operation-mode coordination (coordinated ESC-to-EPB
+        hold handoff at the ignition-off transition), corroborated by the VehHldSt
+        and OperMod required ports wired to Epb
+
+        '
+      locator: section 4.4, SW-C Epb; VehHldSt corroboration per PROVENANCE.md / COVERAGE.md
+    tags:
+    - EpbSwitchPos
+    - EpbActvn
+    - EpbActrDiagRaw
+    - VehHldSt
+    - OperMod
+    - EpbActrMod
+    - EpbDrvrActvnIndcn
+  content_digest: sha256:b567d33d254899b0c39cb1cdfd38f11e7a48a3ab4a2fd69581fb5b9e8aa8addd
+- canonical_id: requirements:requirement:REQ-EPB-005
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-005
+    statement: 'When an actuator-fault condition is detected, the EPB shall enter
+      a defined safe behavior regardless of any pending manual or auto-apply request:
+      it shall not command a new apply/release motion while the fault persists, and
+      it shall reflect the fault to the rest of the vehicle via the observable output
+      port EpbActrFltSt (Flt). On fault clearance, the EPB shall resume normal guard
+      evaluation (manual and auto-apply requests are re-enabled) on the next tick.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / actuator failure-state reporting (EpbActrFltSt, DevErrSt2 {NoFlt,
+        Flt})
+
+        '
+      locator: section 4.4, SW-C Epb; EpbActrFltSt1 interface
+    tags:
+    - EpbActrFltSt
+    - EpbActrMod
+  content_digest: sha256:f1758d6a05fa7d860e38ed3d5563be24c46059905ffd7dfd12bb50fe23d8f1a9
+- canonical_id: requirements:requirement:REQ-EPB-006
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-006
+    statement: 'The EPB shall only accept manual apply/release requests and auto-apply
+      transitions while EpbActvn = On; while EpbActvn is Off or Err, the EPB shall
+      hold its current actuator state (no new apply/release/auto-apply transition),
+      regardless of EpbSwitchPos, VehHldSt, or OperMod.
+
+      '
+    source:
+      document: AUTOSAR_MOD_AISpecification (R22-11)
+      feature: EpbActvn / DevSt4 {Off, On, Err} activation-deactivation of the EPB
+      locator: reference/epb/arch/Epb_ConfigI.arxml (Task 2 extraction); see PROVENANCE.md
+    tags:
+    - EpbActvn
+    - EpbActrMod
+  content_digest: sha256:7c7e13b3e46c7f5a73316375f6e4d548e069c157f63919bb36580b12f9af47b8

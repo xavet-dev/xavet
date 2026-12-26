@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "data": null,
+  "issues": [
+    {
+      "code": "workspace-missing",
+      "message": "no assessment workspace at the given root",
+      "location": "workspace.yaml"
+    }
+  ]
+}

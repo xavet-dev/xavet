@@ -1,0 +1,23 @@
+{
+  "schema_version": "1",
+  "entities": {
+    "components": {
+      "/Sut/Components/EpbController": {
+        "short_name": "EpbController",
+        "kind": "APPLICATION-SW-COMPONENT-TYPE",
+        "ports": [],
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]"
+      }
+    },
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [],
+  "defects": []
+}

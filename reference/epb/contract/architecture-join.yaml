@@ -1,0 +1,135 @@
+# reference/epb/contract/architecture-join.yaml
+#
+# The reference-specific knowledge the architecture-graph comparison needs to join **this**
+# reference's re-derived expected projection to **this** contract's fact manifest (M3B-2a,
+# docs/plans/completed/20260821-m3b2a-architecture-graph-comparator.md, Task 3).
+#
+# It lives here, with the reference, rather than in `tools/assessment/compare/`, because every line
+# of it is a statement about EPB: which words this manifest's `canonical_id`s use for a collection,
+# which tag names which of the two architecture documents a fact was taken from, and which facts
+# this reference's own documents cannot supply (none, since the 2026-08 remediation -- the list is
+# kept, empty, so that a future shortfall has a place to be declared). The comparator reads all
+# three as **data** and holds none of them -- Task 9 scans the package for exactly this kind of knowledge, and the
+# scan is only meaningful because there is somewhere else for it to live.
+#
+# Authored, not generated. `contract/architecture-identity-map.yaml` beside it *is* generated, from
+# this file plus the reader's output, and a test re-derives it and compares.
+
+schema_version: '1'
+
+# The contract and the declared oracle capability this join serves. A join is a statement about one
+# frozen reference and one capability, for the same reason an identity map is: a re-versioned
+# contract may rename, add or drop a fact, and a second capability compares a different fact kind
+# entirely.
+reference_id: epb
+reference_version: 4.0.0
+capability_id: architecture-graph-diff
+
+# The fact kind this capability compares, restating `oracle_capabilities[0].compares_fact_kinds`.
+# It is what "the scope the contract selects" means here: all ninety-one facts of this kind are
+# `layer: architecture` and `selectable: false`, so the M2 selector's notion of a selected scope
+# does not narrow them further and the capability's own fact kind is the whole selection.
+fact_kind: arxml-graph-entity
+
+# ---------------------------------------------------------------------------
+# The manifest's collection token -> the projection's collection name.
+#
+# A `canonical_id` is `<layer>:<fact_kind>:<collection-token>/<source-tag>/<short-name>`, and the
+# leading token is *not* the name the normalized projection gives that collection. Four of the eight
+# differ by pluralization or by `-` against `_`, and one -- `timing-event` -> `events` -- is not
+# mechanical at all: the projection's `events` collection carries every RTE event, of which a
+# timing event is one kind. A comparator deriving these by rule would get seven right and the eighth
+# silently wrong, which is why they are written out.
+# ---------------------------------------------------------------------------
+collections:
+  component: components
+  compu-method: compu_methods
+  connector: connectors
+  data-type: data_types
+  interface: interfaces
+  port: ports
+  runnable: runnables
+  timing-event: events
+
+# ---------------------------------------------------------------------------
+# The fact's tag -> the reference document it was read from.
+#
+# The discriminator is the **tag**, not `source.path`: all ninety-one facts carry the same
+# `source.path` (`expected/expected_arxml_graph.yaml`, the projection the manifest builder read),
+# so the path says nothing about which architecture document a fact describes. `authored` and
+# `extracted` do, and they are the reason the join key carries the source: until contract 4.0.0
+# `component/authored/Epb` and `component/extracted/Epb` shared a short name across files, exactly
+# as `data-type/authored/EpbActrDiagRawSt1` and `compu-method/authored/EpbActrDiagRawSt1` share one
+# across collections. 4.0.0 renamed the authored component `EpbCtrl` (reference/epb/PROVENANCE.md,
+# "Rename (2026-12-19)"); the key keeps the source, so a future clash across files stays two keys.
+#
+# The join key is `(collection, source, short name)` for components and connectors and
+# `(collection, source, owning component, short name)` for ports, runnables and events, whose
+# `canonical_id`s carry the owning component's short name since contract version 2.0.0
+# (`port/authored/EpbCtrl/EpbSwitchPos`, `.../Epb/...` before 4.0.0; since 3.0.0 also `port/extracted/Epb/EpbActrMod`, the
+# extracted `Epb` type's own P-port, beside `port/extracted/Ssm/EpbActrMod`, its peer). On the
+# reader side the owner is the component record, same source, whose key is the longest proper
+# path-prefix of the entity's key; an entity no component owns would keep its unqualified id, but
+# since the remediation every port a fact names is a `P-/R-PORT-PROTOTYPE` under a
+# `*-SW-COMPONENT-TYPE`. The fourteen upstream `PORT-PROTOTYPE-BLUEPRINT`s stay in the file and the
+# reader does project them, as ownerless, directionless ports (44 reader-side ports, of which 14
+# blueprints); no fact names one, so the narrowing drops them beside the unknown entities.
+# Connectors are **not**
+# owner-qualified: the normalized projection records no `owner_key` on a connector, so the join
+# cannot name the composition that declares one without a reader change, which is M3B's scope.
+# Two compositions each declaring a connector of one name would therefore still be refused as
+# ambiguous; this reference's fourteen connectors share one composition, so the limitation is
+# recorded here rather than lifted.
+#
+# Paths are relative to the reference root, so nothing here names an operator's filesystem.
+# ---------------------------------------------------------------------------
+sources:
+  authored: arch/Epb_ConfigI_authored.arxml
+  extracted: arch/Epb_ConfigI.arxml
+
+# ---------------------------------------------------------------------------
+# The coverage exceptions: facts this reference's own documents cannot supply.
+#
+# The expected projection is **re-derived** by M3B-1b's reader rather than converted from
+# `expected/expected_arxml_graph.yaml`, so that a difference between the two sides of a comparison
+# cannot be an artifact of two different readings. Where that costs coverage, the cost is frozen
+# here rather than absorbed: a fact named below joins to nothing, with the reason, and
+# `xavet arxml compare` refuses outright where a selected fact joins to nothing and is *not* named
+# here, so an undeclared shortfall cannot go unnoticed at runtime.
+#
+# The list is empty: the join is total since the 2026-08 ARXML remediation
+# (docs/plans/20260822-reference-arxml-remediation.md). Every one of the manifest's ninety-one
+# `arxml-graph-entity` facts joins to an entity the reader finds in `arch/Epb_ConfigI.arxml` or
+# `arch/Epb_ConfigI_authored.arxml`. Before it, three component facts (`component/extracted/
+# {Epb,Ssm,Susp}`) were exceptions because `Epb_ConfigI.arxml` named those components only in a
+# project-invented `<ENDPOINT COMPONENT= PORT=>` attribute and declared no component type; the
+# remediation derives them as `COMPOSITION-SW-COMPONENT-TYPE`s (the kind upstream gives them)
+# beside the `Chassis` composition that holds the connectors. A coverage test asserts this list is
+# **exactly** the shortfall -- empty against empty -- so a regression that loses a fact from the
+# join again fails that test rather than silently narrowing what a comparison is made against.
+# (The architecture layer carries 182 facts in all; the other ninety-one are the canonical-model
+# half, which this capability does not compare.)
+# ---------------------------------------------------------------------------
+coverage_exceptions: []
+
+# ---------------------------------------------------------------------------
+# What the comparison establishes on this reference, recorded here because these are properties of
+# the reference rather than of the comparator, and pinned by their own tests:
+#
+#   * every one of the fourteen connectors reads back with its endpoints: the eleven
+#     `ASSEMBLY-SW-CONNECTOR`s with two endpoints that each resolve to a component and a port of the
+#     projection (`PROVIDER-IREF`/`REQUESTER-IREF`), the three `DELEGATION-SW-CONNECTOR`s with the
+#     inner endpoint resolving the same way and the outer end carrying the port name with a `null`
+#     component -- the schema gives `OUTER-PORT-REF` only a `DEST`, no `CONTEXT-COMPONENT-REF`, so
+#     the reader has no component to name there, whereas the reference-internal loader records the
+#     composition (`Chassis`) as that end's component. The asymmetry is by design and is stated in
+#     `COVERAGE.md` because M3C compares the two projections;
+#   * every one of the thirty joined ports reads back with a `direction` (`P` or `R`, from its
+#     element tag), so a wrong-direction difference is exercisable on all of them; the fourteen
+#     directionless blueprint ports are not joined;
+#   * the reader lists the three `SW-COMPONENT-PROTOTYPE`s under `Chassis/COMPONENTS` as unknown
+#     entities -- they are instances, not types, and no manifest fact names one.
+#
+# So connector-endpoint comparison and port-direction comparison are both *live* on this reference,
+# not vacuous; the seeded fixtures remain as the mutants that prove each check can fail.
+# ---------------------------------------------------------------------------

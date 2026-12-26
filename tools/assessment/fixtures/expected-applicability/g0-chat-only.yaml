@@ -1,0 +1,8 @@
+# tools/assessment/fixtures/expected-applicability/g0-chat-only.yaml
+#
+# Expected output of `applicability.find_missing_mandatory_fields(...)` on
+# fixtures/sut-profiles/g0-chat-only.yaml: the claim is complete (paths, instructions_ref,
+# use_case_refs, and a matching authority entry are all present) -- it merely fails G0 (Task 11's
+# territory), which is not this module's concern. Zero assessability drafts are expected.
+
+findings: []

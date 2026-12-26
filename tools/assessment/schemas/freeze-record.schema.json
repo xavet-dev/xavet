@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:freeze-record:v1",
+  "title": "XAVET Assessor Workbench Freeze Record",
+  "description": "`frozen/freeze-record.json`: what a frozen assessment plan bundle is frozen *as* (M2Da). It binds the published bundle to the profile it was built from, the confirmed review it was frozen against, and the exact content hash of every generated artifact it contains -- and it carries `freeze_operation`, the fully prepared five-field operation record that the concluding `commit_workspace_change` reuses **unchanged**. That last field is why this schema exists in Task 4 rather than alongside `freeze_plan` itself (Task 15): `repair_workspace` (Task 8) consumes it. Freeze publishes the bundle with one atomic rename and only then commits; a crash in between leaves a complete, published `frozen/` whose `workspace.yaml` still says otherwise, and the *only* way that state can be repaired without inventing provenance is for the original freeze actor, instant, id and detail to have been persisted **before** the rename. Recovery reads them back from here verbatim. This schema validates SHAPE ONLY. Two properties it deliberately does not express, both for the same reason `assessment-workspace.schema.json` leaves `status` open -- no `schemas/*.json` document in this repo may declare a JSON Schema `enum`: (1) that `freeze_operation.operation_type` is exactly `\"plan-frozen\"`, and (2) that `content_hashes`' keys are exactly `plan_service.GENERATED_ARTIFACT_NAMES`. Both are Python-side invariants, checked before publication and again on recovery, along with the cross-field agreement (`freeze_operation.actor` == `actor`, `freeze_operation.occurred_at` == `frozen_at`) that no single-document schema can meaningfully enforce for a *recovering* reader anyway.",
+  "type": "object",
+  "properties": {
+    "freeze_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "This freeze's identifier. Distinct from `freeze_operation.operation_id`, which identifies the *commit* that recorded the freeze in the workspace manifest and audit log."
+    },
+    "frozen_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the freeze happened. Captured once, before publication, and repeated as `freeze_operation.occurred_at`; a recovering repair must find the two in agreement before trusting either."
+    },
+    "actor": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "Who froze the plan. Repeated as `freeze_operation.actor` for the same reason `frozen_at` is: the concluding commit's audit entry must name the original freezing assessor, not whoever later ran the repair."
+    },
+    "profile_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The SUT profile the frozen plan was built from -- the binding that makes a published bundle self-describing rather than only meaningful relative to the workspace that produced it."
+    },
+    "review_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The confirmed review (`reviews/<review_id>-<content hash>.json`, content-addressed like every other tracked object) this freeze was performed against. A freeze requires a prior, matching, confirmed review; this records exactly which one, so a later reader can re-check the same hash agreement the freeze itself checked."
+    },
+    "content_hashes": {
+      "type": "object",
+      "description": "Every generated artifact in the frozen bundle, as `artifact name -> sha256:<64 hex>` over its canonical-JSON content. The key set is `plan_service.GENERATED_ARTIFACT_NAMES` -- pinned in Python rather than as a schema `enum`/`required` list (see this document's own description) -- and the values must equal the reviewed record's, or the review is stale and the freeze is refused.",
+      "additionalProperties": { "$ref": "#/$defs/content_hash" },
+      "unevaluatedProperties": false
+    },
+    "freeze_operation": { "$ref": "#/$defs/operation_record" }
+  },
+  "required": [
+    "freeze_id",
+    "frozen_at",
+    "actor",
+    "profile_id",
+    "review_id",
+    "content_hashes",
+    "freeze_operation"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_hash": {
+      "type": "string",
+      "description": "`sha256:` + 64 lowercase hex characters, exactly what `_canonical_json.canonical_json_digest` emits -- whole and untruncated, so a hash comparison is a real content comparison.",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "operation_record": {
+      "type": "object",
+      "description": "The prepared, not-yet-committed operation this freeze will be recorded by -- the exact five-field shape `assessment-workspace.schema.json`'s `last_operation` and `audit-event.schema.json` both carry. Persisted here *before* the atomic rename that publishes the bundle, so the post-rename commit reuses this record verbatim and, if that commit never happened, `repair_workspace` can complete it from the original values instead of minting new ones.",
+      "properties": {
+        "operation_id": { "$ref": "#/$defs/non_empty_string" },
+        "operation_type": { "$ref": "#/$defs/non_empty_string" },
+        "actor": { "$ref": "#/$defs/non_empty_string" },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "detail": { "$ref": "#/$defs/detail" }
+      },
+      "required": ["operation_id", "operation_type", "actor", "occurred_at", "detail"],
+      "unevaluatedProperties": false
+    },
+    "detail": {
+      "type": "object",
+      "description": "Free-form, operation-specific provenance -- for a freeze, the review/profile/hash bindings the record's own outer fields state. Deliberately open (`additionalProperties: true` plus `unevaluatedProperties: false`), mirroring the identical `detail` in `assessment-workspace.schema.json` and `audit-event.schema.json`.",
+      "additionalProperties": true,
+      "unevaluatedProperties": false
+    }
+  }
+}

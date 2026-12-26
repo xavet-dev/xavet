@@ -1,0 +1,43 @@
+{
+  "schema_version": "1",
+  "entities": {
+    "components": {},
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [
+    {
+      "key": "/Sut/Shared/EpbSwitchPos",
+      "occurrences": [
+        {
+          "collection": "components",
+          "record": {
+            "short_name": "EpbSwitchPos",
+            "kind": "APPLICATION-SW-COMPONENT-TYPE",
+            "ports": []
+          },
+          "location": {
+            "line": 11,
+            "column": 6
+          }
+        },
+        {
+          "collection": "interfaces",
+          "record": {
+            "short_name": "EpbSwitchPos",
+            "kind": "SENDER-RECEIVER-INTERFACE",
+            "is_service": null,
+            "data_elements": []
+          }
+        }
+      ]
+    }
+  ],
+  "defects": []
+}

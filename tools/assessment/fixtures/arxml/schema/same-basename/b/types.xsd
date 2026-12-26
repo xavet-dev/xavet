@@ -1,0 +1,11 @@
+<!-- XAVET project-authored fixture; not an AUTOSAR schema and not licensed content. -->
+<!-- The second of the two files called types.xsd in this closure. See ../a/types.xsd. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:xavet:fixture:types:b"
+           elementFormDefault="qualified">
+  <xs:simpleType name="BetaType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="B[0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

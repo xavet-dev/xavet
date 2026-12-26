@@ -1,0 +1,29 @@
+# Project-authored seeded-comparison fixture (owner-qualified entity identity, task 5): the
+# identity map the `same-named-ports-*` bundles in `fixtures/arxml/seeded/` are compared under.
+#
+# One map for both candidates of the family, for the reason `seeded-candidate.yaml` gives: each
+# candidate is the family's known-good document with exactly one thing changed, so they share one
+# key space by construction, and sharing one map is what makes the wrong-direction fixture a
+# statement about its **document** rather than about a map authored to provoke it.
+#
+# The four port entries are the point. `Left` and `Right` each own a port named `In` and one named
+# `Out`, so the fact ids are qualified by the owning component -- `port/authored/Left/In` and
+# `port/authored/Right/In` are two facts, bound to two keys -- and the reference reaches the same
+# owner from the reader side by key prefix (`/Ref/Comp/Left` owns `/Ref/Comp/Left/In`). A map
+# keyed on the bare name could not state this at all.
+#
+# The reference is a second synthetic tree hosted under the same `reference_id` as the first
+# seeded family: `reference_id`/`reference_version` here name the contract `test_compare_oracle.py`
+# authors per run, exactly as `seeded-candidate.yaml` does.
+schema_version: '1'
+reference_id: seeded
+reference_version: 1.0.0
+capability_id: architecture-graph-diff
+entries:
+  architecture:arxml-graph-entity:component/authored/Left: /Sut/Application/Left
+  architecture:arxml-graph-entity:component/authored/Right: /Sut/Application/Right
+  architecture:arxml-graph-entity:interface/authored/SigIf: /Sut/Signals/SigIf
+  architecture:arxml-graph-entity:port/authored/Left/In: /Sut/Application/Left/In
+  architecture:arxml-graph-entity:port/authored/Left/Out: /Sut/Application/Left/Out
+  architecture:arxml-graph-entity:port/authored/Right/In: /Sut/Application/Right/In
+  architecture:arxml-graph-entity:port/authored/Right/Out: /Sut/Application/Right/Out

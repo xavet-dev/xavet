@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored candidate fixture (M3B-1b task 4). Not an AUTOSAR artifact and not
+  derived from one: every byte of it was written for this repository.
+
+  This fixture is a **deliberate departure from the schema**, and it is the sharpest one in this
+  directory. R22-11 types a `SHORT-NAME` as `IDENTIFIER`, an `xsd:string` restricted to
+  `[a-zA-Z][a-zA-Z0-9_]*`, so every short name below is schema-invalid on purpose, and a `*-REF`
+  naming `/Pkg[1]//If/` is not a well-formed AUTOSAR path. A candidate document is supplied by the
+  assessed party, and neither this reader nor anything downstream may assume it obeys the schema:
+  `xavet arxml validate` is what reports that it does not.
+
+  What the reader must do with these bytes is neither "refuse them" nor "emit them unchanged". It
+  repairs the *key* - the identity a comparison reconciles on - escapes the offending characters,
+  keeps the document's own spelling in `short_name`, and records every escape in `defects`.
+
+  The three traps, in the order they appear:
+
+    * `A/B` beside a component `A` that owns a port `B`. A key is `/`-joined short names, so an
+      unrepaired reader emits `/Pkg/A/B` for **both** - which is identity forgery: the assessed
+      party's document would decide what another entity is called, and one of the two would be
+      evicted out of `entities` and into `duplicate_entities`. Escaped, they are `/Pkg/A%2FB` and
+      `/Pkg/A/B`, and the two are as distinct in the graph as they are in the model.
+    * `Bracket[1]`, which carries the two characters a `key` excludes so that a *structural path*
+      can never be written where an identity is required.
+    * `Pct%2F` written beside `Pct/`. This is the injectivity proof: `%` is escaped first, so the
+      document's own `Pct%2F` reads as `/Pkg/Pct%252F` and the repair of `Pct/` reads as
+      `/Pkg/Pct%2F`. A scheme that escaped `%` last would have collapsed the two into one key,
+      which is the same forgery by a different route.
+
+  The port carries the fourth: a reference whose path has a bracketed segment, an empty segment in
+  the middle and a trailing separator. `/Pkg[1]//If/` cannot be spelled as a key at all - a key's
+  segments are non-empty by construction - so each segment is escaped and the empty ones become
+  `%00`. The reference is *not* resolved and *not* dropped: a dangling reference is data.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Pkg</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>A/B</SHORT-NAME>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>A</SHORT-NAME>
+          <PORTS>
+            <P-PORT-PROTOTYPE>
+              <SHORT-NAME>B</SHORT-NAME>
+              <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Pkg/Signal</PROVIDED-INTERFACE-TREF>
+            </P-PORT-PROTOTYPE>
+            <R-PORT-PROTOTYPE>
+              <SHORT-NAME>Malformed</SHORT-NAME>
+              <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Pkg[1]//If/</REQUIRED-INTERFACE-TREF>
+            </R-PORT-PROTOTYPE>
+          </PORTS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Bracket[1]</SHORT-NAME>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Pct/</SHORT-NAME>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Pct%2F</SHORT-NAME>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>Signal</SHORT-NAME>
+          <IS-SERVICE>false</IS-SERVICE>
+        </SENDER-RECEIVER-INTERFACE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

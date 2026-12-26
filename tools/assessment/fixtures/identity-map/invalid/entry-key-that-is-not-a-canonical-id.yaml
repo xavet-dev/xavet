@@ -1,0 +1,11 @@
+# Project-authored conformance fixture (M3B-2a task 1): an entry keyed by a fact's *local key*
+# alone, with the `<layer>:<fact_kind>:` head dropped. This is the plausible authoring mistake --
+# the tail is what a human reads and repeats -- and it is exactly the one that must not validate:
+# `port/authored/EpbCtrl/EpbSwitchPos` names no fact in any manifest, and two references from different
+# layers could collide on one such tail.
+schema_version: '1'
+reference_id: epb
+reference_version: 4.0.0
+capability_id: architecture-graph-diff
+entries:
+  port/authored/EpbCtrl/EpbSwitchPos: /Sut/Pkg/EpbSwitchPos

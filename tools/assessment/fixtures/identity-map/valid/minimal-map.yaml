@@ -1,0 +1,10 @@
+# Project-authored conformance fixture (M3B-2a task 1): the smallest complete map -- one contract,
+# one declared capability, one bound fact. `canonical_id`s are the EPB contract's real ones because
+# a map is only meaningful against a contract that carries them; the candidate keys are illustrative
+# and deliberately unlike the reference's own, which is the whole point of the binding.
+schema_version: '1'
+reference_id: epb
+reference_version: 4.0.0
+capability_id: architecture-graph-diff
+entries:
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbSwitchPos: /Sut/Pkg/EpbSwitchPos

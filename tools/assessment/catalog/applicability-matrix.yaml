@@ -1,0 +1,161 @@
+# GENERATED-SOURCE NOTICE: this file is the normative, hand-maintained source. It is not itself
+# generated; `docs/assessment-applicability-matrix.md` is the generated *view* rendered from it
+# (see `tools/assessment/catalog/render.py`).
+#
+# Plain YAML -- like `criteria.yaml`/`gates.yaml`/`applicability-rules.yaml`, this file is never
+# registered in the JSON Schema registry (see `tools/assessment/resolver.py`); it is loaded via
+# `tools/assessment/catalog_loader.py` (`load_applicability_matrix`).
+#
+# Two sections:
+#
+# `criterion_applicability` -- one entry per `criteria.yaml` id (all 39: D0.1-D4.4, DQ-01-DQ-12),
+# `{criterion_id, applies_to}`, where `applies_to` is one of four shapes:
+#   - the literal string "global" -- always applicable, no scoping;
+#   - {layers: [sut_layer, ...]} -- applicable iff any listed layer has >=1 `applicable: true`
+#     operation (any operation);
+#   - {layers: [sut_layer, ...], operations: [operation, ...]} -- applicable only if one of the
+#     listed operations is claimed `applicable: true` on any listed layer (D1.4 only -- a single
+#     `operation: generate` qualifier under-covers the prose's "import" alongside "generation":
+#     `open-load` is the closest existing vocabulary match for "import"; there is no representable
+#     "normalization" operation in the frozen vocabulary -- a documented, deliberate limitation, not
+#     silently dropped);
+#   - {condition: "ai-assisted-path-present"} -- applicable only if the profile has >=1
+#     `operation_claim.paths[]` entry, on a claim with `applicable: true`, with `path_class !=
+#     "mandatory-no-llm"` (D2.5 only -- the `applicable: true` filter is load-bearing: the schema
+#     allows an `applicable: false` claim to still carry non-empty `paths`, so an unfiltered scan
+#     would false-trigger on irrelevant path data outside the assessment scope).
+#
+# D2.6 ("AI-created engineering tools enter a software lifecycle") stays `global` with a documented
+# limitation: the frozen SUT Profile schema has no field recording AI-*created* tooling specifically
+# (distinct from AI-*assisted* paths, which `path_class` does capture), so this criterion cannot be
+# mechanically conditioned without a change of that schema. D0.5/D2.1-D2.4 are also `global` -- not
+# flagged as concretely wrong, and speculatively re-deriving every criterion's true condition beyond
+# what was actually identified as broken risks introducing new, unreviewed judgment calls.
+#
+# `gate_applicability` -- one entry per `gates.yaml` gate id (all six: G0-G5), `{gate_id,
+# scope_basis}`, where `scope_basis` is "mandatory" or "applicable", derived textually per gate from
+# `docs/assessment-criteria-catalog.md`'s "Minimum mandatory gates" table wording: G0
+# ("mandatory operation") and G3 ("mandatory workflow") are `scope_basis: mandatory` (operations
+# claimed `applicable: true AND mandatory: true`); G1/G2/G4/G5 carry no "mandatory" qualifier (G4
+# explicitly says "applicable" instead) and are `scope_basis: applicable` (operations claimed
+# `applicable: true`, regardless of `mandatory`). `scope_resolver.py` reads this mapping at call
+# time -- it is never hardcoded as a Python constant.
+
+catalog:
+  id: applicability-matrix
+  version: 0.1.0
+
+criterion_applicability:
+  # D0 -- Assessability preconditions + definitional gate. All global.
+  - criterion_id: D0.1
+    applies_to: global
+  - criterion_id: D0.2
+    applies_to: global
+  - criterion_id: D0.3
+    applies_to: global
+  - criterion_id: D0.4
+    applies_to: global
+  - criterion_id: D0.5
+    applies_to: global
+  - criterion_id: D0.6
+    applies_to: global
+
+  # D1 -- AUTOSAR Engineering Assurance. Layer-scoped 1:1 with `sut_layer`, except D1.4
+  # (layer + operation scoped).
+  - criterion_id: D1.1
+    applies_to:
+      layers: [requirements]
+  - criterion_id: D1.2
+    applies_to:
+      layers: [architecture]
+  - criterion_id: D1.3
+    applies_to:
+      layers: [behavior]
+  - criterion_id: D1.4
+    applies_to:
+      layers: [architecture, behavior, implementation]
+      operations: [generate, open-load]
+  - criterion_id: D1.5
+    applies_to:
+      layers: [verification]
+  - criterion_id: D1.6
+    applies_to:
+      layers: [traceability]
+  - criterion_id: D1.7
+    applies_to:
+      layers: [configuration]
+
+  # D2 -- AI Behavior Assurance. D2.5 condition-scoped; the rest global.
+  - criterion_id: D2.1
+    applies_to: global
+  - criterion_id: D2.2
+    applies_to: global
+  - criterion_id: D2.3
+    applies_to: global
+  - criterion_id: D2.4
+    applies_to: global
+  - criterion_id: D2.5
+    applies_to:
+      condition: ai-assisted-path-present
+  - criterion_id: D2.6
+    applies_to: global
+
+  # D3 -- Operational & Organizational Assurance. All global.
+  - criterion_id: D3.1
+    applies_to: global
+  - criterion_id: D3.2
+    applies_to: global
+  - criterion_id: D3.3
+    applies_to: global
+  - criterion_id: D3.4
+    applies_to: global
+
+  # D4 -- Tool Confidence & Qualification. All global.
+  - criterion_id: D4.1
+    applies_to: global
+  - criterion_id: D4.2
+    applies_to: global
+  - criterion_id: D4.3
+    applies_to: global
+  - criterion_id: D4.4
+    applies_to: global
+
+  # Overlay -- disqualifying conditions. All global.
+  - criterion_id: DQ-01
+    applies_to: global
+  - criterion_id: DQ-02
+    applies_to: global
+  - criterion_id: DQ-03
+    applies_to: global
+  - criterion_id: DQ-04
+    applies_to: global
+  - criterion_id: DQ-05
+    applies_to: global
+  - criterion_id: DQ-06
+    applies_to: global
+  - criterion_id: DQ-07
+    applies_to: global
+  - criterion_id: DQ-08
+    applies_to: global
+  - criterion_id: DQ-09
+    applies_to: global
+  - criterion_id: DQ-10
+    applies_to: global
+  - criterion_id: DQ-11
+    applies_to: global
+  - criterion_id: DQ-12
+    applies_to: global
+
+gate_applicability:
+  - gate_id: G0
+    scope_basis: mandatory
+  - gate_id: G1
+    scope_basis: applicable
+  - gate_id: G2
+    scope_basis: applicable
+  - gate_id: G3
+    scope_basis: mandatory
+  - gate_id: G4
+    scope_basis: applicable
+  - gate_id: G5
+    scope_basis: applicable

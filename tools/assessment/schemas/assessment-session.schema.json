@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:assessment-session:v1",
+  "title": "XAVET Assessment Session Manifest",
+  "description": "The on-disk manifest (`session.yaml`) of one assessment session (M3A-1). A session is the place an assessment is *conducted*, as distinct from the workspace where one is *planned*: an M2Da workspace ends at `plan freeze` in a terminal state whose whole point is that nothing may write it again, and a session is nothing but mutation -- participants declared, instructions followed, trials attempted, evidence collected. So a session is its own root, governed by its own manifest, and bound to a frozen workspace by that bundle's own content hashes rather than by a path (`plan_binding`). It is committed through the same recoverable, operation-tagged, self-defending protocol `assessment-workspace.schema.json` describes, and `last_operation` carries the identical five fields for the identical reason. This schema validates SHAPE ONLY. Four properties it deliberately does not express, each for a stated reason: (1) `status`'s closed membership -- no `schemas/*.json` document in this repo may declare a JSON Schema `enum` (closed sets live in `catalog/vocabulary.yaml`), and a session's lifecycle status is a workbench concept with nothing to do with the frozen M1 assessment vocabulary, so membership is a Python-side invariant, `workbench/assessment_session.py`'s `STATUS_VALUES`; (2) the supported `session_version` value -- the schema pins the type, `SessionLayout` pins which versions it can actually load, so an unknown future version fails loudly at load time rather than being silently misread; (3) that each `objects` value stays inside the session root -- a purely lexical schema cannot see a symlink whose target escapes, so the escape guard is `layout.ManifestLayout.path_for`'s, applied on every single lookup (root content is untrusted); and (4) that `plan_binding.content_hashes` carries exactly the six generated artifact names -- that set is `plan_service.GENERATED_ARTIFACT_NAMES`, and a schema restating it would be a second place to change it, exactly as `freeze-record.schema.json` reasons about the same map.",
+  "type": "object",
+  "properties": {
+    "session_version": {
+      "type": "integer",
+      "description": "This manifest format's version. Pinned as an integer here; which versions are actually loadable is `workbench/assessment_session.py`'s `SUPPORTED_SESSION_VERSIONS` (currently `{1}`).",
+      "minimum": 1
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "This session's identifier, minted once at `session init` (prefix `ses-`). Distinct from `last_operation.operation_id`, which identifies one commit against the session rather than the session itself."
+    },
+    "status": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "AMENDED 2026-09-04 (M3A-2b, Task 13), DESCRIPTION ONLY -- the shape is byte-identical (still a `non_empty_string` $ref, still no `enum`) and only this gloss changed, because it named exactly three statuses and a fourth now exists. The session's lifecycle status: `new` (a plan is bound and nothing is declared), `declaring` (participants and/or declarations are being recorded), `open` (the participant register, both declarations and the plan binding are frozen and recording may begin), `closed` (`session close --confirm` succeeded, which it refuses until the input checkpoint is closed, no trial is still in-progress and every control point of every attempted test case has a checkpoint record). `closed` is terminal, as `frozen` is for a workspace: every recording verb refuses it with `session-closed`, nothing re-opens it, and the remedy for a session closed in error is a new session against the same frozen plan. A plain string here on purpose (no `enum` -- see this document's own description); its closed membership is `workbench/assessment_session.py`'s `STATUS_VALUES` and is enforced whenever a manifest is loaded into a `SessionLayout`."
+    },
+    "plan_binding": {
+      "$ref": "#/$defs/plan_binding"
+    },
+    "objects": {
+      "type": "object",
+      "description": "Every content-addressed object this session tracks, as `name -> session-relative path` (e.g. `participant_register -> participants/participant_register-<64 hex>.json`). Free-form in the *names* it carries, because the set grows per operation and per M3A-2 record kind and is not a fixed vocabulary. Free-form is not shapeless, though: `propertyNames` pins each key to a non-empty string, because a manifest is YAML and YAML keys need not be strings (`1: declarations/x.json` parses to an integer key that a values-only constraint accepts), while every reader here composes a path from a name and matches it by prefix and suffix. Each value is a relative path, never absolute and never containing `..`; that, plus the symlink-target check a lexical schema cannot perform, is enforced by `ManifestLayout.path_for`.",
+      "propertyNames": {
+        "$ref": "#/$defs/non_empty_string"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/non_empty_string"
+      },
+      "unevaluatedProperties": false
+    },
+    "last_operation": {
+      "$ref": "#/$defs/operation_record"
+    }
+  },
+  "required": [
+    "session_version",
+    "session_id",
+    "status",
+    "plan_binding",
+    "objects",
+    "last_operation"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_hash": {
+      "type": "string",
+      "description": "`sha256:` + 64 lowercase hex characters, exactly what `_canonical_json.canonical_json_digest` emits -- whole and untruncated, so a hash comparison is a real content comparison.",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "plan_binding": {
+      "type": "object",
+      "description": "Which frozen plan of record this session is conducted against, copied out of that bundle's own `frozen/freeze-record.json` at `session init`. `content_hashes` is the authority and `source_root` is only a resolution hint: every read of a bound artifact re-resolves the root, re-hashes the bytes and compares them against the digest recorded here, so a session never proceeds against a plan it cannot prove it is bound to. A path that no longer resolves as recorded is `plan-binding-unreachable`; bytes that no longer hash as recorded are `plan-binding-drift`. Neither can arise from XAVET itself -- from `frozen`, `plan freeze` is idempotent-or-conflict and `plan build` refuses -- so drift means the published bundle was changed out of band, which is exactly why workspace content is never trusted.",
+      "properties": {
+        "freeze_id": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The bound bundle's `freeze-record.json.freeze_id`."
+        },
+        "frozen_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When that bundle was published, verbatim from its freeze record."
+        },
+        "frozen_by": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "Who published it -- the freeze record's own `actor`. Carried here so the session can name the assessor who froze the plan its trials are attributable to without reaching back into a workspace that may no longer be reachable."
+        },
+        "profile_id": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The SUT profile the bound plan was built from, verbatim from the freeze record."
+        },
+        "review_id": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The review record that bundle was frozen against, verbatim from the freeze record."
+        },
+        "content_hashes": {
+          "type": "object",
+          "description": "Every generated artifact in the bound bundle, as `artifact name -> sha256:<64 hex>`, copied verbatim from the freeze record. WHICH names appear is `plan_service.GENERATED_ARTIFACT_NAMES` -- pinned in Python rather than as a schema `enum`/`required` list (see this document's own description) -- but their SHAPE is pinned here, exactly as `objects` pins its own: `propertyNames` requires a non-empty string, because a manifest is YAML and YAML keys need not be strings (`1: sha256:...` parses to an integer key that a values-only constraint accepts), while `verify_plan_binding` unions these keys with the six frozen artifact names and sorts the union -- an operation that raises `TypeError` on a mixed set. `SessionLayout.from_manifest` says the same thing again in Python, because a schema is only one of the two gates a manifest passes through.",
+          "propertyNames": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/content_hash"
+          },
+          "unevaluatedProperties": false
+        },
+        "source_root": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "Where that workspace was when this session was created: absolute and fully resolved at `session init`, and re-resolved identically on every read. Provenance and a resolution hint, never an authority on what the plan says -- `content_hashes` is that."
+        },
+        "bound_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this session was bound to that bundle."
+        },
+        "bound_by": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The assessor who created this session, distinct from `frozen_by`: whoever conducts the assessment need not be whoever froze its plan."
+        }
+      },
+      "required": [
+        "freeze_id",
+        "frozen_at",
+        "frozen_by",
+        "profile_id",
+        "review_id",
+        "content_hashes",
+        "source_root",
+        "bound_at",
+        "bound_by"
+      ],
+      "unevaluatedProperties": false
+    },
+    "operation_record": {
+      "type": "object",
+      "description": "The operation that produced this manifest, written as part of the same atomic replace. Its five fields are exactly the five `audit-event.schema.json` requires (`event_id` = `operation_id`, `event_type` = `operation_type`), so the audit entry appended immediately afterwards -- or, after a crash, the catch-up entry `session repair` appends -- is a faithful copy of this record rather than a reconstruction of it. Identical in shape to `assessment-workspace.schema.json`'s, because it is the same commit protocol committing a different root. `operation_type` is a plain string for the same no-`enum` reason `status` is.",
+      "properties": {
+        "operation_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "operation_type": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "actor": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "detail": {
+          "$ref": "#/$defs/detail"
+        }
+      },
+      "required": [
+        "operation_id",
+        "operation_type",
+        "actor",
+        "occurred_at",
+        "detail"
+      ],
+      "unevaluatedProperties": false
+    },
+    "detail": {
+      "type": "object",
+      "description": "Free-form, operation-specific provenance (the participant added, the declaration replaced, the bindings an open commits to, ...). Deliberately open -- `additionalProperties: true` makes every property evaluated, so the `unevaluatedProperties: false` this repo requires on every object subschema is satisfied without closing the content, mirroring `assessment-workspace.schema.json`'s own `detail`.",
+      "additionalProperties": true,
+      "unevaluatedProperties": false
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:audit-event:v1",
+  "title": "XAVET Assessor Workbench Audit Event",
+  "description": "One entry of a workspace's append-only audit log (`audit/audit-log.jsonl`, one JSON object per line) (M2Da). All consequential assessor actions enter the audit trail. Its five fields are deliberately the same five `assessment-workspace.schema.json`'s `last_operation` record carries, under the two names the audit vocabulary uses (`event_id` = `operation_id`, `event_type` = `operation_type`): the commit protocol writes the operation record into `workspace.yaml` and then appends *this* event from that same record without regenerating a single value, so the two are comparable field-for-field, and `repair_workspace`'s catch-up append after a crash between the two steps is a faithful copy rather than a reconstruction. `event_type` is a plain string, not an `enum`: no `schemas/*.json` document in this repo may declare one (closed sets live in `catalog/vocabulary.yaml`), and the workbench's operation types are a client-lifecycle concept with nothing to do with the frozen M1 assessment vocabulary. Nothing here expresses append-only-ness or ordering -- those are properties of the *log*, enforced by `workbench/audit.py` (which only ever opens the file for append) and asserted by its tests, not of any single entry.",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "This event's identifier, equal to the `operation_id` of the operation it records. It is what the commit protocol's precondition looks for when deciding whether the workspace's current `last_operation` has already been audited."
+    },
+    "event_type": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "What kind of operation this event records (`workspace-init`, `profile-imported`, `plan-frozen`, `workspace-repaired`, ...), equal to the operation's `operation_type`. A plain string -- see this document's own description."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the recorded operation happened -- the operation record's own `occurred_at`, captured once when the operation was prepared, never re-captured at append time. A catch-up append after a crash therefore carries the *original* instant, not the repair's."
+    },
+    "actor": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "Who performed the recorded operation (the assessor identity the caller supplied). For a catch-up append this stays the original operation's actor; the *repairer* is recorded separately, as the actor of the `workspace-repaired` operation that always concludes a repair."
+    },
+    "detail": { "$ref": "#/$defs/detail" }
+  },
+  "required": ["event_id", "event_type", "occurred_at", "actor", "detail"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "detail": {
+      "type": "object",
+      "description": "Free-form, operation-specific provenance, copied verbatim from the operation record's own `detail` (the objects a commit updated, the review/profile/hash bindings a freeze commits to, the inconsistencies a repair resolved, ...). Deliberately open -- `additionalProperties: true` makes every property evaluated, so the `unevaluatedProperties: false` this repo requires on every object subschema is satisfied without closing the content, mirroring `assessment-workspace.schema.json`'s identical `detail` and the `per_layer_operations` idiom in `assessment-plan.schema.json`.",
+      "additionalProperties": true,
+      "unevaluatedProperties": false
+    }
+  }
+}

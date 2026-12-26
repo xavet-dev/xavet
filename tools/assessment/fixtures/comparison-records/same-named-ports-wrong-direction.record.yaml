@@ -1,0 +1,32 @@
+# Project-authored seeded-comparison fixture (owner-qualified entity identity, task 5): the
+# schema-validation record the seeded bundle `same-named-ports-wrong-direction` is compared under.
+#
+# `xavet arxml compare` **requires** a digest-matched record for the document it is pointed at, and
+# refuses without one rather than comparing: a seeded fixture with no record would refuse instead
+# of exhibiting the defect it is named for, and the test asserting "its predefined finding and no
+# others" would pass for the wrong reason. See `known-good.record.yaml` for the full reasoning;
+# this record is that one in every respect but the document it names.
+#
+# **Hand-authored, with the digest pinned.** The official AUTOSAR R22-11 schema is licensed,
+# gitignored and operator-local, so a `valid` record for a project-authored fixture
+# cannot be produced on a machine that has no copy of it. `blocked` for `schema-unavailable` is
+# what CI genuinely produces on every run, and the only reason this shape can carry at all: the
+# record schema states `schema: null` if and only if every document is blocked for it. Authoring a
+# resolved schema block here would state the digests of the licensed schema files, which a machine
+# that has no copy of them can neither make nor reproduce. The comparison proceeds and emits one
+# `validation-not-clean` finding beside the seeded `field-mismatch`, and it is part of this
+# fixture's expected set.
+#
+# `document_digest` is the SHA-256 of the fixture's actual bytes, and
+# `test_every_seeded_record_pins_the_digest_of_the_document_it_names` asserts it still is.
+schema_version: '1'
+# No schema block and no validator: nothing was resolved, so nothing was built to run against it.
+schema: null
+validator: null
+validated_at: '2026-08-23'
+documents:
+  same-named-ports-wrong-direction.arxml:
+    document_digest: 088b3b9ab05882efab2e1d7694c45a7866a89ade08f1d5802d0b0a797ba1459d
+    outcome: blocked
+    reason: schema-unavailable
+    violations: []

@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:reference-input-manifest:v1",
+  "title": "XAVET Reference-Input Manifest",
+  "description": "The provenance-binding index for a reference-input package (M2b2). Produced by `reference_input_builder.build_reference_input_manifest` only after `blocking_issues` from the M2b1 `SelectionResult` is empty -- this document never carries `held_back_oracle_facts` or `blocking_issues`; oracle facts never reach either the payload or this manifest. Every identity/hash/digest field is derived and cross-checked from verified inputs (the validated SUT profile, the conformance-checked RPC + source reference-fact manifest, and the materialized payload), never independently asserted: `scope_ref.profile_id` comes from the validated profile; `selection_rules_ref`/`source_manifest_ref`/`rpc_ref` are verified against the source documents; `payload_ref.content_hash` is the canonical-JSON digest of the whole payload dict (not of any artifact's raw bytes); each `selected_facts[]` entry is checked against the source manifest and `selected_facts[].payload_ref` must bijectively match a `payload_entries[].canonical_id` (extra payload entries are rejected by the builder, not this schema). This document is final only for the developer-visible base package -- suite variants (M2c) are assessor-held test overlays adding no developer-facing data here. This schema validates SHAPE ONLY -- provenance verification, the digest/bijection checks, and the fail-closed behavior on blocking issues are `reference_input_builder.py` invariants, never schema-level.",
+  "type": "object",
+  "properties": {
+    "reference_id": { "$ref": "#/$defs/non_empty_string" },
+    "version": { "$ref": "#/$defs/non_empty_string" },
+    "scope_ref": { "$ref": "#/$defs/scope_ref" },
+    "selection_rules_ref": { "$ref": "#/$defs/selection_rules_ref" },
+    "source_manifest_ref": { "$ref": "#/$defs/source_manifest_ref" },
+    "rpc_ref": { "$ref": "#/$defs/rpc_ref" },
+    "payload_ref": { "$ref": "#/$defs/payload_ref" },
+    "selected_facts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/selected_fact" }
+    },
+    "payload_entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/payload_entry" }
+    },
+    "coverage_gaps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/coverage_gap" }
+    }
+  },
+  "required": [
+    "reference_id",
+    "version",
+    "scope_ref",
+    "selection_rules_ref",
+    "source_manifest_ref",
+    "rpc_ref",
+    "payload_ref",
+    "selected_facts",
+    "payload_entries",
+    "coverage_gaps"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "scope_ref": {
+      "type": "object",
+      "description": "The resolved scope this package was built for: `profile_id` (from the validated SUT profile the atomic pipeline consumed -- M2a's `resolve_scope` does not itself return `profile_id`), `layers` (the scope's `layers_in_scope`), and `per_layer_operations` (the scope's claimed operations per layer).",
+      "properties": {
+        "profile_id": { "$ref": "#/$defs/non_empty_string" },
+        "layers": {
+          "type": "array",
+          "items": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" }
+        },
+        "per_layer_operations": {
+          "type": "object",
+          "propertyNames": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" }
+          },
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["profile_id", "layers", "per_layer_operations"],
+      "unevaluatedProperties": false
+    },
+    "selection_rules_ref": {
+      "type": "object",
+      "description": "The selection-rules catalog basis this package's selection was computed with (from the M2b1 `SelectionResult.selection_basis.selection_rules`): `id`/`version` identify the catalog, `content_hash` is the canonical-JSON digest of the loaded rules dict.",
+      "properties": {
+        "id": { "$ref": "#/$defs/non_empty_string" },
+        "version": { "$ref": "#/$defs/non_empty_string" },
+        "content_hash": { "$ref": "#/$defs/content_hash" }
+      },
+      "required": ["id", "version", "content_hash"],
+      "unevaluatedProperties": false
+    },
+    "source_manifest_ref": {
+      "type": "object",
+      "description": "A pointer to the source reference-fact manifest this package was built from, verified by `manifest_conformance.check`: `path` and `content_hash` (`sha256:<64 hex>` over the manifest file's raw bytes -- the only field in this document hashed over raw file bytes rather than canonical JSON).",
+      "properties": {
+        "path": { "$ref": "#/$defs/non_empty_string" },
+        "content_hash": { "$ref": "#/$defs/content_hash" }
+      },
+      "required": ["path", "content_hash"],
+      "unevaluatedProperties": false
+    },
+    "rpc_ref": {
+      "type": "object",
+      "description": "The verified identity of the Reference Project Contract this package was built against.",
+      "properties": {
+        "reference_id": { "$ref": "#/$defs/non_empty_string" },
+        "version": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "required": ["reference_id", "version"],
+      "unevaluatedProperties": false
+    },
+    "payload_ref": {
+      "type": "object",
+      "description": "`content_hash` is the canonical-JSON digest of the whole materialized payload dict (never of the `.payload.yaml` artifact's raw bytes), so a committed payload file's YAML formatting can never make this hash disagree with a freshly parsed-and-recanonicalized copy.",
+      "properties": {
+        "content_hash": { "$ref": "#/$defs/content_hash" }
+      },
+      "required": ["content_hash"],
+      "unevaluatedProperties": false
+    },
+    "selected_fact": {
+      "type": "object",
+      "description": "One selected `fact_role: input` fact, verified against the source manifest. `payload_ref` here is the fact's own materialized payload entry's `canonical_id` -- the builder enforces an exact bijection between `selected_facts[]` and `payload_entries[]` and rejects extra payload entries.",
+      "properties": {
+        "canonical_id": { "$ref": "#/$defs/non_empty_string" },
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "fact_kind": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/fact_kind" },
+        "content_digest": { "$ref": "#/$defs/content_digest" },
+        "payload_ref": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "required": ["canonical_id", "layer", "fact_kind", "content_digest", "payload_ref"],
+      "unevaluatedProperties": false
+    },
+    "payload_entry": {
+      "type": "object",
+      "description": "An index mirror of one `reference-input-payload.schema.json` entry: its `canonical_id` and `content_digest`, so the manifest binds to the payload artifact without duplicating its content.",
+      "properties": {
+        "canonical_id": { "$ref": "#/$defs/non_empty_string" },
+        "content_digest": { "$ref": "#/$defs/content_digest" }
+      },
+      "required": ["canonical_id", "content_digest"],
+      "unevaluatedProperties": false
+    },
+    "coverage_gap": {
+      "type": "object",
+      "description": "One benign coverage gap carried over from the `SelectionResult` (an unsupported claim, or a supported claim matching zero selectable facts) -- never a `blocking_issue`, which halts the build before any manifest is produced.",
+      "properties": {
+        "claim": { "$ref": "#/$defs/claim" },
+        "reason": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "required": ["claim", "reason"],
+      "unevaluatedProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "operation": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" }
+      },
+      "required": ["layer", "operation"],
+      "unevaluatedProperties": false
+    }
+  }
+}

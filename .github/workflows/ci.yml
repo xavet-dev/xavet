@@ -1,0 +1,208 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.14"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.lock
+
+      - name: Install pinned development environment
+        run: |
+          python -m pip install --requirement requirements-dev.lock
+          python -m pip install --no-deps --no-build-isolation --editable .
+
+      - name: Check patch hygiene
+        run: git diff --check
+
+      # The reference's schema verdict, kept current (M3B-1a). The verdict itself cannot
+      # be reproduced here: it needs the licensed AUTOSAR R22-11 schema, which is never committed,
+      # and the optional `xsd` extra, which this job deliberately does not install. What can be
+      # checked is that the committed record still describes the bytes on disk -- a SHA-256
+      # comparison needing neither -- so editing a reference ARXML without re-validating it turns
+      # the build red instead of leaving a stale verdict standing. Run as its own step, before the
+      # full suite, because this failure has exactly one fix and the step name is what says so.
+      - name: Check the recorded reference verdict is current
+        run: python -m pytest tools/assessment/tests/test_reference_validation_currency.py
+
+      # Before the full suite, so that a style failure shows in seconds.
+      - name: Check formatting, lint and types
+        run: python -m pytest tools/assessment/tests/test_code_style.py
+
+      - name: Run tests
+        run: python -m pytest tools/harness/tests tools/assessment/tests -n auto
+
+      # The public repository does not hold this file, which is made from AUTOSAR material, and CI
+      # does not download the archive to build it. The tests that need it are skipped there.
+      - name: Validate golden reference
+        if: hashFiles('reference/epb/arch/Epb_ConfigI.arxml') != ''
+        run: python -m tools.harness.validate reference/epb
+
+  # The same suite with the optional XSD validator installed (M3B-1a).
+  #
+  # A separate job, deliberately, and the matrix above is untouched: that job must go on running in
+  # an environment where the validator is *missing*, because `blocked` / `validator-unavailable` is
+  # a first-class outcome this project promises to produce rather than skip, and the only honest way
+  # to keep that path exercised is to keep an environment that really lacks the library. Adding the
+  # extra as a step there would delete the very state it proves.
+  #
+  # What this job adds is the other half. Every test that drives a real validator is guarded by
+  # `pytest.importorskip("xmlschema")`, so without it the whole `valid`/`invalid` capability -- the
+  # centre of this milestone -- is silently unexercised on every push; two of the defects found
+  # while reviewing it lived on exactly that path and no CI run, before or after the fix, would have
+  # shown either. Those tests drive this project's own committed fixture XSDs, never the licensed
+  # AUTOSAR schema, so this job needs nothing that is not on the package index: the reference
+  # verdict still cannot be reproduced here and is still guarded by the record's digests alone.
+  #
+  # The install is one extra step rather than a change to the pinned one: `requirements-dev.lock`
+  # deliberately does not carry `xmlschema` (README, "The licensed AUTOSAR schema"), so this resolves
+  # it from the index on top of the pinned graph, which is exactly the install an operator performs.
+  validator:
+    name: Python ${{ matrix.python-version }} (xsd extra installed)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.14"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+
+      - name: Set up Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6.2.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.lock
+
+      - name: Install pinned development environment
+        run: |
+          python -m pip install --requirement requirements-dev.lock
+          python -m pip install --no-deps --no-build-isolation --editable .
+
+      - name: Install the optional validator
+        run: python -m pip install --no-build-isolation --editable '.[xsd]'
+
+      - name: Run tests
+        run: python -m pytest tools/harness/tests tools/assessment/tests -n auto
+
+  # The second implementation of the `xavet/1` stdio protocol (M2Db-1). An independent job, not a
+  # step of the Python matrix: the two suites assert different halves of one contract -- Python the
+  # server, packaging and repository invariants, TypeScript the client -- and neither should be able
+  # to hide the other's failure. The Python matrix above is untouched.
+  vscode:
+    name: Node ${{ matrix.node-version }} (vscode client)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pinned to the active LTS line, exactly, for the same reason requirements-dev.lock pins the
+        # Python environment: two implementations of a frozen contract are evidence only if both are
+        # reproducible.
+        node-version: ["24.19.0"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd  # v6.0.2
+
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020  # v7.0.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: clients/vscode/package-lock.json
+
+      # `--prefix`, never a bare `npm ci` at the repository root: there is no lockfile there, and a
+      # root-level install would silently succeed against nothing.
+      - name: Install the committed lockfile
+        run: npm --prefix clients/vscode ci
+
+      - name: Type-check
+        run: npm --prefix clients/vscode run typecheck
+
+      - name: Run tests
+        run: npm --prefix clients/vscode test
+
+      # Everything below is the end-to-end evidence the v1 freeze rests on: this client spawns the
+      # *installed* `xavet-service` and drives a full session over real pipes (M2Db-1, task 12).
+      # `npm test` above stays unit-only and needs nothing but Node, so a missing Python
+      # installation fails here loudly instead of turning the whole job into a Node-only run.
+      #
+      # One reference Python, deliberately not the 3.9/3.14 matrix: what this suite tests is the
+      # wire contract and the *client*, and running it twice would re-run the Python job's question
+      # rather than this one's. The interpreter compatibility range is the Python job's to prove.
+      - name: Set up the reference Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405  # v6.2.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-dev.lock
+
+      # A real, non-editable install: the suite resolves `xavet-service` and `xavet` on PATH, which
+      # is exactly how M2Db-2's process manager will resolve the service.
+      - name: Install the xavet distribution
+        run: |
+          python -m pip install --requirement requirements-dev.lock
+          python -m pip install --no-deps --no-build-isolation .
+
+      - name: Run the end-to-end suite
+        run: npm --prefix clients/vscode run test:e2e
+
+      # The Extension Host tier (M2Db-2).
+      #
+      # `@vscode/test-electron` downloads one *pinned* VS Code Desktop build and launches it with
+      # this package loaded as an extension under development. The version is pinned in
+      # `src/test/support/extension-host.ts` and kept equal to the `@types/vscode` pin, so the API
+      # the code compiles against and the API it executes against are the same API. That single
+      # version is a CI choice, not a support claim: `engines.vscode` is a technical API floor and
+      # the supported version *range* is M2Dc's question.
+      #
+      # `xvfb-run -a` because VS Code is an Electron application and needs a display even when the
+      # tests are headless; `-a` picks a free server number rather than colliding with one. It wraps
+      # the *script*, which launches two editors: the smoke test (Task 10) runs a trusted phase
+      # through `runTests()` and an untrusted phase in a second window with a profile of its own,
+      # because `@vscode/test-electron` appends `--disable-workspace-trust` to its own fixed
+      # argument list and no launch argument can displace it. Both phases must pass.
+      #
+      # The step depends on the two installs above rather than on anything of its own: the smoke
+      # test builds a real assessment workspace with the installed `xavet` CLI and drives the real
+      # `xavet-service` the extension resolves from `PATH`. A checkout whose console scripts cannot
+      # be used points `XAVET_SERVICE` / `XAVET_CLI` / `XAVET_PYTHON` at what works instead; CI
+      # needs none of them.
+      #
+      # Placed before `git diff --exit-code` deliberately: the download lands in
+      # `clients/vscode/.vscode-test/`, which `.gitignore` covers, and running the step first is
+      # what makes that entry evidence rather than an assertion. The fixture workspace is built in
+      # the system temporary directory and removed afterwards, so it never reaches the tracked tree.
+      - name: Run the Extension Host suite
+        run: xvfb-run -a npm --prefix clients/vscode run test:extension
+
+      # `npm ci` must not rewrite the lockfile and the build must not write into the source tree:
+      # both are silent locally and both would make the committed contract drift from the tested one.
+      - name: Verify the build left the tracked tree clean
+        run: git diff --exit-code

@@ -1,0 +1,12 @@
+# Project-authored conformance fixture (M3B-2a task 1): a map carrying a field this schema has never
+# heard of. `expected_key` is the specific temptation -- the expected side of the binding is
+# *derived* from the manifest and the reader, and an authored copy of it would be a second spelling
+# of a derivation, stale the moment the reference is re-read. The document is closed so that such a
+# field fails rather than being carried silently.
+schema_version: '1'
+reference_id: epb
+reference_version: 4.0.0
+capability_id: architecture-graph-diff
+expected_key: /Epb_ConfigI_Authored/PortInterfaces/EpbSwitchPos
+entries:
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbSwitchPos: /Sut/Pkg/EpbSwitchPos

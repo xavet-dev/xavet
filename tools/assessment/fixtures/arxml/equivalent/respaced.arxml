@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored equivalence fixture (M3B-1b task 5). Not an AUTOSAR artifact and not
+  derived from one, and checked against the official AUTOSAR R22-11 schema before it was
+  committed.
+
+  `baseline.arxml` under **different insignificant whitespace**, and under nothing else. Three
+  kinds of it, so the fixture covers every place whitespace can legally vary in an AUTOSAR
+  document rather than only the easy one:
+
+    * the indentation is four spaces per level rather than two, and blank lines separate the
+      packages;
+    * one start tag is broken across two lines between its name and its attribute;
+    * `PERIOD` carries its value padded and on its own line, where the baseline writes it tight.
+
+  The third is the one that matters. Indentation between elements never reaches a modelled value
+  at all, so a reader that normalized nothing would still agree with the baseline about it;
+  `PERIOD` is a modelled field, and its whitespace is insignificant because R22-11 types it
+  `TIME-VALUE`, an `xsd:double`, whose whitespace facet is `collapse`. A `SHORT-NAME` cannot be
+  padded the same way and is not padded here: R22-11 types it `IDENTIFIER`, an `xsd:string`
+  restricted by a pattern that whitespace does not match, so padding one would make this document
+  schema-invalid and the fixture would be testing two things at once.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+    <AR-PACKAGES>
+
+        <AR-PACKAGE>
+            <SHORT-NAME>Sut</SHORT-NAME>
+            <ELEMENTS>
+                <APPLICATION-SW-COMPONENT-TYPE>
+                    <SHORT-NAME>Controller</SHORT-NAME>
+                    <PORTS>
+                        <R-PORT-PROTOTYPE>
+                            <SHORT-NAME>SwitchIn</SHORT-NAME>
+                            <REQUIRED-INTERFACE-TREF
+                                DEST="SENDER-RECEIVER-INTERFACE">/Common/SwitchSignal</REQUIRED-INTERFACE-TREF>
+                        </R-PORT-PROTOTYPE>
+                        <P-PORT-PROTOTYPE>
+                            <SHORT-NAME>ClampOut</SHORT-NAME>
+                            <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Common/ClampSignal</PROVIDED-INTERFACE-TREF>
+                        </P-PORT-PROTOTYPE>
+                    </PORTS>
+                    <INTERNAL-BEHAVIORS>
+                        <SWC-INTERNAL-BEHAVIOR>
+                            <SHORT-NAME>ControllerBehaviour</SHORT-NAME>
+                            <EVENTS>
+                                <TIMING-EVENT>
+                                    <SHORT-NAME>ControllerTick</SHORT-NAME>
+                                    <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/Sut/Controller/ControllerBehaviour/Controller_Step</START-ON-EVENT-REF>
+                                    <PERIOD>
+                                        0.01
+                                    </PERIOD>
+                                </TIMING-EVENT>
+                            </EVENTS>
+                            <RUNNABLES>
+                                <RUNNABLE-ENTITY>
+                                    <SHORT-NAME>Controller_Step</SHORT-NAME>
+                                    <SYMBOL>Controller_Step</SYMBOL>
+                                </RUNNABLE-ENTITY>
+                            </RUNNABLES>
+                        </SWC-INTERNAL-BEHAVIOR>
+                    </INTERNAL-BEHAVIORS>
+                </APPLICATION-SW-COMPONENT-TYPE>
+                <APPLICATION-SW-COMPONENT-TYPE>
+                    <SHORT-NAME>Monitor</SHORT-NAME>
+                    <CATEGORY>APPLICATION</CATEGORY>
+                </APPLICATION-SW-COMPONENT-TYPE>
+            </ELEMENTS>
+        </AR-PACKAGE>
+
+        <AR-PACKAGE>
+            <SHORT-NAME>Common</SHORT-NAME>
+            <ELEMENTS>
+                <SENDER-RECEIVER-INTERFACE>
+                    <SHORT-NAME>SwitchSignal</SHORT-NAME>
+                    <IS-SERVICE>false</IS-SERVICE>
+                    <DATA-ELEMENTS>
+                        <VARIABLE-DATA-PROTOTYPE>
+                            <SHORT-NAME>Position</SHORT-NAME>
+                            <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Common/SwitchPosType</TYPE-TREF>
+                        </VARIABLE-DATA-PROTOTYPE>
+                        <VARIABLE-DATA-PROTOTYPE>
+                            <SHORT-NAME>Level</SHORT-NAME>
+                            <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Common/SwitchPosType</TYPE-TREF>
+                        </VARIABLE-DATA-PROTOTYPE>
+                    </DATA-ELEMENTS>
+                </SENDER-RECEIVER-INTERFACE>
+                <SENDER-RECEIVER-INTERFACE>
+                    <SHORT-NAME>ClampSignal</SHORT-NAME>
+                    <IS-SERVICE>false</IS-SERVICE>
+                    <DATA-ELEMENTS>
+                        <VARIABLE-DATA-PROTOTYPE>
+                            <SHORT-NAME>Torque</SHORT-NAME>
+                            <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Common/SwitchPosType</TYPE-TREF>
+                        </VARIABLE-DATA-PROTOTYPE>
+                    </DATA-ELEMENTS>
+                </SENDER-RECEIVER-INTERFACE>
+                <APPLICATION-PRIMITIVE-DATA-TYPE>
+                    <SHORT-NAME>SwitchPosType</SHORT-NAME>
+                    <CATEGORY>VALUE</CATEGORY>
+                    <SW-DATA-DEF-PROPS>
+                        <SW-DATA-DEF-PROPS-VARIANTS>
+                            <SW-DATA-DEF-PROPS-CONDITIONAL>
+                                <COMPU-METHOD-REF DEST="COMPU-METHOD">/Common/SwitchPosScale</COMPU-METHOD-REF>
+                            </SW-DATA-DEF-PROPS-CONDITIONAL>
+                        </SW-DATA-DEF-PROPS-VARIANTS>
+                    </SW-DATA-DEF-PROPS>
+                </APPLICATION-PRIMITIVE-DATA-TYPE>
+                <COMPU-METHOD>
+                    <SHORT-NAME>SwitchPosScale</SHORT-NAME>
+                    <CATEGORY>TEXTTABLE</CATEGORY>
+                    <COMPU-INTERNAL-TO-PHYS>
+                        <COMPU-SCALES>
+                            <COMPU-SCALE>
+                                <COMPU-CONST>
+                                    <VT>Released</VT>
+                                </COMPU-CONST>
+                            </COMPU-SCALE>
+                            <COMPU-SCALE>
+                                <COMPU-CONST>
+                                    <VT>Pressed</VT>
+                                </COMPU-CONST>
+                            </COMPU-SCALE>
+                        </COMPU-SCALES>
+                    </COMPU-INTERNAL-TO-PHYS>
+                </COMPU-METHOD>
+            </ELEMENTS>
+        </AR-PACKAGE>
+    </AR-PACKAGES>
+</AUTOSAR>

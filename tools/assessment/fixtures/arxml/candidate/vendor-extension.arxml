@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored candidate fixture (M3B-1b task 4). Not an AUTOSAR artifact and not
+  derived from one.
+
+  **A considered departure from the schema.** AUTOSAR R22-11 declares no `xsd:any` anywhere at
+  all, so *every* foreign-namespace element below is invalid against it. That is the whole point:
+  tool vendors ship extensions in their own namespace regardless, an assessed party's export is
+  exactly where one turns up, and a reader that had only ever seen documents this project wrote
+  would meet its first one in production. The vendor block sits inside `ADMIN-DATA`/`SDGS`/`SDG`,
+  which is where AUTOSAR's own special-data mechanism lives and therefore where a vendor puts
+  content it could not model.
+
+  Six traps. The first three are about **classification** - what may be called an entity:
+
+    * `<v:SHORT-NAME>` inside the vendor block. Namespace-blind matching would read it as an
+      AUTOSAR short name and hand a vendor node an AUTOSAR identity.
+    * `<v:P-PORT-PROTOTYPE>`, a foreign-namespace element named exactly like an AUTOSAR one.
+      Local-name matching would model it as a port.
+    * an AUTOSAR-namespace `<SHORT-NAME>` **inside** that vendor element. The child really is in
+      the AUTOSAR namespace; its parent is not, so the parent is still not an entity, and a rule
+      that asked only "does it have an AUTOSAR SHORT-NAME child?" would model a vendor element as
+      an AUTOSAR port anyway.
+
+  The fourth is about **value reading**, which is the sharper half of the same rule and the one a
+  classification-only fixture leaves untested. `RealPort` is a real AUTOSAR port, and inside it a
+  `<v:EXT>` wrapper holds an AUTOSAR-namespace `<PROVIDED-INTERFACE-TREF>`. Every reference read
+  checks the namespace of the element it lands on - and that element *is* AUTOSAR, so a search
+  that descended through the wrapper would read `/Vendor/Injected` as this port's interface. The
+  same bytes would then be counted in `unmodelled_nodes` as vendor content **and** folded into an
+  AUTOSAR record: a vendor extension deciding what an AUTOSAR entity is. The port's real interface
+  is written outside the wrapper, so the two answers are distinguishable and the wrong one is
+  visible.
+
+  The fifth is about **spelling**: `xmlns:w` declares a URI carrying the `|` that a
+  namespace-qualified tag is spelled with. Unescaped, `urn:vendor|weird|MARKER` parses two ways and
+  the graph schema rejects it; escaped, the tag stays the pair it claims to be, and the departure
+  is listed in `defects`.
+
+  The sixth is about **ownership**, and it is the same impersonation as the fourth reached by the
+  other route. `<v:EXT-PORTS>` holds a *whole AUTOSAR port*: right namespace, own `SHORT-NAME`, own
+  `PROVIDED-INTERFACE-TREF`. A rule that asked only about the namespace of the element it landed on
+  would classify it as an entity, and the component that encloses the vendor block would then list
+  `Smuggled` among its `ports`: a vendor extension supplying an AUTOSAR entity's model content,
+  and doing it through the nearest-entity ownership rule rather than through a value read. R22-11
+  declares no `xsd:any` at all, so an AUTOSAR entity nested inside a vendor wrapper is not a
+  legitimate shape to begin with. It is a structural node, counted like any other, and it appears in
+  no collection, in no `ports` list and in no key.
+
+  It is, however, *reported*, and that half is not decoration. `unmodelled_nodes` is dropped by the
+  semantic projection, so a rule that merely declined to model `Smuggled` left a named AUTOSAR
+  entity absent from the only artifact a comparison is made on with `defects` empty - an entity
+  removed from the comparison by writing a vendor wrapper around it. The document wrote a
+  `SHORT-NAME` here and this graph does not carry it, so it appears in `defects` as
+  `short-name-dropped` with a `null` key, exactly like a name a blank or a vendor namespace kept out
+  of a key.
+
+  So do the other two names in this file, and until the fifth review round they did not.
+  `NotAnEntity` and `StillNotAPort` are written inside foreign-namespace *parents*, and the reader's
+  naming scan runs only for an element in a recognized AUTOSAR namespace and looks only at its
+  direct children - so nothing read either name, and the committed claim "every name the document
+  wrote and this graph does not carry is reported" was false on this very fixture. The rule is now
+  closed over the document rather than over the elements a scan happens to reach: every element
+  whose local name is `SHORT-NAME` is either some element's name or a `short-name-dropped` entry.
+  This file therefore carries three of them, with a `null` key apiece.
+
+  None of the six may be modelled. All of them must stay *visible*: they are counted in
+  `unmodelled_nodes` under their own namespace, because a policy that decides whether a vendor
+  extension is forbidden, allow-listed or report-only cannot be written against content the
+  reader threw away - and the named one is visible in `defects` too, since that is the block a
+  comparison can actually see.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:v="http://example.invalid/vendor/1.0" xmlns:w="urn:vendor|weird">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Extended</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Instrumented</SHORT-NAME>
+          <ADMIN-DATA>
+            <SDGS>
+              <SDG GID="VendorToolchain">
+                <v:GENERATOR>
+                  <v:SHORT-NAME>NotAnEntity</v:SHORT-NAME>
+                  <v:VERSION>7.2</v:VERSION>
+                </v:GENERATOR>
+                <v:P-PORT-PROTOTYPE>
+                  <SHORT-NAME>StillNotAPort</SHORT-NAME>
+                </v:P-PORT-PROTOTYPE>
+                <w:MARKER>a namespace URI carrying the tag separator</w:MARKER>
+              </SDG>
+            </SDGS>
+          </ADMIN-DATA>
+          <PORTS>
+            <P-PORT-PROTOTYPE>
+              <SHORT-NAME>RealPort</SHORT-NAME>
+              <v:EXT>
+                <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Vendor/Injected</PROVIDED-INTERFACE-TREF>
+              </v:EXT>
+              <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Extended/RealInterface</PROVIDED-INTERFACE-TREF>
+            </P-PORT-PROTOTYPE>
+            <v:EXT-PORTS>
+              <P-PORT-PROTOTYPE>
+                <SHORT-NAME>Smuggled</SHORT-NAME>
+                <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Extended/RealInterface</PROVIDED-INTERFACE-TREF>
+              </P-PORT-PROTOTYPE>
+            </v:EXT-PORTS>
+          </PORTS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>RealInterface</SHORT-NAME>
+          <IS-SERVICE>false</IS-SERVICE>
+        </SENDER-RECEIVER-INTERFACE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

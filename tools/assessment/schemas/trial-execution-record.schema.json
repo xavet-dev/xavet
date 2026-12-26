@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:trial-execution-record:v1",
+  "title": "XAVET Trial Execution Record",
+  "description": "One operator attempt at one test case (M3A-2a). It is the record M3A-1's open session exists to produce: the frozen initial state the attempt ran against (the declarations `session open --confirm` froze), the ordered operator actions and the SUT responses to them, the observed final state, the deviations, and every evidence item cited by stable reference. **One record per attempt**: a re-attempt at the same `test_case_ref` is a new record with its own `trial_id` and `started_at`, never an edit of the earlier one. The document is built up by three verbs -- `session trial-start`, `trial-action`, `trial-close` -- each writing a new content-addressed version and repointing the manifest entry at it, because no supported workflow requires hand-editing a machine-readable artifact, and a normalized record of this size authored by hand is exactly that. **The record is normalized, so every list it carries is present**: `actions`, `evidence_refs`, `deviations` and `checkpoint_refs` are all required and are empty rather than absent when there is nothing in them, so \"nothing recorded yet\" has one spelling and a reader never has to tell an absent list from an empty one. This schema validates SHAPE ONLY. Three things it deliberately does not express, each for a stated reason: (1) `status`'s closed membership -- no `schemas/*.json` document in this repo may declare a JSON Schema `enum` (closed sets live in `catalog/vocabulary.yaml`), and a trial's lifecycle status is a workbench concept rather than a frozen M1 assessment term, so membership is a Python-side invariant, `workbench/assessment_session.py`'s `TRIAL_STATUS_VALUES`, exactly as `assessment-session.schema.json`'s own `status` reasons; (2) that `test_case_ref` names a test case that exists -- the authority on that is the frozen plan of record this session is bound to, read through `bound_plan.read_bound_artifact`, and a schema cannot see it (`test-case-unknown`); and (3) that `actions[].sequence` is dense and 1-based -- a per-item constraint cannot see its siblings, so the service enforces it across the array. What the schema *does* pin, rather than leaving to the service, is that a `closed` record carries a `final_state` and a `closed_at` and that an `in-progress` one carries neither: a record read out of an archive must be tellable well-formed from malformed without the service that wrote it, which is the same reason `gate-observation.schema.json` pins its `dependent_tests.status`.",
+  "type": "object",
+  "properties": {
+    "trial_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "This trial's identifier, minted once at `session trial-start` (prefix `tri-` + a UUID4 hex). Unique, never ordered or parsed -- the same discipline every other minted identifier in this package follows."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session this trial was conducted in, copied from `session.yaml`. It is what binds the document to the root that tracks it: content addressing proves only that the bytes match the name they are filed under, so another session's trial -- a valid document of the wrong session -- would otherwise verify perfectly when copied in and repointed at. The service that holds both compares them on every read and refuses a mismatch (`trial-session-mismatch`), exactly as it does for a declaration and for the participant register."
+    },
+    "test_case_ref": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The test case this attempt is against, verbatim from the bound plan of record. Checked against that frozen plan by the service and not by this schema (see this document's own description); two records naming the same test case is a normal state, because the deliverable is one record per *attempt*."
+    },
+    "status": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The trial's lifecycle status: `in-progress` (started, still being appended to) or `closed` (`trial-close --confirm` succeeded; terminal -- a further `trial-action` is refused as `trial-closed`). A plain string here on purpose (no `enum` -- see this document's own description); its closed membership is `workbench/assessment_session.py`'s `TRIAL_STATUS_VALUES` and is enforced on every read. There is deliberately no `abandoned`: a trial that went nowhere is closed with its deviations recorded, which is a truer statement about an assessment than a status that erases it. It is also not a `test_status` (`Pass`/`Fail`/`Blocked`/`N/A`) -- that vocabulary belongs to the checkpoint a trial feeds, and this record deliberately carries no verdict."
+    },
+    "initial_state": {
+      "$ref": "#/$defs/initial_state"
+    },
+    "actions": {
+      "type": "array",
+      "description": "The ordered operator/driver actions and the SUT responses to them, one entry per `session trial-action`. Append-only while the trial is `in-progress`; empty on a trial that has just started.",
+      "items": {
+        "$ref": "#/$defs/action"
+      }
+    },
+    "final_state": {
+      "$ref": "#/$defs/final_state"
+    },
+    "deviations": {
+      "type": "array",
+      "description": "What departed from the instructions the trial was conducted under, recorded by `trial-close --deviation`. Empty is a claim, not an omission: it says the operator recorded no deviation, which is why the list is present on every record.",
+      "items": {
+        "$ref": "#/$defs/deviation"
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "description": "Trial-level evidence, each entry the `intake_id` of an `evidence-intake-record` recorded in this session. Trial-level rather than action-level for the items that belong to the attempt as a whole; an item collected while performing one step is cited from that step's own `evidence_refs` as well. Not pattern-constrained here: an evidence reference is resolved against the session's tracked intakes, and a schema that restated the identifier's shape would be a second place to change it. **Citation is not binding**: an entry here says this trial cited the item, not that the item was collected during it. `evidence-intake-record`'s `binding.trial_ref` is the other, independent fact, and the two may legitimately name different trials -- an artifact collected during an earlier attempt is citable from a later one. Admissibility is always derived against the trial the *binding* names.",
+      "items": {
+        "$ref": "#/$defs/non_empty_string"
+      }
+    },
+    "checkpoint_refs": {
+      "type": "array",
+      "description": "The operator checkpoints whose outcomes this trial produced. **Shape-constrained and existence-unchecked**: the record a reference here would resolve against does not exist yet -- checkpoints are M3A-2b -- which is the treatment, and the reason for it, that `test-case.schema.json` gives its own `gates` array. The pattern is fixed now rather than left open precisely so M3A-2b inherits the `chk-` prefix instead of choosing one, because narrowing this pattern later would be a change to a schema frozen at Release 0.1. Empty on every record this milestone can write. AMENDED 2026-09-04 (M3A-2b, Task 9), DESCRIPTION ONLY -- no shape here changes, and the pattern above is byte-identical: the record M3A-2a said did not exist now does, so this array is populated, and it is populated by the service rather than by any operator argument. `checkpoint_service.record_checkpoint` mints a `chk-` id and `trial_service.append_checkpoint_ref` appends it to the trial named by that record's `trial_ref`, in the *same* commit that writes the checkpoint, so the two documents cannot exist one without the other. It is the one write a `closed` trial takes, and deliberately: this is a system-maintained back-reference, not an operator edit -- the mutated trial is re-validated against this schema before it is written, both of its content hashes go into the audit entry's `detail`, and the alternative was a field frozen at Release 0.1 that no supported command sequence could ever populate. Existence is now checked in the other direction too: every entry names a `checkpoint-record.schema.json` document this session tracks.",
+      "items": {
+        "$ref": "#/$defs/checkpoint_ref"
+      }
+    },
+    "performed_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The participant who conducted this trial, resolved against the register frozen at `session open`. It must name a participant holding the `operator` role -- the one role rule this milestone states, against the one act the roadmap's own exit condition names (`role-not-held`). Distinct from the audit trail's `actor`, which is who ran the command: `resolve_attribution` takes a participant id, and the two facts cannot be one field."
+    },
+    "review": {
+      "$ref": "#/$defs/review"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When `trial-start` recorded this trial, from the package's one timestamp source (`commit._now_utc_iso`)."
+    },
+    "closed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When `trial-close --confirm` closed it. Present exactly when `status` is `closed`, pinned below."
+    }
+  },
+  "required": [
+    "trial_id",
+    "session_id",
+    "test_case_ref",
+    "status",
+    "initial_state",
+    "actions",
+    "deviations",
+    "evidence_refs",
+    "checkpoint_refs",
+    "performed_by",
+    "started_at"
+  ],
+  "allOf": [
+    {
+      "description": "A `closed` trial carries an observed final state and the moment it was closed; an open one carries neither, and carries no `review` either. Written with `const` rather than an `enum`: this names one member to select a branch, it does not restate the member set, which stays in `workbench/assessment_session.py`'s `TRIAL_STATUS_VALUES` where the `status` property's own description points. It is expressed here rather than left to the service for the reason `session-declaration.schema.json` gives for its own conditional -- a record read out of an archive must be tellable well-formed from malformed without the service that wrote it. Neither branch asserts `type: object`: the top-level schema already does, and repeating it here would force each branch to carry `unevaluatedProperties: false` (this repo's rule for every object subschema), which inside an `if`/`then`/`else` would reject every property that branch does not itself name and so break the very conditional it is part of.",
+      "if": {
+        "properties": {
+          "status": {
+            "const": "closed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "final_state",
+          "closed_at"
+        ]
+      },
+      "else": {
+        "allOf": [
+          {
+            "not": {
+              "required": [
+                "final_state"
+              ]
+            }
+          },
+          {
+            "not": {
+              "required": [
+                "closed_at"
+              ]
+            }
+          },
+          {
+            "not": {
+              "required": [
+                "review"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpoint_ref": {
+      "type": "string",
+      "description": "`chk-` + 32 lowercase hex characters -- one minted operator-checkpoint identifier, in the shape of the `dec-`/`tri-`/`evi-` family. Shape only: nothing here asserts the checkpoint exists. The leading `(?![\\s\\S]*[\\r\\n])` closes the hole `arxml-schema-validation`'s `sha256` describes: the reference implementation of `pattern` is Python's `re`, where `$` also matches *before a trailing newline*, so the anchored pattern alone accepts `chk-...\\n` -- an id that compares unequal to the checkpoint it claims to name, in a schema frozen at Release 0.1.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])chk-[0-9a-f]{32}$"
+    },
+    "initial_state": {
+      "type": "object",
+      "description": "The state the attempt ran against, frozen before it began: the developer declarations `session open --confirm` made immutable, named by their own identifiers so the record cites the recorded act rather than restating its content. `developer_instructions_ref` is the key that says *which* instruction set this is -- a session carries one per operation claim the plan's test cases name -- and is carried beside the declaration id so a reader of the trial alone can tell which instructions were followed without loading the register of declarations.",
+      "properties": {
+        "configuration_baseline_declaration": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The `declaration_id` of this session's one `configuration-baseline` declaration."
+        },
+        "developer_instructions_declaration": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The `declaration_id` of the `developer-instructions` declaration whose `ref` is `developer_instructions_ref`."
+        },
+        "developer_instructions_ref": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The test case's `developer_instructions_ref`, verbatim from the bound plan -- the key the declaration above answers."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Free text the operator recorded about the starting state, from `trial-start --note`."
+        }
+      },
+      "required": [
+        "configuration_baseline_declaration",
+        "developer_instructions_declaration",
+        "developer_instructions_ref"
+      ],
+      "unevaluatedProperties": false
+    },
+    "action": {
+      "type": "object",
+      "description": "One operator/driver action and the SUT's response to it. Both halves are required: an action with no recorded response is an assertion that something was done and no statement about what happened, and this record exists to carry the second.",
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "description": "This action's 1-based position in the attempt. Dense across the array -- no gaps, no repeats -- which the service enforces, because a per-item constraint cannot see its siblings.",
+          "minimum": 1
+        },
+        "action": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "What the operator did, in the operator's own words."
+        },
+        "response": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "What the SUT did in response, as observed. Free text and never a verdict: whether the response is correct is a checkpoint's question, not this record's."
+        },
+        "performed_by": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The participant who performed this step. Required per action and **not** required to equal the record's own `performed_by`: the methodology says the work may be split between several people and that the protocol records who performed every action. Both are held to the `operator` role rule."
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the step was recorded."
+        },
+        "evidence_refs": {
+          "type": "array",
+          "description": "The `intake_id`s of evidence collected while performing this step. Present on every action, empty when the step produced none.",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "notes": {
+          "type": "string",
+          "description": "Free text about this step, from `trial-action --note`."
+        }
+      },
+      "required": [
+        "sequence",
+        "action",
+        "response",
+        "performed_by",
+        "occurred_at",
+        "evidence_refs"
+      ],
+      "unevaluatedProperties": false
+    },
+    "final_state": {
+      "type": "object",
+      "description": "The state the operator observed when the attempt ended, recorded by `trial-close --final-state`. An operator observation exactly as an action is, which is why the same role rule covers the participant who records it.",
+      "properties": {
+        "observed": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "What was observed, in the operator's own words."
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it was observed."
+        }
+      },
+      "required": [
+        "observed",
+        "observed_at"
+      ],
+      "unevaluatedProperties": false
+    },
+    "deviation": {
+      "type": "object",
+      "description": "One departure from the declared instructions. `sequence` is optional because a deviation need not belong to any one step -- an instruction absent from the SUT altogether deviates from the whole attempt -- and when it is present it names the action it applies to.",
+      "properties": {
+        "description": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "What departed from the instructions, and how."
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it was recorded."
+        },
+        "performed_by": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The participant who recorded it -- the operator closing the trial."
+        },
+        "sequence": {
+          "type": "integer",
+          "description": "The `actions[].sequence` this deviation applies to, when it applies to one. Not a position in this array: two deviations may apply to one action, and a deviation from the attempt as a whole applies to none. **No verb this milestone ships populates it**, which is the treatment and the reason `checkpoint_refs` carries: `trial-close --deviation` takes text only, and a per-step option paired positionally with a repeated `--deviation` would be an operator-facing pairing rule invented ahead of a caller for it. It is declared now rather than added later because narrowing or extending a schema frozen at Release 0.1 is the change M3A-2b must not be forced into, and attributing a deviation to a step is exactly what a checkpoint's gate observations need.",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "description",
+        "recorded_at",
+        "performed_by"
+      ],
+      "unevaluatedProperties": false
+    },
+    "review": {
+      "type": "object",
+      "description": "Optional independent-review attestation, identical in shape to `operator-checkpoint.schema.json`'s and `gate-observation.schema.json`'s -- one of the three explicit flags `review.classify_independence` combines with a participant's `declared_independence` (M1 Decision #9). Populated only by `trial-close --reviewed-by`, and therefore present only on a `closed` record. A self-review is *recorded as non-independent*, never refused: the classification is what carries the fact, and refusing it here would make Decision #9's branch unreachable by a second route.",
+      "properties": {
+        "reviewed_by": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "execution_independent": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "reviewed_by",
+        "execution_independent"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

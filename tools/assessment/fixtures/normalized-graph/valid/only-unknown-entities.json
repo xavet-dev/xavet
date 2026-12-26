@@ -1,0 +1,48 @@
+{
+  "schema_version": "1",
+  "source": {
+    "file_name": "vendor-only.arxml",
+    "content_hash": "8a089fc5267f9ff80751327e721e04b94be55f92fc251cee9701924d78599e6e",
+    "byte_size": 890
+  },
+  "entities": {
+    "components": {},
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {
+    "/Sut/Calibration/EpbTorqueMap": {
+      "short_name": "EpbTorqueMap",
+      "tag": "http://autosar.org/schema/r4.0|BSW-MODULE-DESCRIPTION",
+      "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/BSW-MODULE-DESCRIPTION[1]",
+      "location": {
+        "line": 9,
+        "column": 6
+      }
+    },
+    "/Sut/Calibration/EpbTorqueMap/Entry": {
+      "short_name": "Entry",
+      "tag": "http://autosar.org/schema/r4.0|BSW-MODULE-ENTRY",
+      "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/BSW-MODULE-DESCRIPTION[1]/ENTRIES[1]/BSW-MODULE-ENTRY[1]",
+      "location": {
+        "line": 13,
+        "column": 10
+      }
+    }
+  },
+  "duplicate_entities": [],
+  "unmodelled_nodes": {
+    "count": 3,
+    "tags": {
+      "http://autosar.org/schema/r4.0|AR-PACKAGES": 1,
+      "http://autosar.org/schema/r4.0|ELEMENTS": 1,
+      "http://autosar.org/schema/r4.0|ENTRIES": 1
+    }
+  },
+  "defects": []
+}

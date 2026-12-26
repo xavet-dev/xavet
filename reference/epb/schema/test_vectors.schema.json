@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:reference:epb:test_vectors:v1",
+  "title": "EPB canonical test vectors (structural)",
+  "description": "Structural schema for reference/epb/canonical/test_vectors.yaml. Each vector references a requirement and specifies the expected PER-TICK state + output sequence (not merely the end state). Whether the referenced requirement id exists, and whether outputs match ARXML-derived enum sets, are cross-file/semantic checks deferred to Task 10's vectors.py cross-check and the Task 13 resolver.",
+  "type": "object",
+  "required": ["vectors"],
+  "properties": {
+    "vectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/vector" }
+    }
+  },
+  "$defs": {
+    "vector": {
+      "type": "object",
+      "required": ["id", "requirement_id", "ticks"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "requirement_id": {
+          "type": "string",
+          "pattern": "^REQ-EPB-[0-9]{3}$"
+        },
+        "ticks": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ordered per-tick expected state + outputs sequence -- an end-state-only vector is not sufficient.",
+          "items": { "$ref": "#/$defs/tick" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "tick": {
+      "type": "object",
+      "required": ["tick", "state", "outputs"],
+      "properties": {
+        "tick": { "type": "integer", "minimum": 0 },
+        "state": {
+          "enum": ["Reld", "DurgRels", "DurgApply", "Appld", "BrkgCtrlDyn"]
+        },
+        "outputs": {
+          "type": "object",
+          "required": ["EpbActrMod", "EpbActrFltSt", "EpbBtnCtrlSt", "EpbDrvrActvnIndcn"],
+          "description": "All four Epb_TickOutputs fields are required -- a vector may not omit one and still validate, since an omitted field is unenforceable and would let an arbitrary candidate value pass unchecked."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

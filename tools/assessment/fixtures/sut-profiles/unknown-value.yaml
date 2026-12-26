@@ -1,0 +1,85 @@
+# tools/assessment/fixtures/sut-profiles/unknown-value.yaml
+#
+# Conformance fixture (Task 7): otherwise identical to architecture-only.yaml, but the claimed
+# layer is set to a value absent from `vocabulary.yaml`'s `sut_layer` enum. Must fail schema
+# validation with an `enum` error (proves unknown vocabulary values are rejected, not silently
+# accepted) -- this fixture is never expected to pass invariants or applicability checks.
+
+profile_id: fixture-unknown-value
+
+sut_identity:
+  name: Example ARXML Architecture Tool
+
+configuration_baseline:
+  summary: Single frozen configuration baseline for this fixture; no variant handling claimed.
+
+system_boundary:
+  summary: Same architecture-layer editing surface as architecture-only.yaml.
+
+use_cases:
+  - use_case_id: uc-arch-edit
+    title: Edit and create architecture artifacts
+    lifecycle_stage: production
+    users:
+      - architect
+    inputs:
+      - ARXML
+    outputs:
+      - ARXML
+    consequence_of_error: Incorrect composition shipped downstream to code generation.
+    target_asil: QM
+    prohibited_uses:
+      - Do not use to approve a release without independent review.
+
+authority_map:
+  - use_case_ref: uc-arch-edit
+    layer: not-a-real-layer
+    operation: create
+    authority_level: A3
+
+ownership_map:
+  summary: SUT vendor owns the architecture layer's authoritative source; no shared ownership claimed.
+
+authoritative_sources:
+  summary: The checked-in ARXML tree is the sole authoritative source for the architecture layer.
+
+ai_model_agent_boundary:
+  summary: No generative-model or agent service is involved in the claimed operation's path.
+
+deterministic_validators:
+  summary: The vendor's ARXML schema validator runs on every create before acceptance.
+
+failure_behavior_notes:
+  summary: The CLI tool exits non-zero and leaves the working tree unchanged on any failure.
+
+evidence_log_accessibility:
+  summary: Command output and generated ARXML are retained under a per-run evidence directory.
+
+recovery_and_reproducibility:
+  summary: Every run is reproducible from the frozen configuration baseline and its inputs.
+
+identity_conventions:
+  summary: Architecture element identity is the ARXML short-name path; stable across regeneration.
+
+licenses_and_dependencies:
+  summary: Vendor-proprietary toolchain; no third-party dependency claims made by this fixture.
+
+layers:
+  # `not-a-real-layer` is not a member of vocabulary.yaml's `sut_layer` enum -- this is the
+  # deliberate defect this fixture exists to exercise.
+  - layer: not-a-real-layer
+    operations:
+      - operation: create
+        applicable: true
+        mandatory: true
+        use_case_refs:
+          - uc-arch-edit
+        instructions_ref: docs/dev/create-arxml.md
+        import_export_formats:
+          - ARXML
+        unsupported_or_lossy_transformations: []
+        paths:
+          - path_id: cli-create
+            path_class: mandatory-no-llm
+            entrypoint: "arxml-gen --create --config ..."
+            tool_ref: "arxml-gen v2.3"

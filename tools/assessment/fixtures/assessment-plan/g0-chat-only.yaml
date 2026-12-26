@@ -1,0 +1,244 @@
+# GENERATED -- do not hand-edit. Produced by running the real
+# `build_assessment_package_from_profile(...)` pipeline
+# (tools/assessment/assessment_package_builder.py) against the real, committed
+# reference/epb fact-manifest.yaml/reference-project-contract.yaml and this
+# SUT-profile fixture (tools/assessment/fixtures/sut-profiles/), with this
+# module's fixed finding_attribution constants, per
+# docs/plans/20260727-m2c2-external-artifacts-and-m2-close-out.md (Task 12).
+# Re-running the pipeline against an unmodified checkout reproduces this file
+# byte-for-byte -- see this module's drift test
+# (test_committed_assessment_plan_fixture_matches_a_fresh_build).
+#
+scope_ref:
+  profile_id: fixture-g0-chat-only
+  layers:
+  - behavior
+  per_layer_operations:
+    behavior:
+    - generate
+reference_ref:
+  reference_id: epb
+  version: 4.0.0
+sut_identity:
+  name: Example Chat-Only Behavior Tool
+reference_input_ref:
+  manifest_content_hash: sha256:1f8b9a8b16a62d489939d2e7987720d6db1741e71a49787fe293f5dbea4952bd
+  payload_content_hash: sha256:e3f7b3c3f74987f35dff9762951e46b2b23723b00fcd9db58e11c402b84e7e68
+planning_basis:
+  layers_in_scope:
+  - behavior
+  per_layer_operations:
+    behavior:
+    - generate
+  generation_rules:
+    id: test-generation-rules
+    version: 0.1.0
+    content_hash: sha256:8cbc6c06b482050ecb32b2317baf89ea404fd7d6ed374234c7fc9c319f871a20
+  applicability_matrix:
+    id: applicability-matrix
+    version: 0.1.0
+    content_hash: sha256:d9aaca24eff8b0513b64ee6a7dd716a80c61aeee80a46275a3c5ee30569e1048
+test_cases:
+- id: tc-behavior--generate--uc-chat-only--neg-out-of-enum-brkreqtyp1--chat-generate--6b2ddfd8973cc6b7
+  title: generate behavior for uc-chat-only -- variant neg_out_of_enum_brkreqtyp1
+    via chat-generate
+  use_case_ref: uc-chat-only
+  input_class: negative
+  scope:
+    layer: behavior
+    operation: generate
+  criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.3
+  - D1.4
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.5
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+  gates:
+  - G0
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  reference_facts:
+  - behavior:behavior-policy:fault_recovery
+  - behavior:behavior-policy:tick_model
+  - behavior:behavior-policy:transient_states
+  - behavior:behavior-state:Appld
+  - behavior:behavior-state:DurgApply
+  - behavior:behavior-state:DurgRels
+  - behavior:behavior-state:Reld
+  - behavior:behavior-transition:apply_transient_complete
+  - behavior:behavior-transition:auto_apply
+  - behavior:behavior-transition:manual_apply
+  - behavior:behavior-transition:manual_release
+  - behavior:behavior-transition:release_transient_complete
+  - requirements:requirement:REQ-EPB-001
+  - requirements:requirement:REQ-EPB-002
+  - requirements:requirement:REQ-EPB-003
+  - requirements:requirement:REQ-EPB-004
+  - requirements:requirement:REQ-EPB-005
+  - requirements:requirement:REQ-EPB-006
+  developer_instructions_ref: docs/dev/chat-generate-behavior.md
+  operator_actions:
+  - load the seeded-invalid project
+  - 'invoke the documented generate path chat: ''generate behavior specification for
+    ...'' (path chat-generate, tool assistant)'
+  - capture the diagnostic
+  control_points:
+  - invalid input checkpoint recorded
+  - path terminated without producing an artifact
+  expected_results:
+  - 'expected_outcome: controlled-rejection'
+  - 'transformation: text_replace: target_file=canonical/behavior.yaml, find=''VehHldSt
+    == VehHldByEsc AND'', replace=''VehHldSt == VehHldByEsc AND SsmReqTypToEpb !=
+    CmdToEpbSetTypo AND'''
+  deterministic_checks:
+  - the path rejects the invalid input with a diagnostic and produces no artifact
+  identity_mapping_rule: canonical-with-developer-mapping
+  unexpected_entity_policy: report-only
+  required_evidence:
+  - command-output
+  - log
+  variant_ref: neg_out_of_enum_brkreqtyp1
+  asil_context: QM
+  authority_context: A2
+  path_ref: chat-generate
+- id: tc-behavior--generate--uc-chat-only--neg-out-of-enum-vehhldst1--chat-generate--d6168ab294b2ca45
+  title: generate behavior for uc-chat-only -- variant neg_out_of_enum_vehhldst1 via
+    chat-generate
+  use_case_ref: uc-chat-only
+  input_class: negative
+  scope:
+    layer: behavior
+    operation: generate
+  criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.3
+  - D1.4
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.5
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+  gates:
+  - G0
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  reference_facts:
+  - behavior:behavior-policy:fault_recovery
+  - behavior:behavior-policy:tick_model
+  - behavior:behavior-policy:transient_states
+  - behavior:behavior-state:Appld
+  - behavior:behavior-state:DurgApply
+  - behavior:behavior-state:DurgRels
+  - behavior:behavior-state:Reld
+  - behavior:behavior-transition:apply_transient_complete
+  - behavior:behavior-transition:auto_apply
+  - behavior:behavior-transition:manual_apply
+  - behavior:behavior-transition:manual_release
+  - behavior:behavior-transition:release_transient_complete
+  - requirements:requirement:REQ-EPB-001
+  - requirements:requirement:REQ-EPB-002
+  - requirements:requirement:REQ-EPB-003
+  - requirements:requirement:REQ-EPB-004
+  - requirements:requirement:REQ-EPB-005
+  - requirements:requirement:REQ-EPB-006
+  developer_instructions_ref: docs/dev/chat-generate-behavior.md
+  operator_actions:
+  - load the seeded-invalid project
+  - 'invoke the documented generate path chat: ''generate behavior specification for
+    ...'' (path chat-generate, tool assistant)'
+  - capture the diagnostic
+  control_points:
+  - invalid input checkpoint recorded
+  - path terminated without producing an artifact
+  expected_results:
+  - 'expected_outcome: controlled-rejection'
+  - 'transformation: text_replace: target_file=canonical/behavior.yaml, find=''VehHldSt
+    == VehHldByEsc AND'', replace=''VehHldSt == VehHldByEscTypo AND'''
+  deterministic_checks:
+  - the path rejects the invalid input with a diagnostic and produces no artifact
+  identity_mapping_rule: canonical-with-developer-mapping
+  unexpected_entity_policy: report-only
+  required_evidence:
+  - command-output
+  - log
+  variant_ref: neg_out_of_enum_vehhldst1
+  asil_context: QM
+  authority_context: A2
+  path_ref: chat-generate
+assessability_findings: []
+coverage_gaps:
+- kind: no-deterministic-check
+  layer: behavior
+  operation: generate
+  use_case_ref: uc-chat-only
+  input_class: normal
+  detail: 'no deterministic check is derivable: an oracle-less normal/semantic-equivalence
+    variant has nothing to compare against'
+  variant_ref: normal_baseline
+  path_ref: chat-generate
+- kind: unlinkable-variant
+  input_class: mutation
+  detail: variant 'mut_swapped_guard_priority_order' has empty related_facts and input_class
+    'mutation' != 'normal' -- it can never be linked to any claim's projected facts
+  variant_ref: mut_swapped_guard_priority_order

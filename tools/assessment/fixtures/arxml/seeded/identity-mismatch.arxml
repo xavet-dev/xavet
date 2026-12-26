@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored seeded-comparison fixture (M3B-2a task 8). Not an AUTOSAR artifact and
+  not derived from one: every byte of it was written for this repository, against the element
+  names and content models AUTOSAR R22-11 publishes, and checked against that schema before it
+  was committed. The defect it seeds is therefore **semantic**: the document is exactly as
+  well-formed and as schema-valid as the known-good bundle beside it, and what it gets wrong is
+  what the model says, not how the XML is spelled.
+
+  `known-good.arxml` with exactly one thing changed.
+
+  **The change: `SwitchIn` is declared twice on one component**, once as an R-port and once as a
+  P-port. Both occupy the key `/Sut/Application/Ctrl/SwitchIn`, so the reader files neither of them
+  in `entities` and records the pair in `duplicate_entities` instead. The two occurrences
+  deliberately **differ**: a fixture whose two declarations were identical would still pass if one
+  of them were silently dropped.
+
+  The identity map binds the fact `port/authored/SwitchIn` to that key, and the key names two
+  entities, so the fact's identity in this document is unusable. That is the roadmap's "identity
+  mismatch", and it is a condition of the **document** rather than of the map: the map is the same
+  one the known-good bundle compares clean under, and a map binding two candidate keys to one fact
+  is unrepresentable by construction.
+
+  Two consequences travel with it. The component's `ports` list names that key, and a key resolving
+  only into `duplicate_entities` is declared but uncomparable, so the reference into it is
+  **ambiguous** rather than dangling. And the fact is *not* also reported missing: a collided key
+  puts none of its occurrences in `entities`, so the difference always also calls it missing, and
+  the collision is the more specific statement.
+
+  A SHORT-NAME occurring twice under one component is a violation of AUTOSAR's uniqueness rule,
+  which R22-11 states as a model constraint rather than in the XSD: the document is schema-valid
+  and wrong, which is exactly the shape an assessed party's export takes when two generators write
+  into one file.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Sut</SHORT-NAME>
+      <AR-PACKAGES>
+        <AR-PACKAGE>
+          <SHORT-NAME>Datatypes</SHORT-NAME>
+          <ELEMENTS>
+            <COMPU-METHOD>
+              <SHORT-NAME>SwitchScale</SHORT-NAME>
+              <CATEGORY>TEXTTABLE</CATEGORY>
+              <COMPU-INTERNAL-TO-PHYS>
+                <COMPU-SCALES>
+                  <COMPU-SCALE>
+                    <COMPU-CONST>
+                      <VT>Off</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                  <COMPU-SCALE>
+                    <COMPU-CONST>
+                      <VT>On</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                </COMPU-SCALES>
+              </COMPU-INTERNAL-TO-PHYS>
+            </COMPU-METHOD>
+            <APPLICATION-PRIMITIVE-DATA-TYPE>
+              <SHORT-NAME>SwitchType</SHORT-NAME>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/Sut/Datatypes/SwitchScale</COMPU-METHOD-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+            </APPLICATION-PRIMITIVE-DATA-TYPE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+        <AR-PACKAGE>
+          <SHORT-NAME>Signals</SHORT-NAME>
+          <ELEMENTS>
+            <SENDER-RECEIVER-INTERFACE>
+              <SHORT-NAME>ActrIf</SHORT-NAME>
+              <IS-SERVICE>false</IS-SERVICE>
+              <DATA-ELEMENTS>
+                <VARIABLE-DATA-PROTOTYPE>
+                  <SHORT-NAME>Duty</SHORT-NAME>
+                  <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Sut/Datatypes/SwitchType</TYPE-TREF>
+                </VARIABLE-DATA-PROTOTYPE>
+              </DATA-ELEMENTS>
+            </SENDER-RECEIVER-INTERFACE>
+            <SENDER-RECEIVER-INTERFACE>
+              <SHORT-NAME>SwitchIf</SHORT-NAME>
+              <IS-SERVICE>false</IS-SERVICE>
+              <DATA-ELEMENTS>
+                <VARIABLE-DATA-PROTOTYPE>
+                  <SHORT-NAME>Pos</SHORT-NAME>
+                  <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Sut/Datatypes/SwitchType</TYPE-TREF>
+                </VARIABLE-DATA-PROTOTYPE>
+              </DATA-ELEMENTS>
+            </SENDER-RECEIVER-INTERFACE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+        <AR-PACKAGE>
+          <SHORT-NAME>Application</SHORT-NAME>
+          <ELEMENTS>
+            <APPLICATION-SW-COMPONENT-TYPE>
+              <SHORT-NAME>Ctrl</SHORT-NAME>
+              <PORTS>
+                <P-PORT-PROTOTYPE>
+                  <SHORT-NAME>ActrOut</SHORT-NAME>
+                  <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Sut/Signals/ActrIf</PROVIDED-INTERFACE-TREF>
+                </P-PORT-PROTOTYPE>
+                <R-PORT-PROTOTYPE>
+                  <SHORT-NAME>SwitchIn</SHORT-NAME>
+                  <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Sut/Signals/SwitchIf</REQUIRED-INTERFACE-TREF>
+                </R-PORT-PROTOTYPE>
+                <P-PORT-PROTOTYPE>
+                  <SHORT-NAME>SwitchIn</SHORT-NAME>
+                  <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Sut/Signals/ActrIf</PROVIDED-INTERFACE-TREF>
+                </P-PORT-PROTOTYPE>
+              </PORTS>
+            </APPLICATION-SW-COMPONENT-TYPE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

@@ -1,0 +1,13 @@
+# Project-authored conformance fixture (M3B-2a task 1): a map that binds two of the contract's
+# ninety-one architecture facts and says nothing about the rest. Partial is **legal**, and this
+# fixture exists to keep it legal: incompleteness is a condition the comparator reports (every
+# unbound fact is a missing entity, every unbound candidate entity is an unexpected one), never a
+# reason to refuse the map. A schema that demanded totality would make the one input an assessor
+# authors by hand impossible to author incrementally, and would turn a finding into a crash.
+schema_version: '1'
+reference_id: epb
+reference_version: 4.0.0
+capability_id: architecture-graph-diff
+entries:
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbActrDiagRaw: /Sut/Components/EpbController/EpbActrDiagRaw
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbSwitchPos: /Sut/Components/EpbController/EpbSwitchPos

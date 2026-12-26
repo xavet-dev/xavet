@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:report-record:v1",
+  "title": "XAVET Report Record",
+  "description": "The provenance of one published assessment report (M3C), filed beside the two files it hashes. It carries the prepared publish operation, as `freeze-record.schema.json` carries its freeze's, so a `report/` whose manifest commit never happened can be adopted under its own provenance. The bundle's only timestamps are here, not in the document the hash covers. This schema validates SHAPE ONLY: that the hashes match the files, that `operation` agrees with `published_by` and `published_at`, and that the session is the one it is filed in are the service's questions.",
+  "type": "object",
+  "properties": {
+    "report_id": {
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])rpt-[0-9a-f]{32}$",
+      "description": "Minted at publication. Unique, never ordered or parsed."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session reported, compared against `session.yaml` on every read."
+    },
+    "operation": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:freeze-record:v1#/$defs/operation_record",
+      "description": "The publish operation, prepared before the bundle was renamed into place and committed unchanged afterwards."
+    },
+    "published_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The actor who confirmed the publication."
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "content_hashes": {
+      "type": "object",
+      "description": "The digest of each published file's bytes.",
+      "properties": {
+        "assessment-report.json": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "assessment-report.md": {
+          "$ref": "#/$defs/sha256_digest"
+        }
+      },
+      "required": [
+        "assessment-report.json",
+        "assessment-report.md"
+      ],
+      "unevaluatedProperties": false
+    },
+    "basis": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:assessment-report:v1#/$defs/basis",
+      "description": "Copied from the published document."
+    }
+  },
+  "required": [
+    "report_id",
+    "session_id",
+    "operation",
+    "published_by",
+    "published_at",
+    "content_hashes",
+    "basis"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])sha256:[0-9a-f]{64}$"
+    }
+  }
+}

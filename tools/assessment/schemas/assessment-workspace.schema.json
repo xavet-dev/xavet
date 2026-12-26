@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:assessment-workspace:v1",
+  "title": "XAVET Assessment Workspace Manifest",
+  "description": "The on-disk manifest (`workspace.yaml`) of one assessor workbench workspace (M2Da). It is the workspace's single point of truth about *what the workspace currently is*: its manifest format version, its lifecycle `status`, the name->relative-path map of every content-addressed object it tracks (`objects`), and `last_operation` -- the five-field record of the operation that produced this very manifest, embedded as part of the recoverable, operation-tagged commit protocol so that a crash between the atomic manifest replace and the audit append is *detectable* (an unaudited `last_operation`) rather than silent. This schema validates SHAPE ONLY. Three properties it deliberately does not express, each for a stated reason: (1) `status`'s closed membership -- no `schemas/*.json` document in this repo may declare a JSON Schema `enum` (closed sets live in `catalog/vocabulary.yaml`), and workspace lifecycle status is a workbench concept with nothing to do with the frozen M1 assessment vocabulary, so membership is a Python-side invariant, `workbench/workspace.py`'s `STATUS_VALUES`; (2) the supported `workspace_version` value -- the schema pins the type, `WorkspaceLayout` pins which versions it can actually load, so an unknown future version fails loudly at load time rather than being silently misread; (3) that each `objects` value stays inside the workspace -- a purely lexical schema cannot see a symlink whose target escapes, so the escape guard is `WorkspaceLayout.path_for`'s, applied on every single lookup (workspace content is untrusted).",
+  "type": "object",
+  "properties": {
+    "workspace_version": {
+      "type": "integer",
+      "description": "This manifest format's version. Pinned as an integer here; which versions are actually loadable is `workbench/workspace.py`'s `SUPPORTED_WORKSPACE_VERSIONS` (currently `{1}`).",
+      "minimum": 1
+    },
+    "status": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The workspace's lifecycle status. A plain string here on purpose (no `enum` -- see this document's own description); its closed membership is `workbench/workspace.py`'s `STATUS_VALUES` and is enforced whenever a manifest is loaded into a `WorkspaceLayout`."
+    },
+    "objects": {
+      "type": "object",
+      "description": "Every content-addressed object this workspace tracks, as `name -> workspace-relative path` (e.g. `sut_profile -> intake/sut_profile-<64 hex>.json`). Free-form in the *names* it carries, because the set of tracked objects grows per operation (profile, reference material, the six generated artifacts, ...) and is not a fixed vocabulary. Each value is a relative path, never absolute and never containing `..`; that, plus the symlink-target check a lexical schema cannot perform, is enforced by `WorkspaceLayout.path_for`.",
+      "additionalProperties": { "$ref": "#/$defs/non_empty_string" },
+      "unevaluatedProperties": false
+    },
+    "last_operation": { "$ref": "#/$defs/operation_record" }
+  },
+  "required": ["workspace_version", "status", "objects", "last_operation"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation_record": {
+      "type": "object",
+      "description": "The operation that produced this manifest, written as part of the same atomic replace. Its five fields are exactly the five `audit-event.schema.json` requires (`event_id` = `operation_id`, `event_type` = `operation_type`), so the audit entry appended immediately afterwards -- or, after a crash, the catch-up entry `repair_workspace` appends -- is a faithful copy of this record rather than a reconstruction of it. `operation_type` is a plain string for the same no-`enum` reason `status` is.",
+      "properties": {
+        "operation_id": { "$ref": "#/$defs/non_empty_string" },
+        "operation_type": { "$ref": "#/$defs/non_empty_string" },
+        "actor": { "$ref": "#/$defs/non_empty_string" },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "detail": { "$ref": "#/$defs/detail" }
+      },
+      "required": ["operation_id", "operation_type", "actor", "occurred_at", "detail"],
+      "unevaluatedProperties": false
+    },
+    "detail": {
+      "type": "object",
+      "description": "Free-form, operation-specific provenance (the repaired inconsistencies, the review/profile/hash bindings a freeze commits to, ...). Deliberately open -- `additionalProperties: true` makes every property evaluated, so the `unevaluatedProperties: false` this repo requires on every object subschema is satisfied without closing the content, mirroring the `per_layer_operations` idiom in `assessment-plan.schema.json`.",
+      "additionalProperties": true,
+      "unevaluatedProperties": false
+    }
+  }
+}

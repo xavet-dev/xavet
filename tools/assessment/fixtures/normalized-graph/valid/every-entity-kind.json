@@ -1,0 +1,156 @@
+{
+  "schema_version": "1",
+  "source": {
+    "file_name": "candidate.arxml",
+    "content_hash": "d312cc0f8d76cecda262c139ef8d08cf24bb1b3549902dbaecab4618aa0c3e8d",
+    "byte_size": 4096
+  },
+  "entities": {
+    "components": {
+      "/Sut/Components/EpbController": {
+        "short_name": "EpbController",
+        "kind": "APPLICATION-SW-COMPONENT-TYPE",
+        "ports": [
+          "/Sut/Components/EpbController/SwitchPos"
+        ],
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]",
+        "location": {
+          "line": 12,
+          "column": 6
+        }
+      }
+    },
+    "ports": {
+      "/Sut/Components/EpbController/SwitchPos": {
+        "short_name": "SwitchPos",
+        "direction": "R",
+        "interface_key": "/Sut/Interfaces/EpbSwitchPos",
+        "owner_key": "/Sut/Components/EpbController",
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]/PORTS[1]/R-PORT-PROTOTYPE[1]",
+        "location": {
+          "line": 18,
+          "column": 10
+        }
+      }
+    },
+    "interfaces": {
+      "/Sut/Interfaces/EpbSwitchPos": {
+        "short_name": "EpbSwitchPos",
+        "kind": "SENDER-RECEIVER-INTERFACE",
+        "is_service": false,
+        "data_elements": [
+          {
+            "short_name": "Value",
+            "type_key": "/Sut/DataTypes/EpbSwitchPosType"
+          }
+        ],
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[2]/ELEMENTS[1]/SENDER-RECEIVER-INTERFACE[1]",
+        "location": {
+          "line": 44,
+          "column": 6
+        }
+      }
+    },
+    "data_types": {
+      "/Sut/DataTypes/EpbSwitchPosType": {
+        "short_name": "EpbSwitchPosType",
+        "category": "VALUE",
+        "compu_method_key": "/Sut/CompuMethods/EpbSwitchPosCompu",
+        "unit_key": null,
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[2]/ELEMENTS[1]/APPLICATION-PRIMITIVE-DATA-TYPE[1]",
+        "location": {
+          "line": 57,
+          "column": 6
+        }
+      }
+    },
+    "compu_methods": {
+      "/Sut/CompuMethods/EpbSwitchPosCompu": {
+        "short_name": "EpbSwitchPosCompu",
+        "category": "TEXTTABLE",
+        "enum_literals": [
+          "EPB_SWITCH_APPLY",
+          "EPB_SWITCH_NEUTRAL"
+        ],
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[2]/ELEMENTS[1]/COMPU-METHOD[1]",
+        "location": {
+          "line": 66,
+          "column": 6
+        }
+      }
+    },
+    "connectors": {
+      "/Sut/Compositions/EpbSystem/SwitchPosAssembly": {
+        "short_name": "SwitchPosAssembly",
+        "kind": "ASSEMBLY-SW-CONNECTOR",
+        "endpoints": [
+          {
+            "role": "PROVIDER-IREF",
+            "component_key": "/Sut/Components/EpbSensor",
+            "port_key": "/Sut/Components/EpbSensor/SwitchPosOut"
+          },
+          {
+            "role": "REQUESTER-IREF",
+            "component_key": "/Sut/Components/EpbController",
+            "port_key": "/Sut/Components/EpbController/SwitchPos"
+          }
+        ],
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/COMPOSITION-SW-COMPONENT-TYPE[1]/CONNECTORS[1]/ASSEMBLY-SW-CONNECTOR[1]",
+        "location": {
+          "line": 31,
+          "column": 10
+        }
+      }
+    },
+    "runnables": {
+      "/Sut/Components/EpbController/InternalBehavior/EpbController_Step": {
+        "short_name": "EpbController_Step",
+        "symbol": "EpbController_Step",
+        "owner_key": "/Sut/Components/EpbController",
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]/INTERNAL-BEHAVIORS[1]/SWC-INTERNAL-BEHAVIOR[1]/RUNNABLES[1]/RUNNABLE-ENTITY[1]",
+        "location": {
+          "line": 24,
+          "column": 14
+        }
+      }
+    },
+    "events": {
+      "/Sut/Components/EpbController/InternalBehavior/EpbController_StepTiming": {
+        "short_name": "EpbController_StepTiming",
+        "kind": "TIMING-EVENT",
+        "runnable_key": "/Sut/Components/EpbController/InternalBehavior/EpbController_Step",
+        "period": "0.01",
+        "owner_key": "/Sut/Components/EpbController",
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]/INTERNAL-BEHAVIORS[1]/SWC-INTERNAL-BEHAVIOR[1]/EVENTS[1]/TIMING-EVENT[1]",
+        "location": {
+          "line": 28,
+          "column": 14
+        }
+      }
+    }
+  },
+  "unknown_entities": {
+    "/Sut/Interfaces/EpbSwitchPos/Value": {
+      "short_name": "Value",
+      "tag": "http://autosar.org/schema/r4.0|VARIABLE-DATA-PROTOTYPE",
+      "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[2]/ELEMENTS[1]/SENDER-RECEIVER-INTERFACE[1]/DATA-ELEMENTS[1]/VARIABLE-DATA-PROTOTYPE[1]",
+      "location": {
+        "line": 48,
+        "column": 10
+      }
+    }
+  },
+  "duplicate_entities": [],
+  "unmodelled_nodes": {
+    "count": 12,
+    "tags": {
+      "http://autosar.org/schema/r4.0|AR-PACKAGES": 2,
+      "http://autosar.org/schema/r4.0|ELEMENTS": 2,
+      "http://autosar.org/schema/r4.0|PORTS": 1,
+      "http://autosar.org/schema/r4.0|REQUIRED-INTERFACE-TREF": 1,
+      "http://autosar.org/schema/r4.0|DESC": 3,
+      "http://autosar.org/schema/r4.0|L-2": 3
+    }
+  },
+  "defects": []
+}

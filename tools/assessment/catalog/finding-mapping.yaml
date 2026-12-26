@@ -1,0 +1,65 @@
+# GENERATED-SOURCE NOTICE: this file is the normative, hand-maintained source. It is not itself
+# generated; `docs/assessment-finding-mapping.md` is the generated *view* rendered from it
+# (see `tools/assessment/catalog/render.py`).
+#
+# Which criteria, and which gates, each architecture finding kind bears on. Plain YAML, never
+# registered in the JSON Schema registry; loaded and validated by
+# `tools/assessment/catalog_loader.py` (`load_finding_mapping`).
+#
+# One row per `architecture_finding_kind` member of `vocabulary.yaml`, in that order. A row is the
+# widest reach of its kind: a finding is attributed to the row's ids that the bound test case also
+# lists, never to one the plan did not put in scope.
+#
+# `gate_ids` is empty on every row by decision: G0-G5 are determined by observed facts an operator
+# records, not by comparison findings. The column is validated and applied exactly as
+# `criterion_ids` is, for the day a kind warrants an entry.
+
+catalog:
+  id: finding-mapping
+  version: 0.1.0
+
+mappings:
+  - kind: missing-required-entity
+    criterion_ids: [D1.2, D1.4]
+    gate_ids: []
+    rationale: The exported architecture lacks an entity the contract selected.
+  - kind: unexpected-entity
+    criterion_ids: [D1.2, D1.4]
+    gate_ids: []
+    rationale: The exported architecture holds an entity no selected fact accounts for.
+  - kind: field-mismatch
+    criterion_ids: [D1.2, D1.4]
+    gate_ids: []
+    rationale: A port, interface, connector, data type or other record differs from the one the contract selected.
+  - kind: unmapped-reference-target
+    criterion_ids: [D1.2, D1.4]
+    gate_ids: []
+    rationale: A reference whose target the identity map covers on one side only, so it resolves to no comparable identity.
+  - kind: dangling-reference
+    criterion_ids: [D1.2, D1.4]
+    gate_ids: []
+    rationale: An unresolved reference inside the exported document.
+  - kind: ambiguous-reference
+    criterion_ids: [D1.2, D1.4]
+    gate_ids: []
+    rationale: A reference to a key the exported document declares more than once.
+  - kind: duplicate-declaration
+    criterion_ids: [D1.2, D1.4]
+    gate_ids: []
+    rationale: A namespace violation; the exported document declares one key more than once.
+  - kind: identity-collision
+    criterion_ids: [D1.2, D1.4]
+    gate_ids: []
+    rationale: An identity violation; a duplicated key puts a selected fact out of reach.
+  - kind: unmapped-canonical-id
+    criterion_ids: [D1.2]
+    gate_ids: []
+    rationale: An assessability finding about the identity map, not the artifact; it caps the criterion and never condemns it.
+  - kind: candidate-repair
+    criterion_ids: [D1.2]
+    gate_ids: []
+    rationale: The exported document could not be read as it was written.
+  - kind: validation-not-clean
+    criterion_ids: [D1.2]
+    gate_ids: []
+    rationale: Schema conformance is part of D1.2; an invalid document fails it, a blocked validation lowers the evidence strength.

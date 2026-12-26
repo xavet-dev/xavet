@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:method-plan-show-result:v1",
+  "title": "XAVET stdio protocol result for `plan.show`",
+  "description": "`plan_service.get_plan_review_view`'s `Result` JSON, verbatim. Its shape is the shared service-result contract; this document exists separately so `plan.show`'s result can be tightened in a later minor version without touching any other method's schema.",
+  "$ref": "tag:tarandevich.org,2026:xavet:protocol:protocol-service-result:v1"
+}

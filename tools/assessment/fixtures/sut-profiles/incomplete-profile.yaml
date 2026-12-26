@@ -1,0 +1,123 @@
+# tools/assessment/fixtures/sut-profiles/incomplete-profile.yaml
+#
+# Conformance fixture (Task 7): schema-valid and invariant-clean (no contradictions), but exercises
+# all three missing-information shapes `applicability.py` owns, one per claimed operation on the
+# `architecture` layer:
+#   - `generate`: applicable, has a matching authority entry, but zero `paths`
+#     -> RULE_EMPTY_PATHS
+#   - `edit`: applicable, has a non-empty `paths`, but no `use_case_refs`
+#     -> RULE_MISSING_USE_CASE_REFS (scoped by layer/operation only)
+#   - `validate`: applicable, has `use_case_refs` resolving to a declared use case, but no matching
+#     `authority_map` entry for (uc-incomplete, architecture, validate)
+#     -> RULE_MISSING_AUTHORITY_ENTRY
+# Exactly these three assessability drafts are expected -- see
+# fixtures/expected-applicability/incomplete-profile.yaml, which lists them in the same order
+# applicability.py produces them (iterating layers/operations in declaration order).
+# `instructions_ref` is set on every claim so the `missing-instructions-ref` rule never fires here
+# (that rule has no dedicated fixture of its own in Task 7 -- it is exercised in
+# tests/test_applicability.py's unit tests instead).
+
+profile_id: fixture-incomplete-profile
+
+sut_identity:
+  name: Example Partially-Documented Architecture Tool
+
+configuration_baseline:
+  summary: Single frozen configuration baseline for this fixture; no variant handling claimed.
+
+system_boundary:
+  summary: >-
+    The tool's architecture-layer surface, deliberately under-documented across three different
+    claims to exercise each of applicability.py's missing-information rules exactly once.
+
+use_cases:
+  - use_case_id: uc-incomplete
+    title: Edit architecture artifacts (partially documented)
+    lifecycle_stage: production
+    users:
+      - architect
+    inputs:
+      - ARXML
+    outputs:
+      - ARXML
+    consequence_of_error: Incorrect composition shipped downstream to code generation.
+    target_asil: QM
+    prohibited_uses:
+      - Do not use to approve a release without independent review.
+
+authority_map:
+  # Only the `generate` claim has a matching entry -- `validate` deliberately has none.
+  - use_case_ref: uc-incomplete
+    layer: architecture
+    operation: generate
+    authority_level: A3
+
+ownership_map:
+  summary: SUT vendor owns the architecture layer's authoritative source; no shared ownership claimed.
+
+authoritative_sources:
+  summary: The checked-in ARXML tree is the sole authoritative source for the architecture layer.
+
+ai_model_agent_boundary:
+  summary: No generative-model or agent service is involved in any claimed operation's path.
+
+deterministic_validators:
+  summary: The vendor's ARXML schema validator runs on every generate/edit/validate before acceptance.
+
+failure_behavior_notes:
+  summary: Every CLI tool exits non-zero and leaves the working tree unchanged on any failure.
+
+evidence_log_accessibility:
+  summary: Command output and generated ARXML are retained under a per-run evidence directory.
+
+recovery_and_reproducibility:
+  summary: Every run is reproducible from the frozen configuration baseline and its inputs.
+
+identity_conventions:
+  summary: Architecture element identity is the ARXML short-name path; stable across regeneration.
+
+licenses_and_dependencies:
+  summary: Vendor-proprietary toolchain; no third-party dependency claims made by this fixture.
+
+layers:
+  - layer: architecture
+    operations:
+      - operation: generate
+        applicable: true
+        mandatory: false
+        use_case_refs:
+          - uc-incomplete
+        instructions_ref: docs/dev/generate-arxml.md
+        import_export_formats:
+          - ARXML
+        unsupported_or_lossy_transformations: []
+        # Deliberately empty: no path is declared for this applicable claim at all.
+        paths: []
+      - operation: edit
+        applicable: true
+        mandatory: false
+        # Deliberately absent: this applicable claim cannot be tied to any use case.
+        use_case_refs: []
+        instructions_ref: docs/dev/edit-arxml.md
+        import_export_formats:
+          - ARXML
+        unsupported_or_lossy_transformations: []
+        paths:
+          - path_id: cli-edit
+            path_class: mandatory-no-llm
+            entrypoint: "arxml-edit --config ..."
+            tool_ref: "arxml-edit v1.0"
+      - operation: validate
+        applicable: true
+        mandatory: false
+        use_case_refs:
+          - uc-incomplete
+        instructions_ref: docs/dev/validate-arxml.md
+        import_export_formats:
+          - ARXML
+        unsupported_or_lossy_transformations: []
+        paths:
+          - path_id: cli-validate
+            path_class: mandatory-no-llm
+            entrypoint: "arxml-validate --config ..."
+            tool_ref: "arxml-validate v1.0"

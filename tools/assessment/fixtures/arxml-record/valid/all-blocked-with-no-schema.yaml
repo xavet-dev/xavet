@@ -1,0 +1,20 @@
+# Project-authored conformance fixture (M3B-1a task 5): the run where nothing resolved at all.
+# It still produces a record -- the roadmap wants `blocked` recorded rather than skipped, and "we
+# tried and could not" is exactly the evidence gate G4 acts on. The bytes are still hashed where
+# they can be, because the assessor must know *which* document went unchecked; the second document
+# could not be opened at all, which is the one case a digest is absent rather than fabricated.
+schema_version: '1'
+schema: null
+validator: null
+validated_at: '2026-08-11'
+documents:
+  documents/architecture.arxml:
+    document_digest: a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4
+    outcome: blocked
+    reason: schema-unavailable
+    violations: []
+  documents/behavior.arxml:
+    document_digest: null
+    outcome: blocked
+    reason: schema-unavailable
+    violations: []

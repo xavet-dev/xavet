@@ -1,0 +1,8 @@
+# tools/assessment/fixtures/expected-applicability/requirements-through-code.yaml
+#
+# Expected output of `applicability.find_missing_mandatory_fields(...)` on
+# fixtures/sut-profiles/requirements-through-code.yaml: every one of the four claims (requirements/
+# implementation/verification/traceability) is complete, so zero assessability drafts are expected.
+# See tests/test_sut_profile_fixtures.py for the comparison.
+
+findings: []

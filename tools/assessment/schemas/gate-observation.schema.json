@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:gate-observation:v1",
+  "title": "XAVET Gate Observation",
+  "description": "The schema-valid, attributed record produced by `gates.py`'s `to_observation(decision, *, performed_by, timestamp, evidence_refs, review=None)` from a pure `GateDecision`. `affected_scope`, `reason`, and non-empty `evidence_refs` are required on EVERY observation regardless of `triggered` -- a passed gate must prove what scope was checked and on what basis, not just a rejected one. `determination_basis` distinguishes Part A's declared-path precheck (`declared`) from a final operator-executed trial (`executed`, M3A). `dependent_tests`, when present (G4's effect), is pinned to `status: Blocked` via `if`/`then` + `const` -- schema-enforced, not merely documented in `gates.yaml`.",
+  "type": "object",
+  "properties": {
+    "gate_id": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/gate_id" },
+    "triggered": { "type": "boolean" },
+    "determination_basis": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/determination_basis"
+    },
+    "affected_scope": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/scope_entry" }
+    },
+    "primary_claim_effect": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/primary_claim_effect"
+    },
+    "decision_state_cap": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/decision_state" },
+    "dependent_tests": { "$ref": "#/$defs/dependent_tests" },
+    "reason": { "$ref": "#/$defs/non_empty_string" },
+    "evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "performed_by": { "$ref": "#/$defs/non_empty_string" },
+    "review": { "$ref": "#/$defs/review" },
+    "timestamp": { "type": "string", "format": "date-time" }
+  },
+  "required": [
+    "gate_id",
+    "triggered",
+    "determination_basis",
+    "affected_scope",
+    "primary_claim_effect",
+    "reason",
+    "evidence_refs",
+    "performed_by",
+    "timestamp"
+  ],
+  "unevaluatedProperties": false,
+  "if": {
+    "required": ["dependent_tests"]
+  },
+  "then": {
+    "properties": {
+      "dependent_tests": {
+        "properties": {
+          "status": { "const": "Blocked" }
+        },
+        "required": ["status"]
+      }
+    }
+  },
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope_entry": {
+      "type": "object",
+      "description": "The {use_case_id, layer?, operation?} triple (Decision #1): use_case_id is always known for a gate's affected scope (derived from the offending/checked claim's use_case_refs), layer/operation are included whenever the gate decision is scoped to a specific claim.",
+      "properties": {
+        "use_case_id": { "$ref": "#/$defs/non_empty_string" },
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "operation": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" }
+      },
+      "required": ["use_case_id"],
+      "unevaluatedProperties": false
+    },
+    "dependent_tests": {
+      "type": "object",
+      "description": "G4's structured effect: the dependent test-case refs this gate decision forces to Blocked. `status` is schema-pinned to the literal `Blocked` via the top-level if/then -- it is never any other test_status value when this object is present.",
+      "properties": {
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "status": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/test_status" }
+      },
+      "required": ["refs", "status"],
+      "unevaluatedProperties": false
+    },
+    "review": {
+      "type": "object",
+      "description": "Optional independent-review attestation, identical in shape to operator-checkpoint.schema.json's -- one of the three explicit flags review.classify_independence combines with a participant's declared_independence (Decision #9).",
+      "properties": {
+        "reviewed_by": { "$ref": "#/$defs/non_empty_string" },
+        "execution_independent": { "type": "boolean" }
+      },
+      "required": ["reviewed_by", "execution_independent"],
+      "unevaluatedProperties": false
+    }
+  }
+}

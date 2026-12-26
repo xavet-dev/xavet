@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:protocol-envelope-request:v1",
+  "title": "XAVET stdio protocol request envelope",
+  "description": "The common shape of every frame a client sends, and **only** that shape. This document deliberately says nothing about which methods exist: it declares no `enum` over `method`, and no `$ref`, `oneOf` or `if`/`then` selecting a per-method params schema. That is extensibility rule 1 of `docs/assessor-workbench-protocol.md`, and it is what makes rule 6 -- 'adding a method creates new files and modifies none of the existing ones' -- achievable rather than merely intended. `params` is validated here as an object and nothing more; the method registry in `dispatch.py` selects the real params schema after reading `method`, which is the only place a method name is ever matched.",
+  "type": "object",
+  "required": [
+    "protocol",
+    "id",
+    "method"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "const": "xavet/1",
+      "description": "The wire contract's major version, present on every frame in both directions. A frame carrying anything else is answered with `protocol-version-unsupported`; an incompatible change to the envelope, the error model or an accepted method contract mints `xavet/2` rather than reinterpreting `xavet/1`."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A client-chosen correlation identifier, echoed verbatim on the response. Required and a non-empty string on a request -- the response schema widens it to `[\"string\", \"null\"]` because the server may be unable to determine one. Reusing an id anywhere in a session is `id-duplicate`."
+    },
+    "method": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The operation being invoked. Constrained to 'a non-empty string' on purpose: any tighter constraint here -- an `enum`, or even a lexical pattern -- would be a second place that has to be edited when a method is added, which is exactly the incompatibility the extensibility model exists to prevent. An unrecognized name is answered with `method-unknown` by the dispatcher, not rejected here."
+    },
+    "params": {
+      "type": "object",
+      "description": "The method's arguments. Deliberately left open at the envelope level -- the per-method params schema, reached only through the dispatcher's registry, is what closes it. Optional, so a future zero-argument method needs no envelope change."
+    }
+  },
+  "unevaluatedProperties": false
+}

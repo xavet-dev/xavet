@@ -1,0 +1,27 @@
+# tools/assessment/fixtures/expected-applicability/incomplete-profile.yaml
+#
+# Expected output of `applicability.find_missing_mandatory_fields(...)` on
+# fixtures/sut-profiles/incomplete-profile.yaml: exactly the three drafts corresponding to that
+# fixture's three deliberately-incomplete claims (`generate`, `edit`, `validate`, in that
+# declaration order -- applicability.py iterates layers/operations in order). Each entry lists the
+# fired `rule_id` (matching catalog/applicability-rules.yaml) and the exact `affected_scope` the
+# draft carries. See tests/test_sut_profile_fixtures.py for the comparison, which also asserts this
+# is the *complete* list (no more, no fewer) and that the same three conditions never also appear
+# from profile_invariants.py (the no-double-reporting boundary).
+
+findings:
+  - rule_id: empty-paths
+    affected_scope:
+      layer: architecture
+      operation: generate
+
+  - rule_id: missing-use-case-refs
+    affected_scope:
+      layer: architecture
+      operation: edit
+
+  - rule_id: missing-authority-entry
+    affected_scope:
+      use_case_id: uc-incomplete
+      layer: architecture
+      operation: validate

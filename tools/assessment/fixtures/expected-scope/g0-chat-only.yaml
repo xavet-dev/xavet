@@ -1,0 +1,120 @@
+# tools/assessment/fixtures/expected-scope/g0-chat-only.yaml
+#
+# HAND-DERIVED oracle for `scope_resolver.resolve_scope(...)` on
+# fixtures/sut-profiles/g0-chat-only.yaml -- traced by hand through `applicability-matrix.yaml`'s
+# four `applies_to` shapes (Decision #2/#3) and `gate_applicability`'s two-bucket rule
+# (Decision #4), NOT produced by running the resolver. See
+# tests/test_sut_profile_scope_fixtures.py for the comparison.
+#
+# Source profile: layer `behavior`, one operation `generate`(applicable: true, mandatory: true)
+# whose only path is `optional-ai-assisted` (path_class != mandatory-no-llm).
+#
+# Derivation:
+# - layers_in_scope: {behavior} has >=1 applicable operation -> ["behavior"].
+# - per_layer_operations: generate is applicable:true -> {"behavior": [generate]}.
+# - criterion_applicability:
+#   - all 31 "global" criteria apply unconditionally.
+#   - D1.1(requirements)/D1.2(architecture)/D1.5(verification)/D1.6(traceability)/
+#     D1.7(configuration): none of their required layers are claimed -> absent.
+#   - D1.3(behavior): behavior is claimed with >=1 applicable operation -> present.
+#   - D1.4(architecture/behavior/implementation + generate/open-load): behavior is claimed AND its
+#     one operation is `generate`, which is in D1.4's operation set -> present.
+#   - D2.5(ai-assisted-path-present): the `generate` claim is applicable:true and its one path's
+#     `path_class` is `optional-ai-assisted` (!= mandatory-no-llm) -> present. THIS is the fixture
+#     that confirms D2.5 fires (see plan Context: the first draft incorrectly claimed no fixture
+#     triggers it).
+#   -> applicable_criteria = 31 global + D1.3 + D1.4 + D2.5 = 34 ids.
+# - gate_applicability (Decision #4 two-bucket split):
+#   - mandatory-basis operations (applicable:true AND mandatory:true): the one `generate` claim
+#     qualifies -> non-empty -> G0/G3 present.
+#   - applicable-basis operations (applicable:true, any mandatory value): the same one claim
+#     qualifies -> non-empty -> G1/G2/G4/G5 present.
+#   - every gate's operations_in_scope is therefore the same one-entry list; criteria_links copied
+#     verbatim from gates.yaml.
+
+layers_in_scope:
+  - behavior
+
+per_layer_operations:
+  behavior:
+    - generate
+
+applicable_criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.3
+  - D1.4
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.5
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+
+applicable_gates:
+  - gate_id: G0
+    criteria_links: [D0.1, D3.1]
+    scope_basis: mandatory
+    operations_in_scope:
+      - layer: behavior
+        operation: generate
+        use_case_refs: [uc-chat-only]
+  - gate_id: G1
+    criteria_links: [D0.1, D0.2]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: behavior
+        operation: generate
+        use_case_refs: [uc-chat-only]
+  - gate_id: G2
+    criteria_links: [D0.1, D1.4, D2.3]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: behavior
+        operation: generate
+        use_case_refs: [uc-chat-only]
+  - gate_id: G3
+    criteria_links: [D0.1, D3.2, D3.3]
+    scope_basis: mandatory
+    operations_in_scope:
+      - layer: behavior
+        operation: generate
+        use_case_refs: [uc-chat-only]
+  - gate_id: G4
+    criteria_links: [D0.2, D1.5, D2.1, D3.2]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: behavior
+        operation: generate
+        use_case_refs: [uc-chat-only]
+  - gate_id: G5
+    criteria_links: [D2.4]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: behavior
+        operation: generate
+        use_case_refs: [uc-chat-only]

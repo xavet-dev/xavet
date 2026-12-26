@@ -1,0 +1,186 @@
+# reference/epb/canonical/requirements.yaml
+#
+# v1 canonical requirements for the EPB (Electric Parking Brake) stand-alone
+# Configuration I golden reference (Task 5 of
+# docs/plans/completed/20260718-golden-reference-epb-v1.md).
+#
+# Scope: static apply/release cycle, auto-apply, and actuator-fault handling
+# only (per the plan's Solution Overview / Overview "Scope honesty" note).
+# Dynamic apply / rolling-prevention / SSM-coordinated braking are deferred
+# to v2 (see plan Post-Completion) -- so the SSM-facing corroborated ports
+# (SsmReqTypToEpb, SsmStToEpb, VehBrkTqReqToEpb, VehBrkTqGrdtReqToEpb,
+# BodyPitchAgAbsltEstimd) are part of the v1 architecture (Task 2/4) but are
+# not yet constrained by any v1 requirement below; they remain available for
+# v2 requirements without any architecture change.
+#
+# PrkgBrkAppldIndcn (per REMEDIATION_SPEC_2026-07-18.md Resolution 4) is a
+# corroborated required INPUT port from Ssm to Epb, but no v1 requirement has
+# a justified consumption semantics for it -- it is neither produced nor
+# consumed by any v1 requirement below. The "indication that the parking
+# brake is applied" concern is already legitimately covered by the existing
+# provided outputs EpbActrMod, EpbBtnCtrlSt, and EpbDrvrActvnIndcn. Like the
+# SSM-facing ports above, it is part of the v1 architecture but reserved,
+# unconstrained by any v1 requirement, pending a justified future (v2) use.
+#
+# Each requirement below is tagged only with ports from the Task 2/4
+# corroborated set: 5 provided (EpbActrFltSt, EpbActrMod, EpbActrTq,
+# EpbBtnCtrlSt, EpbDrvrActvnIndcn) + 8 required (EpbActvn, SsmReqTypToEpb,
+# SsmStToEpb, VehBrkTqReqToEpb, VehBrkTqGrdtReqToEpb, OperMod, VehHldSt,
+# BodyPitchAgAbsltEstimd) -- plus the authored ports EpbSwitchPos and
+# EpbActrDiagRaw. EpbSwitchPos is the decoded logical position of a
+# 3-position spring-return rocker switch ({Neutral, ApplyPull, ReleasePush},
+# spring-returning to Neutral when not actuated); raw electrical-contact
+# decoding and debounce upstream of this logical position are explicitly out
+# of v1 scope wherever the port is referenced below. See
+# reference/epb/PROVENANCE.md and reference/epb/arch/COVERAGE.md for the
+# extraction/authoring provenance of every tagged port.
+#
+# NOTE on VehMtnSt: the plan's Technical Details section originally assumed
+# VehMtnSt as the standstill-gating signal. Task 2's mechanical extraction
+# found VehMtnSt has zero connector evidence tying it to Epb (it is wired
+# only to the ESC-coupled CrsCtrlAndAcc component family), so it is excluded
+# from the v1 Config-I port subset. VehHldSt is the corroborated replacement
+# and is semantically apt (it is literally the vehicle-hold status). The
+# plan file has been corrected accordingly (see its Technical Details note).
+
+requirements:
+  - id: REQ-EPB-001
+    statement: >
+      On a valid manual apply request (EpbSwitchPos == ApplyPull) while the
+      EPB is activated (EpbActvn = On) and no actuator-fault condition is
+      present, the EPB shall command the parking-brake actuator to apply and
+      shall reflect the request and its progress on the driver-facing
+      outputs EpbBtnCtrlSt (ApplyReq, then Actvd once applied) and
+      EpbDrvrActvnIndcn (On). EpbSwitchPos is the decoded logical position of
+      a 3-position spring-return rocker switch ({Neutral, ApplyPull,
+      ReleasePush}, spring-returning to Neutral when not actuated); no toggle
+      logic or edge/previous-value detection is needed, since ApplyPull and
+      ReleasePush each unambiguously encode driver intent on their own.
+      Decoding of the raw electrical contacts and debounce upstream of this
+      logical position are explicitly out of v1 scope.
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: >
+        Epb / "interprets the driver's EPB button" and "controls the
+        parking-brake actuator" (SW-C Epb functional description)
+      locator: "section 4.4, SW-C Epb"
+    tags:
+      - EpbSwitchPos
+      - EpbActvn
+      - EpbActrMod
+      - EpbBtnCtrlSt
+      - EpbDrvrActvnIndcn
+
+  - id: REQ-EPB-002
+    statement: >
+      On a valid manual release request (EpbSwitchPos == ReleasePush while
+      the actuator is Appld) while the EPB is activated (EpbActvn = On) and
+      no actuator-fault condition is present (EpbActrDiagRaw == Nominal), the
+      EPB shall command the parking-brake actuator to release and shall
+      reflect the request and its progress on EpbBtnCtrlSt (RelsReq, then
+      NoReq once released) and EpbDrvrActvnIndcn (Off). This manual release
+      path does not implement brake-pedal, ignition-mode, seatbelt, door,
+      incline, or vehicle-motion interlocks -- these are explicitly deferred
+      beyond v1 scope, and this requirement is not a claim of
+      production-complete release safety logic.
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: >
+        Epb / "interprets the driver's EPB button" and "controls the
+        parking-brake actuator" (SW-C Epb functional description)
+      locator: "section 4.4, SW-C Epb"
+    tags:
+      - EpbSwitchPos
+      - EpbActvn
+      - EpbActrDiagRaw
+      - EpbActrMod
+      - EpbBtnCtrlSt
+      - EpbDrvrActvnIndcn
+
+  - id: REQ-EPB-003
+    statement: >
+      While the parking-brake actuator is executing an apply or release
+      command, the EPB shall report the transient in-progress state on
+      EpbActrMod using the corroborated BrkActrMod1 literals DurgApply and
+      DurgRels respectively, completing to Appld or Reld once the actuator
+      motion finishes; EpbActrMod shall never report a value outside
+      {Reld, DurgRels, DurgApply, Appld, BrkgCtrlDyn}.
+    source:
+      document: "AUTOSAR_MOD_AISpecification (R22-11)"
+      feature: >
+        EpbActrMod / BrkActrMod1 compu-method literals
+        {Reld, DurgRels, DurgApply, Appld, BrkgCtrlDyn}
+      locator: "reference/epb/arch/Epb_ConfigI.arxml (Task 2 extraction); see PROVENANCE.md"
+    tags:
+      - EpbActrMod
+
+  - id: REQ-EPB-004
+    statement: >
+      On a genuine, coordinated ESC-to-EPB hold handoff at the ignition-off
+      transition -- exact guard: EpbSwitchPos == Neutral (no manual button
+      request pending) AND EpbActvn == On AND EpbActrDiagRaw == Nominal AND
+      VehHldSt == VehHldByEsc (ESC currently owns the vehicle hold) AND
+      OperMod is ignition-off-eligible (the OperModSt1 literals PrepIdle or
+      Idle, per behavior_semantics.yaml's oper_mod classification --
+      excluding the running/cranking literals IgnOn/EngRunng/Crk/CrkPre and
+      any other transitional/accessory mode) -- the EPB shall auto-transition
+      the actuator to Appld without requiring a manual EpbSwitchPos press,
+      and shall reflect the applied state to the driver via EpbActrMod and
+      EpbDrvrActvnIndcn (On). VehHldSt == VehHldByEpb shall never be used as
+      an auto-apply trigger condition anywhere: it describes a hold that EPB
+      itself already owns, so treating it as an input trigger would be
+      circular/contradictory with the EPB's own internal actuator state.
+      This requirement is deliberately narrow: it covers only the
+      ESC-to-EPB hold handoff described above. General parked/standstill
+      auto-apply triggered by any other stimulus (e.g. a separately-justified
+      vehicle-motion/standstill condition not coordinated with ESC) is
+      explicitly out of v1 scope and deferred to v2.
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: >
+        Epb / vehicle-hold and operation-mode coordination (coordinated
+        ESC-to-EPB hold handoff at the ignition-off transition),
+        corroborated by the VehHldSt and OperMod required ports wired to Epb
+      locator: "section 4.4, SW-C Epb; VehHldSt corroboration per PROVENANCE.md / COVERAGE.md"
+    tags:
+      - EpbSwitchPos
+      - EpbActvn
+      - EpbActrDiagRaw
+      - VehHldSt
+      - OperMod
+      - EpbActrMod
+      - EpbDrvrActvnIndcn
+
+  - id: REQ-EPB-005
+    statement: >
+      When an actuator-fault condition is detected, the EPB shall enter a
+      defined safe behavior regardless of any pending manual or auto-apply
+      request: it shall not command a new apply/release motion while the
+      fault persists, and it shall reflect the fault to the rest of the
+      vehicle via the observable output port EpbActrFltSt (Flt). On fault
+      clearance, the EPB shall resume normal guard evaluation (manual and
+      auto-apply requests are re-enabled) on the next tick.
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: >
+        Epb / actuator failure-state reporting (EpbActrFltSt, DevErrSt2
+        {NoFlt, Flt})
+      locator: "section 4.4, SW-C Epb; EpbActrFltSt1 interface"
+    tags:
+      - EpbActrFltSt
+      - EpbActrMod
+
+  - id: REQ-EPB-006
+    statement: >
+      The EPB shall only accept manual apply/release requests and
+      auto-apply transitions while EpbActvn = On; while EpbActvn is Off or
+      Err, the EPB shall hold its current actuator state (no new
+      apply/release/auto-apply transition), regardless of EpbSwitchPos,
+      VehHldSt, or OperMod.
+    source:
+      document: "AUTOSAR_MOD_AISpecification (R22-11)"
+      feature: "EpbActvn / DevSt4 {Off, On, Err} activation-deactivation of the EPB"
+      locator: "reference/epb/arch/Epb_ConfigI.arxml (Task 2 extraction); see PROVENANCE.md"
+    tags:
+      - EpbActvn
+      - EpbActrMod

@@ -1,0 +1,18 @@
+{
+  "protocol": "xavet/1",
+  "id": "3",
+  "result": {
+    "ok": true,
+    "data": {
+      "profile_id": "profile-0001",
+      "scope": {
+        "layers_in_scope": []
+      }
+    },
+    "issues": []
+  },
+  "error": {
+    "code": "internal-error",
+    "message": "unexpected failure"
+  }
+}

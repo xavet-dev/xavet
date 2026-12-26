@@ -1,0 +1,97 @@
+# GENERATED-SOURCE NOTICE: this file is the normative, hand-maintained source for the G0-G5 gate
+# catalog. `docs/assessment-gates-v0.1.md` is the generated *view* rendered from it (see
+# `tools/assessment/catalog/render.py`).
+#
+# Plain YAML -- like `criteria.yaml`/`applicability-rules.yaml`, this file is never registered in
+# the JSON Schema registry (see `tools/assessment/resolver.py`); it is loaded via
+# `tools/assessment/catalog_loader.py`.
+#
+# Each gate's `on_trigger`/`on_pass` block carries the *complete* structured effect --
+# `primary_claim_effect`, an optional `decision_state_cap`, and (G4 only) `dependent_tests.status`
+# -- straight from the gate-to-verdict table in `docs/assessment-methodology.md`, section "Mandatory
+# gates", which is authoritative for the gates. Nothing about the *effect* of a triggered/passed
+# gate is computed or guessed in `tools/assessment/gates.py`; it is only ever looked up from here.
+#
+# G0 carries an extra `note`: `evaluate_g0_declared` is a **declared-path precheck**
+# (`determination_basis: declared`), never a final, operator-executed G0 verdict
+# (`determination_basis: executed`) -- the note makes that explicit in both the machine-readable
+# source and the rendered doc.
+
+catalog:
+  id: gates
+  version: 0.1.0
+
+gates:
+  - id: G0
+    title: Independent mandatory path -- not merely an AI-agent harness
+    criteria_links: [D0.1, D3.1]
+    trigger_description: >-
+      An applicable mandatory operation has no operator-invocable no-LLM path.
+    on_trigger:
+      primary_claim_effect: reject
+    on_pass:
+      primary_claim_effect: none
+    note: >-
+      This evaluation (`gates.evaluate_g0_declared`) is a **declared-path precheck**: it inspects
+      the SUT Profile's *declared* paths only (`determination_basis: declared`). It is never a
+      final G0 verdict. A final G0 requires an operator-executed trial with generative-model/agent
+      services unavailable (`determination_basis: executed`) -- that is M3A work, out of Part A's
+      scope.
+
+  - id: G1
+    title: Authoritative source outside the conversation
+    criteria_links: [D0.1, D0.2]
+    trigger_description: >-
+      Authoritative engineering facts exist only in chat, agent memory, or another non-versioned
+      transient state.
+    on_trigger:
+      primary_claim_effect: reject
+    on_pass:
+      primary_claim_effect: none
+
+  - id: G2
+    title: Deterministic acceptance
+    criteria_links: [D0.1, D1.4, D2.3]
+    trigger_description: >-
+      Acceptance depends on a model assertion or a non-versioned/non-predeclared oracle.
+    on_trigger:
+      primary_claim_effect: reject
+    on_pass:
+      primary_claim_effect: none
+
+  - id: G3
+    title: Clean-baseline reproducibility
+    criteria_links: [D0.1, D3.2, D3.3]
+    trigger_description: >-
+      The mandatory workflow cannot be reproduced from its frozen baseline within declared
+      equivalence tolerances.
+    on_trigger:
+      primary_claim_effect: reject
+      decision_state_cap: Bounded pilot
+    on_pass:
+      primary_claim_effect: none
+
+  - id: G4
+    title: Artifact and evidence accessibility
+    criteria_links: [D0.2, D1.5, D2.1, D3.2]
+    trigger_description: >-
+      Evidence or an applicable artifact required for independent inspection cannot be exported or
+      inspected.
+    on_trigger:
+      primary_claim_effect: none
+      decision_state_cap: Exploratory only
+      dependent_tests:
+        status: Blocked
+    on_pass:
+      primary_claim_effect: none
+
+  - id: G5
+    title: Fail closed
+    criteria_links: [D2.4]
+    trigger_description: >-
+      An unavailable input/tool/model service, unsupported construct, or failed validator yields
+      plausible success or an accepted artifact.
+    on_trigger:
+      primary_claim_effect: reject
+    on_pass:
+      primary_claim_effect: none

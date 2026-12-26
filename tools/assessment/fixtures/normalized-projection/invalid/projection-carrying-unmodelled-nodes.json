@@ -1,0 +1,22 @@
+{
+  "schema_version": "1",
+  "entities": {
+    "components": {},
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [],
+  "unmodelled_nodes": {
+    "count": 1,
+    "tags": {
+      "http://autosar.org/schema/r4.0|AR-PACKAGES": 1
+    }
+  },
+  "defects": []
+}

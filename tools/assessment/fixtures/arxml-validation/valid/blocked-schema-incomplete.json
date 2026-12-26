@@ -1,0 +1,12 @@
+{
+  "outcome": "blocked",
+  "reason": "schema-incomplete",
+  "schema": {
+    "entry": "AUTOSAR_00051.xsd",
+    "release": "AUTOSAR CP R22-11",
+    "source_label": "operator-local copy, not redistributed",
+    "closure_digests": {}
+  },
+  "document_digest": "df58583fea9ebccaa869d2e315d04cd4fb9f185d3a70e6327d24c81060748e22",
+  "violations": []
+}

@@ -1,0 +1,463 @@
+# GENERATED-SOURCE NOTICE: this file is the normative, hand-maintained source for the
+# `(layer, operation) -> reference-fact seed` rules `tools/assessment/reference_selector.py`
+# evaluates. It has no generated Markdown view (like `applicability-rules.yaml`, unlike
+# `vocabulary.yaml`/`criteria.yaml`/`gates.yaml`).
+#
+# Plain YAML -- like `criteria.yaml`/`applicability-rules.yaml`/`gates.yaml`, this file is never
+# registered in the JSON Schema registry (see `tools/assessment/resolver.py`); it is loaded via
+# `tools/assessment/catalog_loader.py` (`load_reference_selection_rules`).
+#
+# Reference-neutral: every `layer`/`operation`/`fact_kind` value here is a
+# `vocabulary.yaml` enum member -- nothing reference-specific (no EPB-only identifiers, no
+# reference id) appears in this catalog.
+#
+# Complete over the vocabulary, not just any one reference's fixtures: all
+# 7 `sut_layer` members x 11 `operation` members = 77 `(layer, operation)` pairs are present, each
+# with `rule_id` + `claim: {layer, operation}` plus **exactly one** of:
+#   - `seed_selectors: [{layers: [sut_layer, ...], fact_kinds: [fact_kind, ...]}, ...]` -- the
+#     `fact_role: input` (and `selectable: true`) facts `reference_selector.py`
+#     seeds for this claim; oracle (`expected-output`) fact kinds are never listed here (oracles
+#     are reverse-selected from the seeded input set's `dependencies`, never seeded directly), or
+#   - `unsupported: {reason: "..."}` -- this claimed pair selects no reference facts in any
+#     reference project, with a stated reason (e.g. the layer has no corresponding reference fact
+#     kind, or the operation has no reference-observable artifact at this layer). A claimed pair is
+#     **never** implicitly expanded to "all facts of the layer".
+#
+# A `seed_selectors` (supported) pair that simply matches zero facts in a *particular* reference's
+# manifest is not this catalog's concern -- that is `reference_selector.py`'s benign
+# `coverage_gap` case, decided at selection time, not authored here.
+#
+# `configuration` carries no fact kind in `vocabulary.yaml`'s `fact_kind` enum (v0.2.0) -- every
+# `configuration` claim is `unsupported`. Introducing a configuration/variant fact kind is a future
+# vocabulary version bump, out of this catalog's scope to anticipate.
+
+catalog:
+  id: reference-selection-rules
+  version: 0.1.0
+
+rules:
+  # ------------------------------------------------------------------------------------------
+  # requirements -- one native fact kind: requirement
+  # ------------------------------------------------------------------------------------------
+  - rule_id: requirements-open-load
+    claim: { layer: requirements, operation: open-load }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+  - rule_id: requirements-create
+    claim: { layer: requirements, operation: create }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+  - rule_id: requirements-edit
+    claim: { layer: requirements, operation: edit }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+  - rule_id: requirements-delete
+    claim: { layer: requirements, operation: delete }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+  - rule_id: requirements-validate
+    claim: { layer: requirements, operation: validate }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+  - rule_id: requirements-generate
+    claim: { layer: requirements, operation: generate }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+  - rule_id: requirements-build
+    claim: { layer: requirements, operation: build }
+    unsupported:
+      reason: "no reference fact kind corresponds to building the requirements layer"
+  - rule_id: requirements-test
+    claim: { layer: requirements, operation: test }
+    unsupported:
+      reason: "no reference fact kind corresponds to executing tests against the requirements layer"
+  - rule_id: requirements-export
+    claim: { layer: requirements, operation: export }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+  - rule_id: requirements-impact-analysis
+    claim: { layer: requirements, operation: impact-analysis }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: requirements-recovery
+    claim: { layer: requirements, operation: recovery }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+
+  # ------------------------------------------------------------------------------------------
+  # architecture -- eight native (input) fact kinds; arxml-graph-entity is the oracle
+  # (expected-output) kind, never listed as a seed selector.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: architecture-open-load
+    claim: { layer: architecture, operation: open-load }
+    seed_selectors:
+      - layers: [architecture]
+        fact_kinds:
+          [component, port, interface, data-type, compu-method, connector, runnable, timing-event]
+  - rule_id: architecture-create
+    claim: { layer: architecture, operation: create }
+    seed_selectors:
+      - layers: [architecture]
+        fact_kinds: [component, port, interface, data-type, connector]
+  - rule_id: architecture-edit
+    claim: { layer: architecture, operation: edit }
+    seed_selectors:
+      - layers: [architecture]
+        fact_kinds: [component, port, interface, data-type, connector]
+  - rule_id: architecture-delete
+    claim: { layer: architecture, operation: delete }
+    seed_selectors:
+      - layers: [architecture]
+        fact_kinds: [component, port, interface, data-type, connector]
+  - rule_id: architecture-validate
+    claim: { layer: architecture, operation: validate }
+    seed_selectors:
+      - layers: [architecture]
+        fact_kinds:
+          [component, port, interface, data-type, compu-method, connector, runnable, timing-event]
+  - rule_id: architecture-generate
+    claim: { layer: architecture, operation: generate }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+      - layers: [architecture]
+        fact_kinds:
+          [component, port, interface, data-type, compu-method, connector, runnable, timing-event]
+  - rule_id: architecture-build
+    claim: { layer: architecture, operation: build }
+    unsupported:
+      reason: >-
+        no reference fact kind corresponds to building the architecture layer (compiled/buildable
+        output is captured at the implementation layer)
+  - rule_id: architecture-test
+    claim: { layer: architecture, operation: test }
+    unsupported:
+      reason: >-
+        no reference fact kind corresponds to executing tests against the architecture layer
+        directly (architecture is exercised via verification-layer test vectors)
+  - rule_id: architecture-export
+    claim: { layer: architecture, operation: export }
+    seed_selectors:
+      - layers: [architecture]
+        fact_kinds:
+          [component, port, interface, data-type, compu-method, connector, runnable, timing-event]
+  - rule_id: architecture-impact-analysis
+    claim: { layer: architecture, operation: impact-analysis }
+    seed_selectors:
+      - layers: [architecture]
+        fact_kinds:
+          [component, port, interface, data-type, compu-method, connector, runnable, timing-event]
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: architecture-recovery
+    claim: { layer: architecture, operation: recovery }
+    seed_selectors:
+      - layers: [architecture]
+        fact_kinds:
+          [component, port, interface, data-type, compu-method, connector, runnable, timing-event]
+
+  # ------------------------------------------------------------------------------------------
+  # behavior -- three native fact kinds
+  # ------------------------------------------------------------------------------------------
+  - rule_id: behavior-open-load
+    claim: { layer: behavior, operation: open-load }
+    seed_selectors:
+      - layers: [behavior]
+        fact_kinds: [behavior-state, behavior-transition, behavior-policy]
+  - rule_id: behavior-create
+    claim: { layer: behavior, operation: create }
+    seed_selectors:
+      - layers: [behavior]
+        fact_kinds: [behavior-state, behavior-transition, behavior-policy]
+  - rule_id: behavior-edit
+    claim: { layer: behavior, operation: edit }
+    seed_selectors:
+      - layers: [behavior]
+        fact_kinds: [behavior-state, behavior-transition, behavior-policy]
+  - rule_id: behavior-delete
+    claim: { layer: behavior, operation: delete }
+    seed_selectors:
+      - layers: [behavior]
+        fact_kinds: [behavior-state, behavior-transition, behavior-policy]
+  - rule_id: behavior-validate
+    claim: { layer: behavior, operation: validate }
+    seed_selectors:
+      - layers: [behavior]
+        fact_kinds: [behavior-state, behavior-transition, behavior-policy]
+  - rule_id: behavior-generate
+    claim: { layer: behavior, operation: generate }
+    seed_selectors:
+      - layers: [requirements]
+        fact_kinds: [requirement]
+      - layers: [behavior]
+        fact_kinds: [behavior-state, behavior-transition, behavior-policy]
+  - rule_id: behavior-build
+    claim: { layer: behavior, operation: build }
+    unsupported:
+      reason: "no reference fact kind corresponds to building the behavior layer"
+  - rule_id: behavior-test
+    claim: { layer: behavior, operation: test }
+    unsupported:
+      reason: >-
+        no reference fact kind corresponds to executing tests against the behavior layer directly
+        (behavior is exercised via verification-layer test vectors)
+  - rule_id: behavior-export
+    claim: { layer: behavior, operation: export }
+    seed_selectors:
+      - layers: [behavior]
+        fact_kinds: [behavior-state, behavior-transition, behavior-policy]
+  - rule_id: behavior-impact-analysis
+    claim: { layer: behavior, operation: impact-analysis }
+    seed_selectors:
+      - layers: [behavior]
+        fact_kinds: [behavior-state, behavior-transition, behavior-policy]
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: behavior-recovery
+    claim: { layer: behavior, operation: recovery }
+    seed_selectors:
+      - layers: [behavior]
+        fact_kinds: [behavior-state, behavior-transition, behavior-policy]
+
+  # ------------------------------------------------------------------------------------------
+  # implementation -- one native (input) fact kind: contract; symbol is the oracle
+  # (expected-output) kind, never listed as a seed selector.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: implementation-open-load
+    claim: { layer: implementation, operation: open-load }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+  - rule_id: implementation-create
+    claim: { layer: implementation, operation: create }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+  - rule_id: implementation-edit
+    claim: { layer: implementation, operation: edit }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+  - rule_id: implementation-delete
+    claim: { layer: implementation, operation: delete }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+  - rule_id: implementation-validate
+    claim: { layer: implementation, operation: validate }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+  - rule_id: implementation-generate
+    claim: { layer: implementation, operation: generate }
+    seed_selectors:
+      - layers: [requirements, architecture, behavior, implementation]
+        fact_kinds: [requirement, component, contract, behavior-state]
+  - rule_id: implementation-build
+    claim: { layer: implementation, operation: build }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+  - rule_id: implementation-test
+    claim: { layer: implementation, operation: test }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+  - rule_id: implementation-export
+    claim: { layer: implementation, operation: export }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+  - rule_id: implementation-impact-analysis
+    claim: { layer: implementation, operation: impact-analysis }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: implementation-recovery
+    claim: { layer: implementation, operation: recovery }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+
+  # ------------------------------------------------------------------------------------------
+  # verification -- one native (input) fact kind: vector-stimulus; vector-expectation is the
+  # oracle (expected-output) kind, never listed as a seed selector.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: verification-open-load
+    claim: { layer: verification, operation: open-load }
+    seed_selectors:
+      - layers: [verification]
+        fact_kinds: [vector-stimulus]
+  - rule_id: verification-create
+    claim: { layer: verification, operation: create }
+    seed_selectors:
+      - layers: [verification]
+        fact_kinds: [vector-stimulus]
+  - rule_id: verification-edit
+    claim: { layer: verification, operation: edit }
+    seed_selectors:
+      - layers: [verification]
+        fact_kinds: [vector-stimulus]
+  - rule_id: verification-delete
+    claim: { layer: verification, operation: delete }
+    seed_selectors:
+      - layers: [verification]
+        fact_kinds: [vector-stimulus]
+  - rule_id: verification-validate
+    claim: { layer: verification, operation: validate }
+    seed_selectors:
+      - layers: [verification]
+        fact_kinds: [vector-stimulus]
+  - rule_id: verification-generate
+    claim: { layer: verification, operation: generate }
+    seed_selectors:
+      - layers: [implementation]
+        fact_kinds: [contract]
+      - layers: [verification]
+        fact_kinds: [vector-stimulus]
+  - rule_id: verification-build
+    claim: { layer: verification, operation: build }
+    unsupported:
+      reason: "no reference fact kind corresponds to building the verification layer"
+  - rule_id: verification-test
+    claim: { layer: verification, operation: test }
+    seed_selectors:
+      - layers: [verification]
+        fact_kinds: [vector-stimulus]
+  - rule_id: verification-export
+    claim: { layer: verification, operation: export }
+    seed_selectors:
+      - layers: [verification]
+        fact_kinds: [vector-stimulus]
+  - rule_id: verification-impact-analysis
+    claim: { layer: verification, operation: impact-analysis }
+    unsupported:
+      reason: >-
+        verification is a terminal layer in the traceability chain; it has no downstream fact kind
+        to select for impact analysis
+  - rule_id: verification-recovery
+    claim: { layer: verification, operation: recovery }
+    seed_selectors:
+      - layers: [verification]
+        fact_kinds: [vector-stimulus]
+
+  # ------------------------------------------------------------------------------------------
+  # traceability -- one fact kind (trace-link) used for both input and expected-output entries
+  # in a reference manifest; only the input side is ever seeded here.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: traceability-open-load
+    claim: { layer: traceability, operation: open-load }
+    seed_selectors:
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: traceability-create
+    claim: { layer: traceability, operation: create }
+    seed_selectors:
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: traceability-edit
+    claim: { layer: traceability, operation: edit }
+    seed_selectors:
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: traceability-delete
+    claim: { layer: traceability, operation: delete }
+    seed_selectors:
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: traceability-validate
+    claim: { layer: traceability, operation: validate }
+    seed_selectors:
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: traceability-generate
+    claim: { layer: traceability, operation: generate }
+    seed_selectors:
+      - layers: [requirements, architecture, behavior, implementation]
+        fact_kinds: [requirement, component, behavior-state, contract]
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: traceability-build
+    claim: { layer: traceability, operation: build }
+    unsupported: { reason: "no reference fact kind corresponds to building the traceability layer" }
+  - rule_id: traceability-test
+    claim: { layer: traceability, operation: test }
+    unsupported:
+      reason: "no reference fact kind corresponds to executing tests against the traceability layer"
+  - rule_id: traceability-export
+    claim: { layer: traceability, operation: export }
+    seed_selectors:
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: traceability-impact-analysis
+    claim: { layer: traceability, operation: impact-analysis }
+    seed_selectors:
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+  - rule_id: traceability-recovery
+    claim: { layer: traceability, operation: recovery }
+    seed_selectors:
+      - layers: [traceability]
+        fact_kinds: [trace-link]
+
+  # ------------------------------------------------------------------------------------------
+  # configuration -- no fact kind in vocabulary.yaml (v0.2.0) corresponds to this layer; every
+  # operation is unsupported.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: configuration-open-load
+    claim: { layer: configuration, operation: open-load }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-create
+    claim: { layer: configuration, operation: create }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-edit
+    claim: { layer: configuration, operation: edit }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-delete
+    claim: { layer: configuration, operation: delete }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-validate
+    claim: { layer: configuration, operation: validate }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-generate
+    claim: { layer: configuration, operation: generate }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-build
+    claim: { layer: configuration, operation: build }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-test
+    claim: { layer: configuration, operation: test }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-export
+    claim: { layer: configuration, operation: export }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-impact-analysis
+    claim: { layer: configuration, operation: impact-analysis }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"
+  - rule_id: configuration-recovery
+    claim: { layer: configuration, operation: recovery }
+    unsupported:
+      reason: "no reference fact kind corresponds to the configuration layer in this vocabulary version"

@@ -1,0 +1,207 @@
+{
+  "name": "xavet-vscode-client",
+  "displayName": "XAVET Assessor Workbench",
+  "publisher": "xavet",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "homepage": "https://xavet.tarandevich.org/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xavet-dev/xavet.git",
+    "directory": "clients/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/xavet-dev/xavet/issues"
+  },
+  "description": "VS Code extension and headless TypeScript client for the XAVET xavet/1 stdio protocol: src/protocol/ implements the frozen v1 contract, and the read-only Assessor Workbench shell is built over it.",
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "engines": {
+    "node": ">=24.0.0",
+    "vscode": "^1.134.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Until you trust this folder, the XAVET Assessor Workbench registers no view and starts no service process. An assessment workspace holds content derived from the system under assessment, and reading it means running a local service on your machine, so the Workbench waits for workspace trust before doing either. Granting trust brings the read-only views up without a reload."
+    }
+  },
+  "contributes": {
+    "configuration": {
+      "title": "XAVET",
+      "properties": {
+        "xavet.servicePath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Absolute path to the `xavet-service` executable. Leave empty to use `xavet-service` from `PATH`. This setting is machine-scoped: a value set by a workspace is ignored -- and reported, on a host that lets the extension see the attempt at all -- because an assessment workspace holds content derived from the system under assessment and may not choose the executable the Workbench runs."
+        },
+        "xavet.pythonPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Absolute path to a Python interpreter whose environment already has the XAVET distribution installed, so that `-m tools.assessment.workbench.protocol.server` runs -- a virtual environment whose `bin` directory this editor's `PATH` does not carry. The Workbench adds nothing to `PYTHONPATH` and runs the service outside every workspace, so an interpreter pointed at a checkout that was never installed will fail to import the module: run `python -m pip install .` (or `-e .`) with it first. Used only when neither `#xavet.servicePath#` nor `xavet-service` on `PATH` resolves. This setting is machine-scoped: a value set by a workspace is ignored -- and reported, on a host that lets the extension see the attempt at all."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "xavet",
+          "title": "XAVET",
+          "icon": "resources/xavet.svg"
+        }
+      ]
+    },
+    "views": {
+      "xavet": [
+        {
+          "id": "xavet.workspace",
+          "name": "Workspace"
+        },
+        {
+          "id": "xavet.intake",
+          "name": "Intake"
+        },
+        {
+          "id": "xavet.scope",
+          "name": "Scope"
+        },
+        {
+          "id": "xavet.plan",
+          "name": "Plan"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "xavet.workspace",
+        "when": "xavet.state == trust-required",
+        "contents": "This folder is not trusted, so the XAVET Assessor Workbench has registered no view and started no process.\n\nTrust the folder to open its read-only views."
+      },
+      {
+        "view": "xavet.workspace",
+        "when": "xavet.state == no-workspace",
+        "contents": "The XAVET Assessor Workbench has no folder to show.\n\nOpen the assessment workspace folder to see its read-only views."
+      },
+      {
+        "view": "xavet.workspace",
+        "when": "xavet.state == inactive",
+        "contents": "The XAVET Assessor Workbench has not started in this window.\n\nThe XAVET Assessor Workbench output channel (View > Output) carries the reason, including the service process's own stderr."
+      },
+      {
+        "view": "xavet.intake",
+        "when": "xavet.state == trust-required",
+        "contents": "This folder is not trusted, so the XAVET Assessor Workbench has registered no view and started no process.\n\nTrust the folder to open its read-only views."
+      },
+      {
+        "view": "xavet.intake",
+        "when": "xavet.state == no-workspace",
+        "contents": "The XAVET Assessor Workbench has no folder to show.\n\nOpen the assessment workspace folder to see its read-only views."
+      },
+      {
+        "view": "xavet.intake",
+        "when": "xavet.state == inactive",
+        "contents": "The XAVET Assessor Workbench has not started in this window.\n\nThe XAVET Assessor Workbench output channel (View > Output) carries the reason, including the service process's own stderr."
+      },
+      {
+        "view": "xavet.scope",
+        "when": "xavet.state == trust-required",
+        "contents": "This folder is not trusted, so the XAVET Assessor Workbench has registered no view and started no process.\n\nTrust the folder to open its read-only views."
+      },
+      {
+        "view": "xavet.scope",
+        "when": "xavet.state == no-workspace",
+        "contents": "The XAVET Assessor Workbench has no folder to show.\n\nOpen the assessment workspace folder to see its read-only views."
+      },
+      {
+        "view": "xavet.scope",
+        "when": "xavet.state == inactive",
+        "contents": "The XAVET Assessor Workbench has not started in this window.\n\nThe XAVET Assessor Workbench output channel (View > Output) carries the reason, including the service process's own stderr."
+      },
+      {
+        "view": "xavet.plan",
+        "when": "xavet.state == trust-required",
+        "contents": "This folder is not trusted, so the XAVET Assessor Workbench has registered no view and started no process.\n\nTrust the folder to open its read-only views."
+      },
+      {
+        "view": "xavet.plan",
+        "when": "xavet.state == no-workspace",
+        "contents": "The XAVET Assessor Workbench has no folder to show.\n\nOpen the assessment workspace folder to see its read-only views."
+      },
+      {
+        "view": "xavet.plan",
+        "when": "xavet.state == inactive",
+        "contents": "The XAVET Assessor Workbench has not started in this window.\n\nThe XAVET Assessor Workbench output channel (View > Output) carries the reason, including the service process's own stderr."
+      }
+    ],
+    "commands": [
+      {
+        "command": "xavet.showWorkspace",
+        "title": "Show Workspace",
+        "category": "XAVET",
+        "enablement": "xavet.state == ready"
+      },
+      {
+        "command": "xavet.validateWorkspace",
+        "title": "Validate Workspace",
+        "category": "XAVET",
+        "enablement": "xavet.state == ready"
+      },
+      {
+        "command": "xavet.refresh",
+        "title": "Refresh",
+        "category": "XAVET",
+        "enablement": "xavet.state == ready"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "xavet.showWorkspace",
+          "when": "xavet.state == ready"
+        },
+        {
+          "command": "xavet.validateWorkspace",
+          "when": "xavet.state == ready"
+        },
+        {
+          "command": "xavet.refresh",
+          "when": "xavet.state == ready"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc --project .",
+    "typecheck": "tsc --project . --noEmit",
+    "pretest": "npm run compile",
+    "test": "mocha",
+    "pretest:e2e": "npm run compile",
+    "test:e2e": "mocha --no-package --fail-zero --ui bdd --reporter spec --spec \"out/test/e2e/**/*.test.js\"",
+    "pretest:extension": "npm run compile",
+    "test:extension": "node ./out/test/integration/runTest.js"
+  },
+  "mocha": {
+    "spec": [
+      "out/test/unit/**/*.test.js"
+    ],
+    "ui": "bdd",
+    "reporter": "spec",
+    "failZero": true
+  },
+  "devDependencies": {
+    "@types/mocha": "10.0.10",
+    "@types/node": "24.13.3",
+    "@types/vscode": "1.134.0",
+    "@vscode/test-electron": "3.1.0",
+    "mocha": "12.0.3",
+    "typescript": "5.9.3"
+  }
+}

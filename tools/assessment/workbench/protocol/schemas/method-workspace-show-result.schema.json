@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:method-workspace-show-result:v1",
+  "title": "XAVET stdio protocol result for `workspace.show`",
+  "description": "`workspace.open_workspace`'s `Result` JSON, verbatim. Its shape is the shared service-result contract; this document exists separately so `workspace.show`'s result can be tightened in a later minor version without touching any other method's schema.",
+  "$ref": "tag:tarandevich.org,2026:xavet:protocol:protocol-service-result:v1"
+}

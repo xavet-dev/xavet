@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:checkpoint-record:v1",
+  "title": "XAVET Checkpoint Record",
+  "description": "One recorded operator result for one control point of one test case of one trial (M3A-2b). It **wraps** M1's frozen `operator-checkpoint.schema.json` rather than extending it, and `evidence-intake-record.schema.json` is the precedent it copies exactly: that record carries M1's frozen `evidence-reference` whole under `reference` and adds beside it the admissibility facts the frozen shape has nowhere to hold, because the frozen document is `unevaluatedProperties: false`, is right about what it describes, and cannot grow. The situation here is identical. `operator-checkpoint` holds `{checkpoint_id, test_case_ref, status, performed_by, review?, timestamp, evidence_refs?, notes?}` -- enough to say what an operator concluded and who concluded it -- and it is deliberately not enough to make that conclusion *resolvable inside a session*: which trial produced it, which control point of which test case it answers, what claim its evidence is offered for, which artifact the claim is about, which recorded conflict resolutions it rests on, and which earlier record it supersedes all have nowhere to live in the frozen shape. So the outcome is carried whole under `checkpoint` and the session bindings are added beside it. **The wrap is also a refinement of grain.** M1's shape is per-*test case*: `test_case_ref` is required and no control-point field exists. A control point is what a procedure exists to exercise, and `test-case.schema.json.control_points` is a `minItems: 1` array, so this record adds `control_point_index` -- the index into that array, resolved through the plan binding -- and `control_point`, the text copied verbatim so the record is readable without the plan. One test case yields one record per control point, each embedding the frozen shape whole. **One id, not two**: `checkpoint_record_id` is minted (`chk-` + a UUID4 hex) and M1's required `checkpoint.checkpoint_id` is set to the same value, so `trial-execution-record.schema.json`'s `checkpoint_refs` and `evidence-intake-record.schema.json`'s `binding.checkpoint_ref` cannot end up citing whichever half was nearest. The `chk-` prefix is *inherited* rather than chosen: M3A-2a fixed it in both of those documents precisely so this record would adopt it, and narrowing either pattern later would be a change to a schema frozen at Release 0.1. **No derived conflict answer is storable here.** Whether the cited evidence still carries an unresolved conflict is re-derived on every read by `tools/assessment/admissibility.py`'s `precedence_with_resolutions`, which the recording verb and every read view call as one pure function so they cannot disagree; a conflict that arrives *after* this record was made flags it (`conflict-after-record`) and never invalidates it, since a record is corrected by supersession and never by editing bytes an audit entry already hashed. A stored verdict would be `admissibility.py`'s own failure, verbatim: a second source of truth that a later rule change silently contradicts. The one rule that matters is likewise the service's and not this document's: a checkpoint whose cited evidence carries an uncovered unresolved conflict may not be recorded `Pass` (`checkpoint-conflict-unresolved`), a `Pass` further requires a governing item among the cited admissible evidence (`checkpoint-ungoverned`), and a checkpoint citing an `unresolvable` resolution is pinned to `Blocked` (`checkpoint-blocked-by-resolution`). This schema validates SHAPE ONLY. What it deliberately does not express, each because the service holds a manifest or a bound plan no document can see: that `trial_ref` names a trial this session tracks (`trial-unknown`), that `control_point_index` addresses a control point the bound test case actually has (`control-point-unknown`), that every `evidence_refs` entry names an intake (`evidence-unknown`) and every `resolution_refs` entry a resolution (`resolution-unknown`), and that `supersedes` names a checkpoint record (`checkpoint-unknown`).",
+  "type": "object",
+  "properties": {
+    "checkpoint_record_id": {
+      "$ref": "#/$defs/checkpoint_ref",
+      "description": "This record's identifier, minted at `session checkpoint` (`chk-` + 32 lowercase hex). The id `trial-execution-record.schema.json`'s `checkpoint_refs` and `evidence-intake-record.schema.json`'s `binding.checkpoint_ref` resolve to, and the value the service also writes into the wrapped `checkpoint.checkpoint_id`: one recorded act, one identifier. Unique, never ordered or parsed -- the same discipline every other minted identifier in this package follows."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session this checkpoint was recorded in, copied from `session.yaml`. It is what binds the document to the root that tracks it: content addressing proves only that the bytes match the name they are filed under, so another session's checkpoint -- a valid document of the wrong session -- would otherwise verify perfectly when copied in and repointed at. The service that holds both compares them on every read and refuses a mismatch, exactly as it does for a declaration, the participant register, a trial, an evidence intake and the input checkpoint."
+    },
+    "checkpoint": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:operator-checkpoint:v1",
+      "description": "M1's frozen operator checkpoint, carried whole and unmodified. `$ref`ed rather than restated so `test_status`'s closed set and M1's own required fields keep exactly one definition, and so a change to M1's document cannot silently fail to reach this one -- the treatment `evidence-intake-record.schema.json` gives the frozen `evidence-reference` it wraps. `checkpoint.performed_by` is the **operator**, held to the `operator` role by the service; this record's own `recorded_by` is the assessor who ran the recording act, which is a different fact and cannot be one field. `checkpoint.evidence_refs` is M1's optional array and this record's `evidence_refs` is the authoritative, existence-checked one; the service writes the same list into both, so a consumer of the embedded frozen shape alone is not lied to."
+    },
+    "trial_ref": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The `trial_id` of the trial whose execution produced this outcome. Required: a control-point result with no attempt behind it is an assertion rather than an observation, which is the whole distinction this record exists to keep. Not pattern-constrained, for the reason `trial-execution-record.schema.json` gives for its own `evidence_refs` and `evidence-intake-record.schema.json` for its `binding.trial_ref` -- the reference is resolved against the session's tracked trials (`trial-unknown`), and a schema restating the identifier's shape would be a second place to change it, one the trial record's own `trial_id` does not itself carry."
+    },
+    "control_point_index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Which control point of the bound test case this record answers, as the index into `test-case.schema.json`'s `control_points` array -- a `minItems: 1` array of non-empty strings, so 0 is the first control point and a negative index addresses nothing. The index rather than the text is what identifies the control point, because two control points of one case may legitimately read alike and the plan of record is what settles the order. Whether the index is *in range* is the service's question against the bound plan (`control-point-unknown`), which this document cannot see."
+    },
+    "control_point": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The control point's text, copied verbatim from the bound test case at recording time, so the record is readable without resolving the plan binding. Carried beside the index rather than instead of it, the same pairing a trial's `initial_state` uses when it carries the `developer_instructions_ref` beside the declaration id: one half resolves, the other explains."
+    },
+    "claim_type": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/claim_type",
+      "description": "What this checkpoint's evidence is offered as evidence *of*. One claim type per record, because evidence precedence is claim-relative -- `tools/assessment/admissibility.py`'s `precedence` takes it as its first argument and there is no ordering of unlike evidence without it -- so a checkpoint that meant two claims at once would have no derivable governing item. The member set lives in `catalog/vocabulary.yaml` and is `$ref`ed, never restated here."
+    },
+    "subject_artifact_digest": {
+      "$ref": "#/$defs/sha256_digest",
+      "description": "The digest of the **SUT artifact this checkpoint's claim is about**, when the claim is about an artifact. The same fact `evidence-intake-record.schema.json`'s `binding.artifact_digest` carries and deliberately the same shape, because the two are compared: a `subject-mismatch` resolution is verified by requiring exactly one of the conflicting pair to bind this digest (`resolution-basis-unsupported` otherwise), which is what makes that basis a fact the service checks rather than a preference it takes on trust. Optional, because a `state` or `operation-executed` checkpoint has no artifact subject to name -- and a resolution citing such a checkpoint on that basis is refused rather than guessed at."
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/intake_ref"
+      },
+      "description": "The evidence intakes this checkpoint rests on, by `intake_id`. **Required and possibly empty**, the treatment `trial-execution-record.schema.json` gives its own `evidence_refs` and `deviations`: a checkpoint that cites nothing and a checkpoint whose citations were forgotten are different facts, and only the first is writable. These are the *cited* items -- exactly the set the service derives admissibility and precedence over, each item classified against its own `binding.trial_ref` rather than against this record's `trial_ref`, since session-level evidence is legitimately bound to no trial. Existence is checked by the service (`evidence-unknown`)."
+    },
+    "resolution_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/resolution_ref"
+      },
+      "description": "The recorded evidence-conflict resolutions this checkpoint relies on, by `resolution_id`. Required and possibly empty for the reason `evidence_refs` is. A resolution is a separate, later record and the checkpoint is **re-recorded** citing it -- record `Blocked`, record the resolution against that record, then record a new checkpoint carrying `supersedes` and this array -- because corrections take effect by supersession and never by editing bytes an audit entry already hashed. Existence is checked by the service (`resolution-unknown`), which also pins a checkpoint citing an `unresolvable` resolution to `Blocked`."
+    },
+    "supersedes": {
+      "$ref": "#/$defs/checkpoint_ref",
+      "description": "The `checkpoint_record_id` of an earlier record for the same control point that this one replaces -- typically the `Blocked` record made before a conflict was resolved. Both records stay on disk and in the manifest, and an earlier audit entry names the one that was superseded. Chains are allowed, and the chain is treated as **one** control-point outcome under correction: evidence bound to any id in it binds to this record, so a re-record does not exclude the evidence collected against the id it supersedes. Existence is checked by the service (`checkpoint-unknown`)."
+    },
+    "recorded_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The participant who recorded this result, resolved against the session's frozen participant register. Distinct from `checkpoint.performed_by`, which is the operator who performed the checkpoint and is held to the `operator` role: who ran the recording act and who is answerable for the observation are different facts, the same two-facts-one-field distinction `performed_by`/`actor` already carries on every trial verb."
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the result was recorded, from the package's one timestamp source (`commit._now_utc_iso`). Distinct from `checkpoint.timestamp`, which is when the checkpoint was performed."
+    }
+  },
+  "required": [
+    "checkpoint_record_id",
+    "session_id",
+    "checkpoint",
+    "trial_ref",
+    "control_point_index",
+    "control_point",
+    "claim_type",
+    "evidence_refs",
+    "resolution_refs",
+    "recorded_by",
+    "recorded_at"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpoint_ref": {
+      "type": "string",
+      "description": "`chk-` + 32 lowercase hex characters -- one minted procedural-checkpoint identifier, in the shape of the `dec-`/`tri-`/`evi-` family and deliberately not the `icp-` namespace: an input checkpoint is a per-fact inventory of the session's reference-input manifest, there is one per session, and a citation that could name either would make a meaningless reference representable. The pattern is byte-identical to the one `trial-execution-record.schema.json` and `evidence-intake-record.schema.json` already fixed, which is the point: those two were written to *anticipate* this record, and a record whose own id matched a different pattern would be unreachable from either citation. The leading `(?![\\s\\S]*[\\r\\n])` closes the hole `arxml-schema-validation`'s `sha256` describes: the reference implementation of `pattern` is Python's `re`, where `$` also matches *before a trailing newline*, so the anchored pattern alone accepts `chk-...\\n` -- an id that compares unequal to the very record it claims to name, in a schema frozen at Release 0.1.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])chk-[0-9a-f]{32}$"
+    },
+    "intake_ref": {
+      "type": "string",
+      "description": "`evi-` + 32 lowercase hex characters -- one minted evidence-intake identifier, the same pattern `evidence-intake-record.schema.json` fixes for its own `intake_id`, so the citation and the record it resolves to keep exactly one spelling. Shape only: nothing here asserts the intake exists, which is the service's question (`evidence-unknown`) because it holds the manifest a document cannot see. The leading `(?![\\s\\S]*[\\r\\n])` refuses a line break ahead of everything else, for the reason `checkpoint_ref` gives.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])evi-[0-9a-f]{32}$"
+    },
+    "resolution_ref": {
+      "type": "string",
+      "description": "`res-` + 32 lowercase hex characters -- one minted evidence-resolution identifier. Fixed here, in the citing document, one task before `evidence-resolution-record.schema.json` mints it: exactly the treatment M3A-2a gave `chk-`, and for its reason -- the citation is written before the record it resolves to exists, so the prefix is inherited rather than chosen, and the alternative of leaving the citation open and narrowing it afterwards would be a change to a schema frozen at Release 0.1. Shape only; existence is the service's question (`resolution-unknown`). The leading `(?![\\s\\S]*[\\r\\n])` refuses a line break ahead of everything else, for the reason `checkpoint_ref` gives.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])res-[0-9a-f]{32}$"
+    },
+    "sha256_digest": {
+      "type": "string",
+      "description": "`sha256:` + 64 lowercase hex characters, whole and untruncated, so a digest comparison is a real content comparison -- byte-identical to `evidence-intake-record.schema.json`'s `artifact_digest`, because the subject digest recorded here is compared against the digest an intake binds and two spellings would make that comparison a comparison of spellings. The leading `(?![\\s\\S]*[\\r\\n])` is what makes it sound: Python's `re` matches `$` before a trailing newline, so the anchored pattern alone accepts a digest with a newline glued to it -- a value that compares unequal to the digest it claims to be.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])sha256:[0-9a-f]{64}$"
+    }
+  }
+}

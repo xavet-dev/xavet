@@ -1,0 +1,116 @@
+# reference/epb/contract/architecture-identity-map.yaml
+#
+# GENERATED -- do not edit by hand. Re-derived from contract/architecture-join.yaml, the
+# reference's own architecture documents and contract/fact-manifest.yaml by
+# `tools.assessment.compare.expected` (M3B-2a,
+# docs/plans/completed/20260821-m3b2a-architecture-graph-comparator.md, Task 3), and
+# compared against these bytes by that task's suite.
+#
+# Regenerate with:
+#   python -m tools.assessment.compare.expected \
+#     --join reference/epb/contract/architecture-join.yaml \
+#     --manifest reference/epb/contract/fact-manifest.yaml \
+#     --reference-root reference/epb \
+#     --out reference/epb/contract/architecture-identity-map.yaml \
+#     --capability architecture-graph-diff
+#
+# It binds each architecture fact this reference can supply to the key the reference's own
+# documents carry for it -- the map a candidate that *is* the reference would need. Facts
+# the reference cannot supply are absent here and named, with their reason, in
+# contract/architecture-join.yaml's `coverage_exceptions`.
+capability_id: architecture-graph-diff
+entries:
+  architecture:arxml-graph-entity:component/authored/EpbCtrl: /Epb_ConfigI_Authored/SwComponentTypes/EpbCtrl
+  architecture:arxml-graph-entity:component/extracted/Chassis: /Epb_ConfigI/SwComponentTypes/Chassis
+  architecture:arxml-graph-entity:component/extracted/Epb: /Epb_ConfigI/SwComponentTypes/Epb
+  architecture:arxml-graph-entity:component/extracted/Ssm: /Epb_ConfigI/SwComponentTypes/Ssm
+  architecture:arxml-graph-entity:component/extracted/Susp: /Epb_ConfigI/SwComponentTypes/Susp
+  architecture:arxml-graph-entity:compu-method/authored/EpbActrDiagRawSt1: /Epb_ConfigI_Authored/CompuMethods/EpbActrDiagRawSt1
+  architecture:arxml-graph-entity:compu-method/authored/EpbSwitchPosSt1: /Epb_ConfigI_Authored/CompuMethods/EpbSwitchPosSt1
+  architecture:arxml-graph-entity:compu-method/extracted/Ag1: /Epb_ConfigI/CompuMethods/Ag1
+  architecture:arxml-graph-entity:compu-method/extracted/BrkActrMod1: /Epb_ConfigI/CompuMethods/BrkActrMod1
+  architecture:arxml-graph-entity:compu-method/extracted/BrkReqTyp1: /Epb_ConfigI/CompuMethods/BrkReqTyp1
+  architecture:arxml-graph-entity:compu-method/extracted/DevErrSt2: /Epb_ConfigI/CompuMethods/DevErrSt2
+  architecture:arxml-graph-entity:compu-method/extracted/DevSt4: /Epb_ConfigI/CompuMethods/DevSt4
+  architecture:arxml-graph-entity:compu-method/extracted/EpbBtnCtrlSt1: /Epb_ConfigI/CompuMethods/EpbBtnCtrlSt1
+  architecture:arxml-graph-entity:compu-method/extracted/OperModSt1: /Epb_ConfigI/CompuMethods/OperModSt1
+  architecture:arxml-graph-entity:compu-method/extracted/Tq4: /Epb_ConfigI/CompuMethods/Tq4
+  architecture:arxml-graph-entity:compu-method/extracted/TqGrdt1: /Epb_ConfigI/CompuMethods/TqGrdt1
+  architecture:arxml-graph-entity:compu-method/extracted/VehHldSt1: /Epb_ConfigI/CompuMethods/VehHldSt1
+  architecture:arxml-graph-entity:connector/extracted/BodyPitchAgAbsltEstimdOfSuspToBodyPitchAgAbsltEstimdOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/BodyPitchAgAbsltEstimdOfSuspToBodyPitchAgAbsltEstimdOfEpb
+  architecture:arxml-graph-entity:connector/extracted/EpbActrFltStOfEpbToEpbActrFltStOfSsm: /Epb_ConfigI/SwComponentTypes/Chassis/EpbActrFltStOfEpbToEpbActrFltStOfSsm
+  architecture:arxml-graph-entity:connector/extracted/EpbActrModOfEpbToEpbActrModOfSsm: /Epb_ConfigI/SwComponentTypes/Chassis/EpbActrModOfEpbToEpbActrModOfSsm
+  architecture:arxml-graph-entity:connector/extracted/EpbActrTqOfEpbToEpbActrTqOfSsm: /Epb_ConfigI/SwComponentTypes/Chassis/EpbActrTqOfEpbToEpbActrTqOfSsm
+  architecture:arxml-graph-entity:connector/extracted/EpbActvnToEpbActvnOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/EpbActvnToEpbActvnOfEpb
+  architecture:arxml-graph-entity:connector/extracted/EpbBtnCtrlStOfEpbToEpbBtnCtrlStOfSsm: /Epb_ConfigI/SwComponentTypes/Chassis/EpbBtnCtrlStOfEpbToEpbBtnCtrlStOfSsm
+  architecture:arxml-graph-entity:connector/extracted/EpbDrvrActvnIndcnToEpbDrvrActvnIndcnOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/EpbDrvrActvnIndcnToEpbDrvrActvnIndcnOfEpb
+  architecture:arxml-graph-entity:connector/extracted/OperModToOperModOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/OperModToOperModOfEpb
+  architecture:arxml-graph-entity:connector/extracted/PrkgBrkAppldIndcnOfSsmToPrkgBrkAppldIndcnOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/PrkgBrkAppldIndcnOfSsmToPrkgBrkAppldIndcnOfEpb
+  architecture:arxml-graph-entity:connector/extracted/SsmReqTypToEpbOfSsmToSsmReqTypToEpbOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/SsmReqTypToEpbOfSsmToSsmReqTypToEpbOfEpb
+  architecture:arxml-graph-entity:connector/extracted/SsmStToEpbOfSsmToSsmStToEpbOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/SsmStToEpbOfSsmToSsmStToEpbOfEpb
+  architecture:arxml-graph-entity:connector/extracted/VehBrkTqGrdtReqToEpbOfSsmToVehBrkTqGrdtReqToEpbOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/VehBrkTqGrdtReqToEpbOfSsmToVehBrkTqGrdtReqToEpbOfEpb
+  architecture:arxml-graph-entity:connector/extracted/VehBrkTqReqToEpbOfSsmToVehBrkTqReqToEpbOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/VehBrkTqReqToEpbOfSsmToVehBrkTqReqToEpbOfEpb
+  architecture:arxml-graph-entity:connector/extracted/VehHldStOfSsmToVehHldStOfEpb: /Epb_ConfigI/SwComponentTypes/Chassis/VehHldStOfSsmToVehHldStOfEpb
+  architecture:arxml-graph-entity:data-type/authored/EpbActrDiagRawSt1: /Epb_ConfigI_Authored/ApplicationDataTypes/EpbActrDiagRawSt1
+  architecture:arxml-graph-entity:data-type/authored/EpbSwitchPosSt1: /Epb_ConfigI_Authored/ApplicationDataTypes/EpbSwitchPosSt1
+  architecture:arxml-graph-entity:data-type/extracted/Ag1: /Epb_ConfigI/ApplicationDataTypes/Ag1
+  architecture:arxml-graph-entity:data-type/extracted/BrkActrMod1: /Epb_ConfigI/ApplicationDataTypes/BrkActrMod1
+  architecture:arxml-graph-entity:data-type/extracted/BrkReqTyp1: /Epb_ConfigI/ApplicationDataTypes/BrkReqTyp1
+  architecture:arxml-graph-entity:data-type/extracted/DevErrSt2: /Epb_ConfigI/ApplicationDataTypes/DevErrSt2
+  architecture:arxml-graph-entity:data-type/extracted/DevSt4: /Epb_ConfigI/ApplicationDataTypes/DevSt4
+  architecture:arxml-graph-entity:data-type/extracted/EpbBtnCtrlSt1: /Epb_ConfigI/ApplicationDataTypes/EpbBtnCtrlSt1
+  architecture:arxml-graph-entity:data-type/extracted/OperModSt1: /Epb_ConfigI/ApplicationDataTypes/OperModSt1
+  architecture:arxml-graph-entity:data-type/extracted/Tq4: /Epb_ConfigI/ApplicationDataTypes/Tq4
+  architecture:arxml-graph-entity:data-type/extracted/TqGrdt1: /Epb_ConfigI/ApplicationDataTypes/TqGrdt1
+  architecture:arxml-graph-entity:data-type/extracted/VehHldSt1: /Epb_ConfigI/ApplicationDataTypes/VehHldSt1
+  architecture:arxml-graph-entity:interface/authored/EpbActrDiagRaw1: /Epb_ConfigI_Authored/PortInterfaces/EpbActrDiagRaw1
+  architecture:arxml-graph-entity:interface/authored/EpbSwitchPos1: /Epb_ConfigI_Authored/PortInterfaces/EpbSwitchPos1
+  architecture:arxml-graph-entity:interface/extracted/BodyPitchAg1: /Epb_ConfigI/PortInterfaces/BodyPitchAg1
+  architecture:arxml-graph-entity:interface/extracted/BrkReqTyp1: /Epb_ConfigI/PortInterfaces/BrkReqTyp1
+  architecture:arxml-graph-entity:interface/extracted/EpbActrFltSt1: /Epb_ConfigI/PortInterfaces/EpbActrFltSt1
+  architecture:arxml-graph-entity:interface/extracted/EpbActrMod1: /Epb_ConfigI/PortInterfaces/EpbActrMod1
+  architecture:arxml-graph-entity:interface/extracted/EpbActrTq1: /Epb_ConfigI/PortInterfaces/EpbActrTq1
+  architecture:arxml-graph-entity:interface/extracted/EpbActvn1: /Epb_ConfigI/PortInterfaces/EpbActvn1
+  architecture:arxml-graph-entity:interface/extracted/EpbBtnCtrlSt1: /Epb_ConfigI/PortInterfaces/EpbBtnCtrlSt1
+  architecture:arxml-graph-entity:interface/extracted/EpbDrvrActvnIndcn1: /Epb_ConfigI/PortInterfaces/EpbDrvrActvnIndcn1
+  architecture:arxml-graph-entity:interface/extracted/OperModSt1: /Epb_ConfigI/PortInterfaces/OperModSt1
+  architecture:arxml-graph-entity:interface/extracted/PrkgBrkAppldIndcn1: /Epb_ConfigI/PortInterfaces/PrkgBrkAppldIndcn1
+  architecture:arxml-graph-entity:interface/extracted/SsmSt1: /Epb_ConfigI/PortInterfaces/SsmSt1
+  architecture:arxml-graph-entity:interface/extracted/VehBrkTqGrdtReq1: /Epb_ConfigI/PortInterfaces/VehBrkTqGrdtReq1
+  architecture:arxml-graph-entity:interface/extracted/VehBrkTqReq1: /Epb_ConfigI/PortInterfaces/VehBrkTqReq1
+  architecture:arxml-graph-entity:interface/extracted/VehHldSt1: /Epb_ConfigI/PortInterfaces/VehHldSt1
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbActrDiagRaw: /Epb_ConfigI_Authored/SwComponentTypes/EpbCtrl/EpbActrDiagRaw
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbSwitchPos: /Epb_ConfigI_Authored/SwComponentTypes/EpbCtrl/EpbSwitchPos
+  architecture:arxml-graph-entity:port/extracted/Chassis/EpbActvn: /Epb_ConfigI/SwComponentTypes/Chassis/EpbActvn
+  architecture:arxml-graph-entity:port/extracted/Chassis/EpbDrvrActvnIndcn: /Epb_ConfigI/SwComponentTypes/Chassis/EpbDrvrActvnIndcn
+  architecture:arxml-graph-entity:port/extracted/Chassis/OperMod: /Epb_ConfigI/SwComponentTypes/Chassis/OperMod
+  architecture:arxml-graph-entity:port/extracted/Epb/BodyPitchAgAbsltEstimd: /Epb_ConfigI/SwComponentTypes/Epb/BodyPitchAgAbsltEstimd
+  architecture:arxml-graph-entity:port/extracted/Epb/EpbActrFltSt: /Epb_ConfigI/SwComponentTypes/Epb/EpbActrFltSt
+  architecture:arxml-graph-entity:port/extracted/Epb/EpbActrMod: /Epb_ConfigI/SwComponentTypes/Epb/EpbActrMod
+  architecture:arxml-graph-entity:port/extracted/Epb/EpbActrTq: /Epb_ConfigI/SwComponentTypes/Epb/EpbActrTq
+  architecture:arxml-graph-entity:port/extracted/Epb/EpbActvn: /Epb_ConfigI/SwComponentTypes/Epb/EpbActvn
+  architecture:arxml-graph-entity:port/extracted/Epb/EpbBtnCtrlSt: /Epb_ConfigI/SwComponentTypes/Epb/EpbBtnCtrlSt
+  architecture:arxml-graph-entity:port/extracted/Epb/EpbDrvrActvnIndcn: /Epb_ConfigI/SwComponentTypes/Epb/EpbDrvrActvnIndcn
+  architecture:arxml-graph-entity:port/extracted/Epb/OperMod: /Epb_ConfigI/SwComponentTypes/Epb/OperMod
+  architecture:arxml-graph-entity:port/extracted/Epb/PrkgBrkAppldIndcn: /Epb_ConfigI/SwComponentTypes/Epb/PrkgBrkAppldIndcn
+  architecture:arxml-graph-entity:port/extracted/Epb/SsmReqTypToEpb: /Epb_ConfigI/SwComponentTypes/Epb/SsmReqTypToEpb
+  architecture:arxml-graph-entity:port/extracted/Epb/SsmStToEpb: /Epb_ConfigI/SwComponentTypes/Epb/SsmStToEpb
+  architecture:arxml-graph-entity:port/extracted/Epb/VehBrkTqGrdtReqToEpb: /Epb_ConfigI/SwComponentTypes/Epb/VehBrkTqGrdtReqToEpb
+  architecture:arxml-graph-entity:port/extracted/Epb/VehBrkTqReqToEpb: /Epb_ConfigI/SwComponentTypes/Epb/VehBrkTqReqToEpb
+  architecture:arxml-graph-entity:port/extracted/Epb/VehHldSt: /Epb_ConfigI/SwComponentTypes/Epb/VehHldSt
+  architecture:arxml-graph-entity:port/extracted/Ssm/EpbActrFltSt: /Epb_ConfigI/SwComponentTypes/Ssm/EpbActrFltSt
+  architecture:arxml-graph-entity:port/extracted/Ssm/EpbActrMod: /Epb_ConfigI/SwComponentTypes/Ssm/EpbActrMod
+  architecture:arxml-graph-entity:port/extracted/Ssm/EpbActrTq: /Epb_ConfigI/SwComponentTypes/Ssm/EpbActrTq
+  architecture:arxml-graph-entity:port/extracted/Ssm/EpbBtnCtrlSt: /Epb_ConfigI/SwComponentTypes/Ssm/EpbBtnCtrlSt
+  architecture:arxml-graph-entity:port/extracted/Ssm/PrkgBrkAppldIndcn: /Epb_ConfigI/SwComponentTypes/Ssm/PrkgBrkAppldIndcn
+  architecture:arxml-graph-entity:port/extracted/Ssm/SsmReqTypToEpb: /Epb_ConfigI/SwComponentTypes/Ssm/SsmReqTypToEpb
+  architecture:arxml-graph-entity:port/extracted/Ssm/SsmStToEpb: /Epb_ConfigI/SwComponentTypes/Ssm/SsmStToEpb
+  architecture:arxml-graph-entity:port/extracted/Ssm/VehBrkTqGrdtReqToEpb: /Epb_ConfigI/SwComponentTypes/Ssm/VehBrkTqGrdtReqToEpb
+  architecture:arxml-graph-entity:port/extracted/Ssm/VehBrkTqReqToEpb: /Epb_ConfigI/SwComponentTypes/Ssm/VehBrkTqReqToEpb
+  architecture:arxml-graph-entity:port/extracted/Ssm/VehHldSt: /Epb_ConfigI/SwComponentTypes/Ssm/VehHldSt
+  architecture:arxml-graph-entity:port/extracted/Susp/BodyPitchAgAbsltEstimd: /Epb_ConfigI/SwComponentTypes/Susp/BodyPitchAgAbsltEstimd
+  architecture:arxml-graph-entity:runnable/authored/EpbCtrl/Epb_Tick: /Epb_ConfigI_Authored/SwComponentTypes/EpbCtrl/Epb_InternalBehavior/Epb_Tick
+  architecture:arxml-graph-entity:timing-event/authored/EpbCtrl/Epb_Tick_TimingEvent: /Epb_ConfigI_Authored/SwComponentTypes/EpbCtrl/Epb_InternalBehavior/Epb_Tick_TimingEvent
+reference_id: epb
+reference_version: 4.0.0
+schema_version: '1'

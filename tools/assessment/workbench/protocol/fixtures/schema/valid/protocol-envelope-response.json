@@ -1,0 +1,14 @@
+{
+  "protocol": "xavet/1",
+  "id": "2",
+  "result": {
+    "ok": true,
+    "data": {
+      "profile_id": "profile-0001",
+      "scope": {
+        "layers_in_scope": []
+      }
+    },
+    "issues": []
+  }
+}

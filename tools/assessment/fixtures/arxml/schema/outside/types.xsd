@@ -1,0 +1,12 @@
+<!-- XAVET project-authored fixture; not an AUTOSAR schema and not licensed content. -->
+<!-- Deliberately a sibling of escaping-import/ rather than a member of it: it is the file that
+     fixture's import escapes the named schema directory to reach. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:xavet:fixture:types"
+           elementFormDefault="qualified">
+  <xs:simpleType name="IdentifierType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z][A-Za-z0-9_]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

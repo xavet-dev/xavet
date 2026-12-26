@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Project-authored hostile fixture (XAVET, M3B-1a task 2). Not an AUTOSAR artifact and not
+  derived from one: every byte of it was written for this repository.
+
+  Well formed, correctly namespaced, and not an ARXML document: the root element is not
+  AUTOSAR. It is here because "the operator pointed the verb at the wrong file" is the
+  commonest way an assessment run goes wrong, and it must be answered by a named refusal
+  rather than by a validation whose result happens to be invalid. The two mean entirely
+  different things to an assessor.
+
+  Expected refusal: unexpected-root-element.
+-->
+<CONFIGURATION xmlns="http://autosar.org/schema/r4.0">
+  <SHORT-NAME>NotAnArxmlRoot</SHORT-NAME>
+</CONFIGURATION>

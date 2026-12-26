@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Project-authored hostile fixture (XAVET, M3B-1a task 2). Not an AUTOSAR artifact and not
+  derived from one: every byte of it was written for this repository.
+
+  A candidate document that asks the loader to read a file for it. The system identifier is
+  relative, so it resolves against whatever directory the document is parsed from, which is
+  why the test copies this fixture next to a sentinel file it creates itself rather than
+  naming an absolute path: an absolute one would be unreadable on some machines and would
+  make the test pass for the wrong reason.
+
+  Expected refusal: external-reference-refused, classified by the declaration asking for a
+  system identifier, before the reference in the body is ever reached.
+-->
+<!DOCTYPE AUTOSAR [
+  <!ENTITY exfiltrated SYSTEM "operator-secret.txt">
+]>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>&exfiltrated;</SHORT-NAME>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

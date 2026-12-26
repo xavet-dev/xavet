@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:gate-execution-record:v1",
+  "title": "XAVET Gate Execution Record",
+  "description": "One recorded G0-G5 gate determination made inside an assessment session (M3A-2b). It **wraps** M1's frozen `gate-observation.schema.json` rather than extending it, and `evidence-intake-record.schema.json` is the precedent it copies exactly -- as `checkpoint-record.schema.json` does for `operator-checkpoint` -- because the frozen document is `unevaluatedProperties: false`, is right about what it describes, and cannot grow. What it describes is a *determination*: which gate, whether it triggered, on what scope, with what effect, on what basis, and who performed it. What it has nowhere to hold is the session facts that make such a determination resolvable: which session it belongs to, and **which recorded control-point outcomes it rests on**. So the observation is carried whole under `observation` and those bindings are added beside it. `gates.py`'s `evaluate_gate` and `to_observation` have existed since M1 with **no caller anywhere in the repository**; the service that writes this record is that caller, and the embedded observation is exactly what `to_observation` emits, verbatim and un-restated -- which is why no field of it is repeated here. **`determination_basis` is always `executed` on this record kind**, and the service asserts it rather than accepting it: the record kind is *the G0-G5 execution records*, and the only producers the service calls are `gates.evaluate_gate` (G1-G5) and `gates.evaluate_g0_executed` (G0, added by this milestone because `evaluate_gate` refuses G0 by design and `evaluate_g0_declared` produces the `declared` basis from a SUT profile). The assertion is the service's rather than a `const` here because the frozen document's own `determination_basis` `$ref`s the vocabulary, and a sibling `const` inside the wrap would restate a frozen field -- the one thing the `$ref`-and-restate-nothing discipline forbids. This schema validates SHAPE ONLY. What it deliberately does not express, each because the service holds a manifest no document can see: that every `checkpoint_refs` entry names a checkpoint this session tracks (`checkpoint-unknown`), that every `observation.evidence_refs` entry names a tracked intake (`evidence-unknown`), and that the determination is one `gates.py` would make (`gate-invalid`).",
+  "type": "object",
+  "properties": {
+    "gate_record_id": {
+      "$ref": "#/$defs/gate_record_ref",
+      "description": "This record's identifier, minted at `session gate` (`gob-` + 32 lowercase hex), in the `ses-`/`reg-`/`dec-`/`tri-`/`evi-`/`chk-`/`icp-`/`res-` family. Its own namespace, because a gate determination is neither a control-point outcome nor a resolution and nothing may cite it as one. Unique, never ordered or parsed -- the same discipline every other minted identifier in this package follows."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session this gate determination was recorded in, copied from `session.yaml`. It is what binds the document to the root that tracks it: content addressing proves only that the bytes match the name they are filed under, so another session's gate record -- a valid document of the wrong session -- would otherwise verify perfectly when copied in and repointed at. The service that holds both compares them on every read and refuses a mismatch, exactly as it does for a declaration, the participant register, a trial, an evidence intake, both checkpoint kinds and a resolution."
+    },
+    "observation": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:gate-observation:v1",
+      "description": "M1's frozen gate observation, carried whole and unmodified, exactly as `gates.to_observation` emits it. `$ref`ed rather than restated so `gate_id`'s closed set, `primary_claim_effect`, `decision_state_cap`, the `minItems: 1` on `affected_scope` and on `evidence_refs`, and the `dependent_tests` -> `status: Blocked` pin all keep exactly one definition, and so a change to M1's document cannot silently fail to reach this one -- the treatment `evidence-intake-record.schema.json` gives the frozen `evidence-reference` it wraps and `checkpoint-record.schema.json` the frozen `operator-checkpoint`. `observation.evidence_refs` stays `minItems: 1`: a passed gate must prove what scope was checked and on what basis, not only a rejected one, and the service existence-checks every entry as an intake id. `observation.performed_by` is the participant who performed the gate determination; this record's own `recorded_by` is who ran the recording act, which is a different fact and cannot be one field."
+    },
+    "checkpoint_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/checkpoint_ref"
+      },
+      "description": "The recorded control-point outcomes this gate determination rests on, by `checkpoint_record_id`. **Required and possibly empty**, the treatment `trial-execution-record.schema.json` gives its own `evidence_refs` and `deviations` and `checkpoint-record.schema.json` its citation arrays: a gate determination that rests on no recorded checkpoint -- G0's no-LLM-path check is the obvious one, made against the SUT's operator-invocable surface rather than against any test case -- and one whose citations were forgotten are different facts, and only the first is writable. `icp-` ids are unrepresentable here on purpose: the session's manifest-backed input checkpoint is an inventory of reference facts rather than an outcome a gate could rest on, and its consequences reach a gate through the tests they block rather than through a citation. Existence is checked by the service (`checkpoint-unknown`)."
+    },
+    "recorded_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The participant who recorded this determination, resolved against the session's frozen participant register. Distinct from `observation.performed_by`, which is who made the determination: who ran the recording act and who is answerable for the judgement are different facts, the same two-facts-one-field distinction `performed_by`/`actor` already carries on every trial verb."
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the determination was recorded, from the package's one timestamp source (`commit._now_utc_iso`). Distinct from `observation.timestamp`, which is when the determination was made."
+    }
+  },
+  "required": [
+    "gate_record_id",
+    "session_id",
+    "observation",
+    "checkpoint_refs",
+    "recorded_by",
+    "recorded_at"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gate_record_ref": {
+      "type": "string",
+      "description": "`gob-` + 32 lowercase hex characters -- one minted gate-execution-record identifier. Its own namespace beside `chk-`, `icp-` and `res-`, so no citation written for one record kind can name another. The leading `(?![\\s\\S]*[\\r\\n])` closes the hole `arxml-schema-validation`'s `sha256` describes: the reference implementation of `pattern` is Python's `re`, where `$` also matches *before a trailing newline*, so the anchored pattern alone accepts `gob-...\\n` -- an id that compares unequal to the very record it claims to name, in a schema frozen at Release 0.1.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])gob-[0-9a-f]{32}$"
+    },
+    "checkpoint_ref": {
+      "type": "string",
+      "description": "`chk-` + 32 lowercase hex characters -- one minted procedural-checkpoint identifier, byte-identical to the pattern `checkpoint-record.schema.json`, `evidence-resolution-record.schema.json`, `trial-execution-record.schema.json` and `evidence-intake-record.schema.json` all carry, so one identifier keeps one spelling across every document that names it. Shape only; existence is the service's question (`checkpoint-unknown`). The leading `(?![\\s\\S]*[\\r\\n])` refuses a line break ahead of everything else, for the reason `gate_record_ref` gives.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])chk-[0-9a-f]{32}$"
+    }
+  }
+}

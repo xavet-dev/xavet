@@ -1,0 +1,18 @@
+# Project-authored conformance fixture (M3B-2a task 1): one entry per entity collection the
+# normalized graph declares -- component, port, interface, data-type, compu-method, connector,
+# runnable and timing-event, the eight `local_key` collection tokens the EPB fact manifest actually
+# uses. Every collection is driven rather than one, because a map that bound only ports would
+# validate even if the schema had been narrowed to them by accident.
+schema_version: '1'
+reference_id: epb
+reference_version: 4.0.0
+capability_id: architecture-graph-diff
+entries:
+  architecture:arxml-graph-entity:component/authored/EpbCtrl: /Sut/Components/EpbController
+  architecture:arxml-graph-entity:compu-method/authored/EpbSwitchPosSt1: /Sut/Units/EpbSwitchPosSt1
+  architecture:arxml-graph-entity:connector/extracted/EpbActvnToEpbActvnOfEpb: /Sut/Composition/EpbActvnLink
+  architecture:arxml-graph-entity:data-type/authored/EpbSwitchPosSt1: /Sut/DataTypes/EpbSwitchPosSt1
+  architecture:arxml-graph-entity:interface/authored/EpbSwitchPos1: /Sut/Interfaces/EpbSwitchPos1
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbSwitchPos: /Sut/Components/EpbController/EpbSwitchPos
+  architecture:arxml-graph-entity:runnable/authored/EpbCtrl/Epb_Tick: /Sut/Components/EpbController/Behavior/Epb_Tick
+  architecture:arxml-graph-entity:timing-event/authored/EpbCtrl/Epb_Tick_TimingEvent: /Sut/Components/EpbController/Behavior/Epb_Tick_TimingEvent

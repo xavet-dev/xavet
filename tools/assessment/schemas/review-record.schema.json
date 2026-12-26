@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:review-record:v1",
+  "title": "XAVET Assessor Workbench Review Record",
+  "description": "`reviews/<review_id>-<hash>.json`: the durable evidence that a named assessor explicitly confirmed a specific generated bundle (M2Da). It exists because consequential assessor actions have to be explicitly confirmed and auditable, and because `freeze_plan` (Task 15) may only publish a bundle whose content still matches a prior review: without a record of *what* was reviewed, 'reviewed' would be a status a workspace merely carries rather than a claim about content that a later operation can re-check. Two placement decisions are load-bearing and were both settled by review of this plan. **First, the record lives under `reviews/`, never under `generated/`** -- a record written inside the directory it hashes would either have to hash itself (impossible) or be excluded by a special case that would then be the one thing a review does not cover; keeping it outside makes 'hash everything this record describes' and 'hash the six generated artifacts' the same statement. **Second, `content_hashes` covers exactly `plan_service.GENERATED_ARTIFACT_NAMES` -- the fixed six -- and nothing else**, not 'whatever happens to be in `generated/`', which would make the covered set depend on directory contents that a later write could change. That key set is pinned in Python rather than as a schema `enum` or `required` list, for the same reason `assessment-workspace.schema.json` leaves `status` open: no `schemas/*.json` document in this repo may declare a JSON Schema `enum`, and closed sets that belong to the client lifecycle rather than to the frozen M1 assessment vocabulary are Python-side invariants (`workbench/plan_service.py`). This schema validates SHAPE ONLY; that the hashes still describe what is on disk is re-derived on every read, never assumed.",
+  "type": "object",
+  "properties": {
+    "review_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "This review's identifier, and the base name of the file that holds it (`reviews/<review_id>-<content hash>.json`). Distinct from the `operation_id` of the commit that recorded the review in the workspace manifest and audit log: one names the assessor's confirmation, the other names the transaction that persisted it. Opaque -- nothing derives meaning by parsing it."
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the assessor confirmed the bundle. Captured once, when the review record is minted, and carried into the recording commit's own `detail` so the two agree."
+    },
+    "actor": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "Who confirmed the bundle -- the assessor identity the caller supplied. This is the whole point of the record: a freeze is permitted only because a *named* someone reviewed this exact content."
+    },
+    "content_hashes": {
+      "type": "object",
+      "description": "What was reviewed, as `artifact name -> sha256:<64 hex>` over each artifact's canonical-JSON content. The key set is exactly `plan_service.GENERATED_ARTIFACT_NAMES` (see this document's own description) -- never this record itself, and never anything else that happens to sit beside the reviewed artifacts on disk. `freeze_plan` re-derives these same hashes and refuses to publish unless every one still matches, which is what turns 'the workspace says reviewed' into 'this content was reviewed'.",
+      "additionalProperties": { "$ref": "#/$defs/content_hash" },
+      "unevaluatedProperties": false
+    }
+  },
+  "required": ["review_id", "reviewed_at", "actor", "content_hashes"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_hash": {
+      "type": "string",
+      "description": "`sha256:` + 64 lowercase hex characters, exactly what `_canonical_json.canonical_json_digest` emits -- whole and untruncated, so comparing two of them is comparing two contents.",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

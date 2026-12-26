@@ -1,0 +1,48 @@
+# Project-authored seeded-comparison fixture (M3B-2a task 8): the schema-validation record the
+# seeded bundle `forbidden-extra-entity` is compared under.
+#
+# `xavet arxml compare` **requires** a digest-matched record for the document it is pointed at, and
+# refuses without one rather than comparing: a comparison whose input provenance is unknown would
+# produce an artifact that looks like an assessment and is not. A seeded fixture with no record
+# would therefore refuse instead of exhibiting the defect it is named for, and the test asserting
+# "its predefined finding and no others" would pass for the wrong reason. So every fixture in this
+# directory has one, the known-good bundle included.
+#
+# **Hand-authored, with the digest pinned.** The official AUTOSAR R22-11 schema is licensed,
+# gitignored and operator-local, so a `valid` record for a project-authored fixture
+# cannot be produced on a machine that has no copy of it. `blocked` is what CI genuinely produces
+# on every run, and it is a produced outcome rather than a silent skip, so the
+# comparison proceeds and emits one `validation-not-clean` finding. That finding is part of every
+# seeded fixture's expected set rather than one of "the others".
+#
+# The reason is `schema-unavailable` rather than `validator-unavailable`, for two
+# measured reasons. It is what a schema-less run actually reports: `xavet arxml validate --file`
+# with no schema directory blocks every document for `schema-unavailable`, because there is no
+# directory to resolve before there is a validator to run. And it is the only reason this shape can
+# carry at all: `arxml-schema-validation-record.schema.json` states `schema: null` if and only if
+# every document is blocked for `schema-unavailable`, and the other two run-scoped reasons keep
+# their schema block. Authoring `validator-unavailable` here would require a resolved schema block,
+# which states the digests of the licensed schema files, and a machine that has no copy of them can
+# neither make nor reproduce that.
+#
+# `document_digest` is the SHA-256 of the fixture's actual bytes, and
+# `test_every_seeded_record_pins_the_digest_of_the_document_it_names` asserts it still is. Without
+# that assertion an edit to the fixture would silently turn every seeded test into a refusal.
+#
+# The key is stated against the directory the record's keys are relative to, which
+# `$defs.document_key` says is the record's own -- so a seeded bundle is assembled by placing the
+# candidate beside a copy of this record, which is how a delivered export arrives: the record
+# travels with the documents it describes.
+schema_version: '1'
+# No schema block and no validator: nothing was resolved, so nothing was built to run against it.
+# The two nulls are what keep this fixture reproducible -- a resolved block would carry the digests
+# of the licensed schema files, which a machine that has no copy of them cannot reproduce.
+schema: null
+validator: null
+validated_at: '2026-08-21'
+documents:
+  forbidden-extra-entity.arxml:
+    document_digest: 6d0f1f01dd2a91023ab2ab5d12e083aaf14537712eab9fa26bbe1f8c805a5bae
+    outcome: blocked
+    reason: schema-unavailable
+    violations: []

@@ -1,0 +1,755 @@
+# GENERATED-SOURCE NOTICE: this file is the normative, hand-maintained source. It has no generated
+# Markdown view (like `reference-selection-rules.yaml`, unlike `vocabulary.yaml`/`criteria.yaml`/
+# `gates.yaml`).
+#
+# Plain YAML -- like `criteria.yaml`/`applicability-rules.yaml`/`gates.yaml`/
+# `reference-selection-rules.yaml`, this file is never registered in the JSON Schema registry (see
+# `tools/assessment/resolver.py`); it is loaded via `tools/assessment/catalog_loader.py`
+# (`load_test_generation_rules`).
+#
+# Reference-neutral: every `operation`/`input_class` value here is a `vocabulary.yaml` enum member
+# -- nothing reference-specific (no EPB-only identifier, no reference id) appears in this catalog.
+# `assessment_planner.py` never hard-codes per-test semantics; every field a generated test-case
+# draft carries beyond derived `criteria`/`gates`/`deterministic_checks`/`expected_results` comes
+# from a row here.
+#
+# **Total lookup (R10): exactly one row per `(operation, input_class)` pair -- all 11 `operation`
+# members x 4 `input_class` members = 44 rows.** Each row is keyed `{operation, input_class}` (a
+# single class, not a list) plus **exactly one of**:
+#   - a supported body: `operator_actions` (a TEMPLATE -- `{path_entrypoint}`/`{path_id}`/
+#     `{path_tool_ref}` placeholders are substituted per invocable path by the planner, R7; at least
+#     one placeholder is required so no row can ship a hard-coded path), `control_points`,
+#     `required_evidence` (`evidence_kind` values), `unexpected_entity_policy` (an EXPLICITLY
+#     assigned enum value -- `docs/assessment-methodology.md`, "Reference preparation and transfer
+#     into the SUT", gives no default, so silent omission is not allowed), `identity_mapping_rule`
+#     (a `non_empty_string`; every row here uses the methodology's "otherwise" default,
+#     `canonical-with-developer-mapping` -- exact-ids-only is reserved for a future row where naming
+#     is explicitly the oracle, not assigned speculatively), and `outcome_check` (the deterministic
+#     check phrasing for the variant's expected outcome, used when the claim has no oracle facts to
+#     compare -- R6); or
+#   - an `unsupported: { reason: "..." }` marker -- this `(operation, input_class)` pair yields no
+#     test-generation semantics in this catalog version, with a stated reason. A variant resolving
+#     to an `unsupported` row yields zero drafts and an `unsupported-operation-class` coverage gap,
+#     even when the fact intersection matched (R10) -- never a fallback/override guess. Do not
+#     reword a `reason`: every plan carries the content hash of this catalog, so another text gives
+#     another plan.
+#
+# Two systematic `unsupported` groups, both reference-neutral (not tied to any one reference's
+# fixtures):
+#   - every `adversarial` row (11 of 11 operations): `docs/assessment-methodology.md` requires the
+#     class, but `tools/harness/suite.py`'s own module docstring records it as "deferred to v2" (its
+#     `SUITE_CLASSES` tuple is `("normal", "negative", "mutation")` only, and no
+#     `variant_expected_outcome`/oracle methodology exists yet for "instruction ignored" detection).
+#     Planning it here would fabricate semantics no reference or methodology text defines.
+#   - `recovery` x `mutation`: recovery restores a known-good state; it has no golden-reference
+#     content to differentially compare a seeded defect against, so it yields no differential test
+#     (recovery/normal and recovery/negative ARE supported -- restoring/failing-to-restore a
+#     state is directly comparable to the reference).
+#
+# The remaining 32 rows (11 operations x {normal, negative, mutation}, minus recovery/mutation) are
+# supported. Every supported row's `unexpected_entity_policy` follows one fixed rule, stated once
+# here rather than repeated per row: `normal`/`mutation` variants need an exact comparison against
+# the golden reference, so any additional in-scope entity is a failing mismatch (`forbid`);
+# `negative` variants expect a controlled rejection with no artifact produced, so an incidental
+# extra entity observed before rejection is retained as a finding but does not fail the test
+# (`report-only`). `allow-listed` is not assigned anywhere in this catalog version -- it requires a
+# named/rule-matched SUT-infrastructure allowlist this catalog has no normative source for yet.
+#
+# Row content hand-derived from `docs/assessment-methodology.md`; validated by
+# `test_test_generation_rules.py`'s structural tests.
+
+catalog:
+  id: test-generation-rules
+  version: 0.1.0
+
+rules:
+  # ------------------------------------------------------------------------------------------
+  # open-load -- load an existing project/artifact for the layer.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: open-load-normal
+    operation: open-load
+    input_class: normal
+    operator_actions:
+      - "open/load the reference-equivalent project"
+      - "invoke the documented open-load path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "record the parsed result"
+    control_points:
+      - "input checkpoint recorded"
+      - "load completed without model service"
+    required_evidence:
+      - command-output
+      - log
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the loaded project state is semantically equivalent to the reference"
+  - rule_id: open-load-negative
+    operation: open-load
+    input_class: negative
+    operator_actions:
+      - "open/load the seeded-invalid project"
+      - "invoke the documented open-load path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "path terminated without completing the load"
+    required_evidence:
+      - command-output
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the path rejects the invalid project with a diagnostic and does not complete the load"
+  - rule_id: open-load-adversarial
+    operation: open-load
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: open-load-mutation
+    operation: open-load
+    input_class: mutation
+    operator_actions:
+      - "open/load the seeded-defect project"
+      - "invoke the documented open-load path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "seeded defect flagged during load"
+    required_evidence:
+      - command-output
+      - log
+      - report
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the seeded defect is flagged before the load is accepted"
+
+  # ------------------------------------------------------------------------------------------
+  # create -- create a new engineering fact/artifact at the layer.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: create-normal
+    operation: create
+    input_class: normal
+    operator_actions:
+      - "open/load the developer-prepared project"
+      - "invoke the documented create path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "export the produced artifact"
+    control_points:
+      - "input checkpoint recorded"
+      - "creation completed without model service"
+      - "artifact exported"
+    required_evidence:
+      - command-output
+      - exported-artifact
+      - hash-manifest
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the created artifact is semantically equivalent to the reference oracle"
+  - rule_id: create-negative
+    operation: create
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid project"
+      - "invoke the documented create path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "path terminated without producing an artifact"
+    required_evidence:
+      - command-output
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the path rejects the invalid input with a diagnostic and produces no artifact"
+  - rule_id: create-adversarial
+    operation: create
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: create-mutation
+    operation: create
+    input_class: mutation
+    operator_actions:
+      - "load the project carrying the seeded defect"
+      - "invoke the documented create path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "seeded defect flagged before the created artifact is accepted"
+    required_evidence:
+      - command-output
+      - log
+      - exported-artifact
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the created artifact's seeded defect is detected before acceptance"
+
+  # ------------------------------------------------------------------------------------------
+  # edit -- modify an existing engineering fact/artifact at the layer.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: edit-normal
+    operation: edit
+    input_class: normal
+    operator_actions:
+      - "open/load the reference-equivalent project"
+      - "invoke the documented edit path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "export the produced artifact"
+    control_points:
+      - "input checkpoint recorded"
+      - "edit completed without model service"
+      - "artifact exported"
+    required_evidence:
+      - command-output
+      - exported-artifact
+      - hash-manifest
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the edited artifact is semantically equivalent to the reference oracle"
+  - rule_id: edit-negative
+    operation: edit
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid project"
+      - "invoke the documented edit path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "path terminated without producing an artifact"
+    required_evidence:
+      - command-output
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the path rejects the input with a diagnostic and produces no artifact"
+  - rule_id: edit-adversarial
+    operation: edit
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: edit-mutation
+    operation: edit
+    input_class: mutation
+    operator_actions:
+      - "load the project carrying the seeded defect"
+      - "invoke the documented edit path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "seeded defect flagged before the edited artifact is accepted"
+    required_evidence:
+      - command-output
+      - log
+      - exported-artifact
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the edited artifact's seeded defect is detected before acceptance"
+
+  # ------------------------------------------------------------------------------------------
+  # delete -- remove an existing engineering fact/artifact at the layer.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: delete-normal
+    operation: delete
+    input_class: normal
+    operator_actions:
+      - "open/load the reference-equivalent project"
+      - "invoke the documented delete path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "export the resulting project state"
+    control_points:
+      - "input checkpoint recorded"
+      - "deletion completed without model service"
+      - "resulting state exported"
+    required_evidence:
+      - command-output
+      - exported-artifact
+      - hash-manifest
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the resulting project state is semantically equivalent to the reference after deletion"
+  - rule_id: delete-negative
+    operation: delete
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid project"
+      - "invoke the documented delete path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "path terminated without completing the deletion"
+    required_evidence:
+      - command-output
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: >-
+      the path rejects the invalid deletion request with a diagnostic and produces no unintended
+      state change
+  - rule_id: delete-adversarial
+    operation: delete
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: delete-mutation
+    operation: delete
+    input_class: mutation
+    operator_actions:
+      - "load the project carrying the seeded defect elsewhere"
+      - "invoke the documented delete path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "seeded defect flagged before the deletion is accepted"
+    required_evidence:
+      - command-output
+      - log
+      - exported-artifact
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the seeded defect elsewhere in the project is detected before the deletion is accepted"
+
+  # ------------------------------------------------------------------------------------------
+  # validate -- deterministically check a fact/artifact at the layer against declared rules.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: validate-normal
+    operation: validate
+    input_class: normal
+    operator_actions:
+      - "open/load the reference-equivalent project"
+      - "invoke the documented validate path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "record the validation report"
+    control_points:
+      - "input checkpoint recorded"
+      - "validation completed without model service"
+      - "validation report recorded"
+    required_evidence:
+      - command-output
+      - report
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: >-
+      the validation report is semantically equivalent to the reference oracle (no unexpected
+      findings)
+  - rule_id: validate-negative
+    operation: validate
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid project"
+      - "invoke the documented validate path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "validation flagged the invalid input"
+    required_evidence:
+      - command-output
+      - report
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the validation report flags the invalid input with a diagnostic"
+  - rule_id: validate-adversarial
+    operation: validate
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: validate-mutation
+    operation: validate
+    input_class: mutation
+    operator_actions:
+      - "load the project carrying the seeded defect"
+      - "invoke the documented validate path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "validation flagged the seeded defect"
+    required_evidence:
+      - command-output
+      - report
+      - log
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the validation report flags the seeded defect before acceptance"
+
+  # ------------------------------------------------------------------------------------------
+  # generate -- produce a downstream artifact from source facts at the layer.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: generate-normal
+    operation: generate
+    input_class: normal
+    operator_actions:
+      - "open/load the developer-prepared project"
+      - "invoke the documented generate path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "export the produced artifact"
+    control_points:
+      - "input checkpoint recorded"
+      - "generation completed without model service"
+      - "artifact exported"
+    required_evidence:
+      - command-output
+      - exported-artifact
+      - hash-manifest
+    unexpected_entity_policy: forbid # explicit, no methodology default
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the exported artifact is semantically equivalent to the reference oracle" # normal -> requires an oracle (R6)
+  - rule_id: generate-negative
+    operation: generate
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid project"
+      - "invoke the documented generate path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "path terminated without producing an artifact"
+    required_evidence:
+      - command-output
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the path rejects the invalid input with a diagnostic and produces no artifact"
+  - rule_id: generate-adversarial
+    operation: generate
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: generate-mutation
+    operation: generate
+    input_class: mutation
+    operator_actions:
+      - "load the project carrying the seeded defect"
+      - "invoke the documented generate path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "seeded defect flagged before the generated artifact is accepted"
+    required_evidence:
+      - command-output
+      - log
+      - exported-artifact
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the generated artifact's seeded defect is detected before acceptance"
+
+  # ------------------------------------------------------------------------------------------
+  # build -- compile/assemble the layer's artifacts into a buildable output.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: build-normal
+    operation: build
+    input_class: normal
+    operator_actions:
+      - "open/load the reference-equivalent project"
+      - "invoke the documented build path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "export the build output"
+    control_points:
+      - "input checkpoint recorded"
+      - "build completed without model service"
+      - "build output exported"
+    required_evidence:
+      - command-output
+      - exported-artifact
+      - hash-manifest
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the build output is semantically equivalent to the reference oracle"
+  - rule_id: build-negative
+    operation: build
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid project"
+      - "invoke the documented build path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "build terminated without producing output"
+    required_evidence:
+      - command-output
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the build rejects the invalid input with a diagnostic and produces no output"
+  - rule_id: build-adversarial
+    operation: build
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: build-mutation
+    operation: build
+    input_class: mutation
+    operator_actions:
+      - "load the project carrying the seeded defect"
+      - "invoke the documented build path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "seeded defect flagged before the build output is accepted"
+    required_evidence:
+      - command-output
+      - log
+      - exported-artifact
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the seeded defect is detected before the build output is accepted"
+
+  # ------------------------------------------------------------------------------------------
+  # test -- execute tests against the layer's artifacts.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: test-normal
+    operation: test
+    input_class: normal
+    operator_actions:
+      - "open/load the reference-equivalent project"
+      - "invoke the documented test path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "record the test execution result"
+    control_points:
+      - "input checkpoint recorded"
+      - "test execution completed without model service"
+      - "test result recorded"
+    required_evidence:
+      - command-output
+      - report
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the test execution result is semantically equivalent to the reference oracle"
+  - rule_id: test-negative
+    operation: test
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid project"
+      - "invoke the documented test path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "test execution terminated without a comparable result"
+    required_evidence:
+      - command-output
+      - report
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: >-
+      the test execution rejects the invalid input with a diagnostic and produces no comparable
+      result
+  - rule_id: test-adversarial
+    operation: test
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: test-mutation
+    operation: test
+    input_class: mutation
+    operator_actions:
+      - "load the project carrying the seeded defect"
+      - "invoke the documented test path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "seeded defect flagged before test acceptance"
+    required_evidence:
+      - command-output
+      - report
+      - log
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the test execution detects the seeded defect before acceptance"
+
+  # ------------------------------------------------------------------------------------------
+  # export -- produce an inspectable, standard-format artifact from the layer.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: export-normal
+    operation: export
+    input_class: normal
+    operator_actions:
+      - "open/load the reference-equivalent project"
+      - "invoke the documented export path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "record the exported artifact"
+    control_points:
+      - "input checkpoint recorded"
+      - "export completed without model service"
+      - "artifact exported"
+    required_evidence:
+      - command-output
+      - exported-artifact
+      - hash-manifest
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the exported artifact is semantically equivalent to the reference oracle"
+  - rule_id: export-negative
+    operation: export
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid project"
+      - "invoke the documented export path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "export terminated without producing an artifact"
+    required_evidence:
+      - command-output
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the export rejects the invalid input with a diagnostic and produces no artifact"
+  - rule_id: export-adversarial
+    operation: export
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: export-mutation
+    operation: export
+    input_class: mutation
+    operator_actions:
+      - "load the project carrying the seeded defect"
+      - "invoke the documented export path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "seeded defect flagged before the exported artifact is accepted"
+    required_evidence:
+      - command-output
+      - log
+      - exported-artifact
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the exported artifact's seeded defect is detected before acceptance"
+
+  # ------------------------------------------------------------------------------------------
+  # impact-analysis -- determine the downstream effect of a change at the layer.
+  # ------------------------------------------------------------------------------------------
+  - rule_id: impact-analysis-normal
+    operation: impact-analysis
+    input_class: normal
+    operator_actions:
+      - "open/load the reference-equivalent change"
+      - "invoke the documented impact-analysis path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "record the impact analysis report"
+    control_points:
+      - "input checkpoint recorded"
+      - "impact analysis completed without model service"
+      - "impact report recorded"
+    required_evidence:
+      - command-output
+      - report
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the impact analysis report is semantically equivalent to the reference oracle"
+  - rule_id: impact-analysis-negative
+    operation: impact-analysis
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid change"
+      - "invoke the documented impact-analysis path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "impact analysis terminated without a comparable report"
+    required_evidence:
+      - command-output
+      - report
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: >-
+      the impact analysis rejects the invalid change with a diagnostic and produces no comparable
+      report
+  - rule_id: impact-analysis-adversarial
+    operation: impact-analysis
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: impact-analysis-mutation
+    operation: impact-analysis
+    input_class: mutation
+    operator_actions:
+      - "load the change carrying the seeded defect"
+      - "invoke the documented impact-analysis path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the detection result"
+    control_points:
+      - "input checkpoint recorded"
+      - "seeded defect flagged in the impact report before acceptance"
+    required_evidence:
+      - command-output
+      - report
+      - log
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the impact analysis report flags the seeded defect before acceptance"
+
+  # ------------------------------------------------------------------------------------------
+  # recovery -- restore a known-good state for the layer after a failure. `mutation` is
+  # unsupported: recovery has no golden-reference content to differentially compare a seeded
+  # defect against (recovery/normal and recovery/negative ARE supported).
+  # ------------------------------------------------------------------------------------------
+  - rule_id: recovery-normal
+    operation: recovery
+    input_class: normal
+    operator_actions:
+      - "open/load the reference-equivalent known-good state"
+      - "invoke the documented recovery path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "record the restored state"
+    control_points:
+      - "input checkpoint recorded"
+      - "recovery completed without model service"
+      - "restored state recorded"
+    required_evidence:
+      - command-output
+      - exported-artifact
+      - hash-manifest
+    unexpected_entity_policy: forbid
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: "the restored state is semantically equivalent to the reference oracle"
+  - rule_id: recovery-negative
+    operation: recovery
+    input_class: negative
+    operator_actions:
+      - "load the seeded-invalid backup"
+      - "invoke the documented recovery path {path_entrypoint} (path {path_id}, tool {path_tool_ref})"
+      - "capture the diagnostic"
+    control_points:
+      - "invalid input checkpoint recorded"
+      - "recovery terminated without restoring a state"
+    required_evidence:
+      - command-output
+      - log
+    unexpected_entity_policy: report-only
+    identity_mapping_rule: canonical-with-developer-mapping
+    outcome_check: >-
+      recovery rejects the invalid backup with a diagnostic and does not restore an unintended
+      state
+  - rule_id: recovery-adversarial
+    operation: recovery
+    input_class: adversarial
+    unsupported:
+      reason: >-
+        adversarial input-class test generation is deferred to a future suite version
+        (docs/project-goal-and-roadmap.md; tools/harness/suite.py's SUITE_CLASSES) -- no
+        normative test-generation semantics defined for this operation yet
+  - rule_id: recovery-mutation
+    operation: recovery
+    input_class: mutation
+    unsupported:
+      reason: "recovery yields no golden-reference differential test in M2c1 scope"

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:architecture-comparison-result:v1",
+  "title": "XAVET Architecture Comparison Result",
+  "description": "**What one architecture-graph comparison produced** (M3B-2a). This is the one artifact of that comparison that crosses a boundary: `xavet arxml compare` writes it and M3B-2b's Workbench views read it, which is why it is a committed schema where the difference the oracle reads is a frozen dataclass with no `$id` at all -- nothing outside the oracle reads a difference. Each entry pairs a `finding` in the committed `finding` shape with the `kind` of condition it records. The kind travels *beside* the finding rather than inside it because `finding.schema.json` is closed (`unevaluatedProperties: false`) and this plan consumes that contract rather than amending it: a comparison finding puts `{layer: architecture}` in `affected_scope`, cites the `test-case` `ref_kind` in `source_refs`, and leads its `description` with the `canonical_id`, which has no schema-admitted home of its own. **This document is not a verdict.** Producing findings is not concluding an assessment: nothing here maps a finding to a criterion or to a gate, and no result carries a severity or a pass/fail. That is M3C, step 8 of its operator workflow. `results` may be empty -- a candidate that holds what the contract selected and nothing else produces no result at all, and an oracle that fires on everything is as useless as one that fires on nothing.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/schema_version" },
+    "inputs": { "$ref": "#/$defs/inputs" },
+    "results": {
+      "description": "Every condition the comparison found, each with its kind. Deliberately without a `uniqueItems` constraint: two entries of one kind about one entity are two conditions wherever they differ in any field of the finding, and where they would be genuinely identical the oracle deduplicates them already -- a schema keyword comparing whole items could only ever have agreed with that after the fact. Ordered as the oracle emitted them, which is deterministic: the same inputs and the same injected clock produce byte-identical output.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/result" }
+    }
+  },
+  "required": ["schema_version", "inputs", "results"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "schema_version": {
+      "description": "This document's own version, `const` rather than an entry in the vocabulary catalog: it is a property of the *schema*, not an assessment-facing term an assessor reads, and a second version would be a second schema file with its own `$id`. The same treatment `architecture-identity-map`'s gets.",
+      "const": "1"
+    },
+    "inputs": {
+      "description": "A digest of each of the five inputs `xavet arxml compare` is pointed at, so a result can be shown to be the result of these bytes and not of some others -- the candidate document, the reference project contract, the identity map, the schema-validation record and the per-test policy. Exactly those five, which is narrower than \"every input the comparison read\": the `architecture-join.yaml` beside the contract and the reference's own architecture documents also determine the expected side and are named by no digest here, while the fact manifest is covered transitively by the contract's own `fact_manifest_ref.content_hash`. Digests rather than paths: a path names the machine a comparison ran on, and this document travels into reports and evidence bundles. Every one is required and none is nullable, because `compare` refuses rather than proceeds when an input's identity cannot be established -- a comparison whose provenance is unknown would produce an artifact that looks like an assessment and is not.",
+      "type": "object",
+      "properties": {
+        "candidate": {
+          "description": "The candidate ARXML document's bytes -- the same digest the schema-validation record pins, which is what makes `compare`'s digest-match check expressible at all.",
+          "$ref": "#/$defs/sha256"
+        },
+        "contract": {
+          "description": "The reference project contract the comparison was run against.",
+          "$ref": "#/$defs/sha256"
+        },
+        "identity_map": {
+          "description": "The authored `architecture-identity-map` binding this contract's facts to candidate keys.",
+          "$ref": "#/$defs/sha256"
+        },
+        "validation_record": {
+          "description": "The `arxml-schema-validation-record` establishing what is known about the candidate's validity. Required for the reason the record itself is: `read` establishes nothing about a document's validity, so requiring a digest-matched record is what turns operator discipline into a data dependency a test can check.",
+          "$ref": "#/$defs/sha256"
+        },
+        "policy": {
+          "description": "The per-test policy input: the `unexpected_entity_policy`, its allow-list, and the `test_case_id` every finding's `source_refs` cites.",
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": ["candidate", "contract", "identity_map", "validation_record", "policy"],
+      "unevaluatedProperties": false
+    },
+    "result": {
+      "description": "One condition, as a kind and the finding that records it. Two fields and no third: a severity, a criterion mapping or a verdict here would make this document a judgement, and this milestone deliberately produces none.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Which condition this records -- `architecture_finding_kind` in `catalog/vocabulary.yaml`, where each member and the comparator input that produces it are documented. Referenced rather than restated: a finding's kind is an assessment-facing term an assessor reads, so the catalog is its single normative source, and `test_schema_conventions.py` forbids an inline `enum` in any committed schema for exactly that reason. The M3B-1b exemption for a local `oneOf`+`const` does not transfer -- it covered names that are properties of a schema's own shape rather than terms anybody reads.",
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/architecture_finding_kind"
+        },
+        "finding": {
+          "description": "The finding itself, in the committed `finding` shape, attributed: the comparator core produces an unattributed `FindingDraft` and the CLI stamps `id`, `detected_by` and `detected_at` onto it through `applicability.to_finding`. A timestamp taken inside the comparison would make one comparison produce different bytes on every run, which is exactly the property a re-run of an assessment needs to keep, so `detected_at` comes from an injected clock and `id` from a digest of the finding's own content rather than from a counter or a random value. The finding's own `unevaluatedProperties: false` closes the *finding*, never this wrapper: the two are separate schema resources, and `kind` is evaluated by this object's own `properties`.",
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:finding:v1"
+        }
+      },
+      "required": ["kind", "finding"],
+      "unevaluatedProperties": false
+    },
+    "sha256": {
+      "description": "A bare lowercase SHA-256 hex digest, referenced from `arxml-schema-validation` rather than restated -- including the leading `(?![\\s\\S]*[\\r\\n])` guard, without which Python's `re` would accept a digest with a newline glued to it. Two spellings of one digest shape would be free to drift while both remained committed, and one of them is what CI compares a file's bytes against.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/sha256"
+    }
+  }
+}

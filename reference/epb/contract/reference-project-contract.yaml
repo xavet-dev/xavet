@@ -1,0 +1,120 @@
+# reference/epb/contract/reference-project-contract.yaml
+#
+# EPB v1 Reference Project Contract (RPC) instance, per
+# docs/plans/20260721-m1b-reference-fact-manifest.md's design decision 7 and
+# tools/assessment/schemas/reference-project-contract.schema.json. This is an
+# authored artifact (unlike fact-manifest.yaml, which is builder-generated),
+# but its fact_manifest_ref.content_hash MUST be kept in sync with the actual
+# bytes of contract/fact-manifest.yaml -- tools/assessment/tests/
+# test_reference_project_contract.py's drift check re-derives that hash from
+# the real file and fails if this value goes stale (a "reports a distinct
+# violation for ... stale content_hash" case is exercised directly against
+# manifest_conformance.check, separately from this instance's own freshness).
+#
+# supported_layers/supported_input_classes reflect exactly what
+# contract/fact-manifest.yaml actually contains as of this reference_id/
+# version: all six sut_layer values the EPB fact set spans, and the three
+# input_class values EPB v1's suite/{normal,negative,mutation}/manifest.yaml
+# actually populate -- `adversarial` is deliberately absent (v1 has no
+# suite/adversarial/ yet, per reference/epb/README.md's Scope section).
+#
+# oracle_capabilities[] together cover every expected-output fact_kind the
+# manifest carries (arxml-graph-entity, symbol, trace-link,
+# vector-expectation) -- manifest_conformance.check verifies this coverage is
+# exhaustive.
+
+reference_id: epb
+# 2.0.0 (2026-08-23): owner-qualified entity identity retired four 1.0.0 ids
+# (port/authored/{EpbActrDiagRaw,EpbSwitchPos}, runnable/authored/Epb_Tick,
+# timing-event/authored/Epb_Tick_TimingEvent -> .../Epb/...), M1b decision 2;
+# moves together with architecture-join.yaml `reference_version` and the
+# builder's `version`.
+# 3.0.0 (2026-08-23): the ARXML remediation
+# (docs/plans/20260822-reference-arxml-remediation.md) gave the extracted Epb
+# type its fourteen ports as P-/R-PORT-PROTOTYPEs, retiring the fourteen
+# ownerless blueprint ids port/extracted/<name> for port/extracted/Epb/<name>
+# -- an identity change under M1b decision 2, same three-file move.
+# 4.0.0 (2026-12-19): the authored component was renamed Epb -> EpbCtrl so it
+# no longer shares its name with the extracted composition (PROVENANCE.md,
+# "Rename (2026-12-19)"), retiring component/authored/Epb and the four ids it
+# owns for .../authored/EpbCtrl/... -- same three-file move.
+version: 4.0.0
+
+supported_layers:
+  - requirements
+  - architecture
+  - behavior
+  - implementation
+  - verification
+  - traceability
+
+supported_input_classes:
+  - normal
+  - negative
+  - mutation
+
+oracle_capabilities:
+  - capability_id: architecture-graph-diff
+    description: >-
+      Compares a candidate's ARXML architecture graph (components, ports,
+      interfaces, data types, compu-methods, connectors, runnables, timing
+      events) against an expected projection re-derived from this reference's
+      own architecture documents by the SUT-neutral reader, joined to this
+      contract's arxml-graph-entity facts through
+      contract/architecture-join.yaml and
+      contract/architecture-identity-map.yaml. Implemented by
+      `xavet arxml compare` (M3B-2a). The comparison is made against that
+      re-derived projection rather than against
+      expected/expected_arxml_graph.yaml, so that both sides come from one
+      code path and a difference between them cannot be an artifact of two
+      different readings; that file remains the reference-internal
+      expectation tools/harness/ checks this reference against, and the
+      source the manifest's arxml-graph-entity facts were derived from.
+      Since the 2026-08 ARXML remediation
+      (docs/plans/20260822-reference-arxml-remediation.md) the join is
+      total: every one of the ninety-one arxml-graph-entity facts binds to
+      an entity the reader finds in the two architecture documents, and
+      contract/architecture-join.yaml's coverage_exceptions is empty. What
+      the comparison establishes on this reference is recorded there
+      rather than left to be discovered: the five component facts are the
+      four derived types of Epb_ConfigI.arxml (Epb, Ssm, Susp and the
+      Chassis composition) and the authored Epb; all fourteen connectors
+      read back with their endpoints, the eleven assembly connectors with
+      two endpoints that each resolve to a component prototype and a port,
+      the three delegation connectors with one such inner endpoint and an
+      outer end naming the composition's port with a null component
+      (OUTER-PORT-REF carries no CONTEXT-COMPONENT-REF); and every one of
+      the thirty ports is a P-/R-PORT-PROTOTYPE under a component type and
+      reads back with a direction, so connector-endpoint and
+      port-direction comparison are both live here. The fourteen upstream
+      PORT-PROTOTYPE-BLUEPRINTs stay in the subset and are read as
+      ownerless, directionless ports by the reader; no fact names one, so
+      the narrowing drops them beside the unknown entities (packages,
+      variable data prototypes, the internal behaviour and the three
+      SW-COMPONENT-PROTOTYPEs). The seeded fixtures remain as the mutants
+      that prove each check can fail.
+    compares_fact_kinds:
+      - arxml-graph-entity
+  - capability_id: symbol-table-diff
+    description: >-
+      Compares emitted linkable symbols against the reference's
+      contract-declared expected symbol table (expected_symbols.yaml).
+    compares_fact_kinds:
+      - symbol
+  - capability_id: trace-link-diff
+    description: >-
+      Compares emitted traceability links against the reference's expected
+      traceability chains (expected_traceability.yaml).
+    compares_fact_kinds:
+      - trace-link
+  - capability_id: test-vector-oracle
+    description: >-
+      Compares tick-by-tick execution state and outputs against the
+      reference's test-vector expectations (canonical/test_vectors.yaml
+      ticks[].state / ticks[].outputs).
+    compares_fact_kinds:
+      - vector-expectation
+
+fact_manifest_ref:
+  path: contract/fact-manifest.yaml
+  content_hash: "sha256:d4712a5759a77217934b16152f6687f3084d30c64f95ec0f339812df8638d9aa"

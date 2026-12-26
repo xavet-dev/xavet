@@ -1,0 +1,495 @@
+# GENERATED -- do not hand-edit. Produced by running the real
+# `build_reference_input_package(...)` pipeline
+# (tools/assessment/reference_input_builder.py) against the real, committed
+# reference/epb fact-manifest.yaml/reference-project-contract.yaml and this
+# SUT-profile fixture (tools/assessment/fixtures/sut-profiles/), per
+# docs/plans/20260724-m2b2-reference-input-package-and-manifest.md (Task 4).
+# Re-running the pipeline against an unmodified checkout reproduces this file
+# byte-for-byte -- see
+# tools/assessment/tests/test_reference_input_builder_epb.py's drift test.
+#
+reference_id: epb
+version: 4.0.0
+entries:
+- canonical_id: behavior:behavior-policy:fault_recovery
+  layer: behavior
+  fact_kind: behavior-policy
+  nodes:
+  - condition: 'Fault entry: EpbActrDiagRaw == Fault. Per Resolution 2, this is no
+      longer modeled as its own highest-priority transition category with explicit
+      fault_from_* edges (contrast the pre-remediation version of this file); it is
+      instead a cross-cutting inhibitor embedded in every other transition''s guard
+      (the required "EpbActrDiagRaw == Nominal" clause -- see behavior.yaml and `tick_model`
+      above). While EpbActrDiagRaw == Fault: the current BrkActrMod1 state does NOT
+      change, whatever it was; the transient tick counter (ticks_in_state) does NOT
+      advance, including mid-transient, and is not reset; no new manual_apply / manual_release
+      / auto_apply / transient-completion transition may fire from any state (all
+      of their guards are false because none can satisfy "EpbActrDiagRaw == Nominal"
+      while EpbActrDiagRaw == Fault); new apply/release/auto-apply requests arriving
+      while faulted are ignored (no new transitions are initiated, and none are queued
+      for later). This deliberately does NOT attempt any emergency-apply motion and
+      does NOT assume the actuator remains commandable during a fault -- it is the
+      most conservative, most honest option: it never claims a physical position that
+      was not actually confirmed (REQ-EPB-005). Recovery: when EpbActrDiagRaw transitions
+      back to Nominal, the "EpbActrDiagRaw == Nominal" clause in every guard is no
+      longer unconditionally false, so normal guard evaluation (auto-apply, manual-request,
+      transient-completion) resumes on the very next tick -- exactly from the state
+      and ticks_in_state value that were frozen (a paused mid-transient tick count
+      resumes counting from where it left off, it does not restart at 1) -- with no
+      separate recovery transition of any kind (REQ-EPB-005''s "the EPB shall resume
+      normal guard evaluation ... on the next tick"). Note (unchanged by Resolution
+      2, kept from the pre-remediation version): a binary EpbActrDiagRaw {Nominal,
+      Fault} is an acceptable v1 test abstraction but is not a realistic production
+      fault-classification policy (real actuator diagnostics typically distinguish
+      multiple fault classes/severities); this simplification is unaffected by, and
+      orthogonal to, Resolution 2''s freeze policy.
+
+      '
+    outputs:
+      EpbActrFltSt: Flt
+    policy:
+      on_fault: freeze
+      state_change: none
+      ticks_in_state_change: none
+      new_transitions_initiated: none
+      resume_on_clear: from_frozen_state_and_tick_count
+      resets_tick_counter_on_clear: false
+  content_digest: sha256:472230605f06fc0498d0ed123c1e3853c499bd8ac0238bb17d79d4f34491d1cb
+- canonical_id: behavior:behavior-policy:tick_model
+  layer: behavior
+  fact_kind: behavior-policy
+  nodes:
+  - unit: tick
+    description: "Discrete ticks (see the authored Epb_Tick runnable / Epb_Tick_TimingEvent\
+      \ in reference/epb/arch/Epb_ConfigI_authored.arxml, period 0.01s). On each tick,\
+      \ Epb_Tick: (1) reads the required inputs for this tick (EpbSwitchPos, EpbActrDiagRaw,\
+      \ EpbActvn, VehHldSt, OperMod); (2) evaluates the guard categories in `guard_priority`\
+      \ order, highest first, against the current state's declared outgoing transitions;\
+      \ (3) performs AT MOST ONE transition (the highest-priority category whose guard\
+      \ is true, among those declared from the current state -- see `guard_priority`\
+      \ below for the full disambiguation rule). If no declared transition's guard\
+      \ is true this tick, the machine performs no transition, holds its current state,\
+      \ and re-emits that state's current outputs (subject to the fault-output override\
+      \ below) -- this is the universal, always-available fallback action that makes\
+      \ the per-tick action total over every input combination (see `guard_priority_notes.totality_note`).\n\
+      Freeze-on-fault (Resolution 2) is this same universal fallback, not a distinct\
+      \ mechanism: behavior.yaml no longer declares any `fault`-category transition\
+      \ (see its header comment); instead, EVERY declared transition's guard is required\
+      \ to include \"EpbActrDiagRaw == Nominal\" (mechanically checked by tools/harness/behavior.py's\
+      \ check_fault_freeze_invariant). Because EpbActrDiagRaw is a binary abstraction\
+      \ ({Nominal, Fault} -- see the note under `fault_recovery` below on this not\
+      \ being a realistic production fault-classification policy), Fault and Nominal\
+      \ are mutually exclusive, so on any tick where EpbActrDiagRaw == Fault, EVERY\
+      \ transition's guard is false, and the tick-model fallback above always fires:\
+      \ the machine holds its current state -- exactly the \"freeze current state\
+      \ and transient progress\" behavior Resolution 2 requires, with no separate\
+      \ fault state, no separate fault transition, and no new apply/release motion\
+      \ commanded.\nREMEDIATION_SPEC_2026-07-19.md Correction 4 -- the precise, state-local\
+      \ `ticks_in_state` timer rule (a prior wording of this section said ticks_in_state\
+      \ \"only\" changes \"at entry\" and \"at completion\", which reads as if nothing\
+      \ happens in between; that is imprecise -- the counter is live and updates on\
+      \ EVERY nominal tick spent inside a transient state, not just at those two moments).\
+      \ The exact rule:\n  1. On entering DurgApply or DurgRels: ticks_in_state =\
+      \ 1 (the entry\n     tick itself is tick 1, not tick 0 -- see `transient_states`\
+      \ below).\n  2. On EVERY SUBSEQUENT tick while the machine remains in that same\n\
+      \     transient state, AND EpbActrDiagRaw == Nominal, AND\n     ticks_in_state\
+      \ < 3: ticks_in_state increments by 1. This is the\n     rule that actually\
+      \ fires on ticks 2 and 3 of a normal 4-tick\n     apply/release cycle (and would\
+      \ fire again on any further nominal\n     tick if the transient were ever extended\
+      \ past 3) -- it is not a\n     one-time or edge-triggered event, it is evaluated\
+      \ every tick.\n  3. While EpbActrDiagRaw == Fault: ticks_in_state does NOT increment.\n\
+      \     It is frozen at whatever value it had already reached -- neither\n   \
+      \  advancing nor resetting -- for as long as the fault persists (see\n     `fault_recovery.policy`\
+      \ / the `fault_freeze` policy element in\n     behavior.yaml `policy_elements`).\n\
+      \  4. At the start of the tick where ticks_in_state >= 3 is satisfied,\n   \
+      \  the matching transient-completion transition\n     (`apply_transient_complete`\
+      \ / `release_transient_complete`) fires\n     and the machine completes to its\
+      \ target state; that tick's\n     outputs reflect the completed target state,\
+      \ not the transient\n     state.\nSo ticks_in_state has a well-defined value\
+      \ and a well-defined per-tick update rule on every single tick spent inside\
+      \ a transient state -- entry and completion are merely the first and last ticks\
+      \ of that sequence, not the only two ticks anything happens on.\nThe one thing\
+      \ this hold-fallback does NOT do on its own is force the fault to be observable:\
+      \ while EpbActrDiagRaw == Fault, the emitted EpbActrFltSt output is overridden\
+      \ to Flt regardless of which state is being held, while every OTHER output (EpbActrMod,\
+      \ EpbBtnCtrlSt, EpbDrvrActvnIndcn) continues to reflect that held state's normal\
+      \ `state_outputs` values, unchanged -- see `state_outputs.description` and `fault_recovery`\
+      \ below for the precise merge rule. On the tick after EpbActrDiagRaw returns\
+      \ to Nominal, the mutual-exclusion argument above no longer forces every guard\
+      \ false, so normal guard evaluation (auto-apply, manual-request, transient-completion)\
+      \ resumes exactly from whatever state and ticks_in_state value were frozen --\
+      \ no distinct \"recovery transition\" exists or is needed.\nTest vectors (Task\
+      \ 10) assert the full per-tick state + output sequence, not only the end state.\n"
+  content_digest: sha256:1175a9c8c1467f7193ca1afc1959a321e8be7fe89a12dc3dd53c0e4ba677a9ea
+- canonical_id: behavior:behavior-policy:transient_states
+  layer: behavior
+  fact_kind: behavior-policy
+  nodes:
+  - - state: DurgApply
+      completion:
+        type: duration
+        ticks: 3
+        condition: EpbActrDiagRaw == Nominal
+      description: 'Resolution 5 (tick-semantics fix): on entering DurgApply, ticks_in_state
+        is set to 1 -- the entry tick itself counts as tick 1 of the transient, NOT
+        0. REMEDIATION_SPEC_2026-07-19.md Correction 4 -- precise state-local timer
+        rule (this is a live, per-tick counter, not a value that only changes "at
+        entry" and "at completion" with nothing happening in between): on every subsequent
+        tick while the machine remains in DurgApply, AND EpbActrDiagRaw == Nominal,
+        AND ticks_in_state < 3, ticks_in_state increments by 1 -- concretely, this
+        is what carries the counter from 1 to 2 on tick 2, and from 2 to 3 on tick
+        3, of a normal 4-tick apply cycle. Ticks 1, 2, and 3 (three consecutive ticks
+        total, including entry) report the transient state (DurgApply) on EpbActrMod.
+        At the START of evaluation on tick 4 -- i.e. once ticks_in_state >= 3 has
+        been satisfied -- `apply_transient_ complete` fires and the machine completes
+        the transition to Appld; tick 4''s outputs reflect the completed target state
+        (Appld), not DurgApply. `ticks: 3` here is the exact threshold `apply_transient_complete`''s
+        guard compares ticks_in_state against (`ticks_in_state(DurgApply) >= transient_states.DurgApply.completion.
+        ticks`). Duration = 3 ticks is a deliberately ABSTRACTED ORACLE VALUE for
+        v1: 3 ticks x the 10ms Epb_Tick runnable period = 30ms is explicitly NOT a
+        claim about real EPB actuator apply-travel time (which is typically much longer
+        -- commonly several hundred milliseconds to a few seconds in production EPB
+        systems); this constant exists only to give the test oracle (test_vectors.yaml,
+        Task 10) a small, exactly-specifiable number of ticks to assert against, not
+        a physically-modeled duration. Resolution 2 (freeze-on-fault): if EpbActrDiagRaw
+        becomes Fault at any point before ticks_in_state reaches 3, `apply_transient_complete`''s
+        guard is false that tick (it requires "EpbActrDiagRaw == Nominal"), so the
+        tick-model fallback holds DurgApply and FREEZES ticks_in_state at exactly
+        whatever value it had reached -- it does not reset to 1, and does not continue
+        incrementing while faulted. Once EpbActrDiagRaw returns to Nominal, ticks_in_state
+        resumes counting from that same frozen value (not restarted) until it reaches
+        3 and the transition completes as normal.
+
+        '
+    - state: DurgRels
+      completion:
+        type: duration
+        ticks: 3
+        condition: EpbActrDiagRaw == Nominal
+      description: 'Symmetric to DurgApply: on entering DurgRels, ticks_in_state is
+        set to 1 (entry = tick 1, not 0); on every subsequent tick while the machine
+        remains in DurgRels, AND EpbActrDiagRaw == Nominal, AND ticks_in_state < 3,
+        ticks_in_state increments by 1 (this is what carries the counter from 1 to
+        2 on tick 2, and from 2 to 3 on tick 3, of a normal 4-tick release cycle --
+        it is a live per-tick rule, not a value that only changes at entry and completion);
+        ticks 1-3 report DurgRels on EpbActrMod; at the start of tick 4 (ticks_in_state
+        >= 3), `release_transient_ complete` fires and the machine completes to Reld,
+        with tick 4''s outputs reflecting Reld. The same 3-tick / 30ms deliberately-abstracted
+        oracle value applies (see the DurgApply description above for the full rationale)
+        -- this is NOT a claim about real EPB actuator release-travel time. A fault
+        before ticks_in_state reaches 3 holds DurgRels and FREEZES ticks_in_state
+        at its current value exactly as described for DurgApply above (via `release_transient_complete`''s
+        guard requiring "EpbActrDiagRaw == Nominal") -- it does not reset to 1, and
+        does not continue incrementing while faulted; it resumes counting from that
+        frozen value, not from 1, once the fault clears.
+
+        '
+  content_digest: sha256:89145cefce45fa2718ae4953feaf2a13ce115eefcb53a923eab8cdc58646a9ea
+- canonical_id: behavior:behavior-state:Appld
+  layer: behavior
+  fact_kind: behavior-state
+  nodes:
+  - Appld
+  content_digest: sha256:a0d6e2fd97c8bea4d5757d153c016d26d7b6a0925dbd69e59631bce84b55caae
+- canonical_id: behavior:behavior-state:DurgApply
+  layer: behavior
+  fact_kind: behavior-state
+  nodes:
+  - DurgApply
+  content_digest: sha256:9e37aef29e057b9e8e7b7ca69dedd240648f7df1a2944d60444fd815416ddba3
+- canonical_id: behavior:behavior-state:DurgRels
+  layer: behavior
+  fact_kind: behavior-state
+  nodes:
+  - DurgRels
+  content_digest: sha256:1d448b888cef2542880f52b26d3588b65934b62839386d743b9b3370f7a1384f
+- canonical_id: behavior:behavior-state:Reld
+  layer: behavior
+  fact_kind: behavior-state
+  nodes:
+  - Reld
+  content_digest: sha256:57615953096f552e4f0e559ad91fc9456585825b93a64787c043e3b4b178f2ca
+- canonical_id: behavior:behavior-transition:apply_transient_complete
+  layer: behavior
+  fact_kind: behavior-transition
+  nodes:
+  - id: apply_transient_complete
+    from: DurgApply
+    to: Appld
+    trigger: transient_apply_complete
+    category: transient
+    guard: 'ticks_in_state(DurgApply) >= transient_states.DurgApply.completion.ticks
+      AND EpbActrDiagRaw == Nominal
+
+      '
+    description: 'The apply motion completes once the defined transient duration (see
+      behavior_semantics.yaml `transient_states` and its Resolution-5 tick semantics:
+      entry tick counts as tick 1, ticks 1-3 report DurgApply, completion happens
+      at the start of tick 4) has elapsed with no fault intervening (REQ-EPB-003).
+      Resolution 1: once DurgApply has been entered, EpbSwitchPos is deliberately
+      NOT referenced in this guard -- switch position only gates *entry* into a transient,
+      never its completion, which is purely tick-count driven.
+
+      '
+  content_digest: sha256:45dca8b6c888eeabd9485d9cdf7200fe45f5ff70da0409d3b1474c98dda6ce08
+- canonical_id: behavior:behavior-transition:auto_apply
+  layer: behavior
+  fact_kind: behavior-transition
+  nodes:
+  - id: auto_apply
+    from: Reld
+    to: DurgApply
+    trigger: auto_apply_condition
+    category: auto-apply
+    guard: 'EpbSwitchPos == Neutral AND EpbActvn == On AND EpbActrDiagRaw == Nominal
+      AND VehHldSt == VehHldByEsc AND oper_mod.literals[OperMod] == "ignition-off-eligible"
+
+      '
+    description: 'Resolution 3 (narrowed auto-apply): a genuine, coordinated ESC-to-EPB
+      hold handoff at the ignition-off transition -- the switch is at rest (Neutral,
+      no manual request pending), the EPB is activated, no actuator fault is present,
+      VehHldSt reports the specific value VehHldByEsc (ESC currently owns the vehicle
+      hold -- NOT the old `VehHldSt != NoVehHld` catch-all, and NEVER VehHldByEpb,
+      which would be circular since EPB would be triggering off a hold it already
+      owns), and OperMod is one of the two concrete ignition-off-eligible literals
+      defined in behavior_semantics.yaml (PrepIdle, Idle). The EPB auto-transitions
+      toward Appld without a manual EpbSwitchPos actuation (REQ-EPB-004). Goes through
+      the same DurgApply transient as a manual apply (no separate fast-path to Appld
+      is modeled in v1). General parked/standstill auto-apply from any other motion/standstill
+      stimulus is explicitly deferred to v2 (REQ-EPB-004).
+
+      '
+  content_digest: sha256:228a585f88fc57a87f998eae02f2bee14776e61b7b94bd5e109c462e7af361aa
+- canonical_id: behavior:behavior-transition:manual_apply
+  layer: behavior
+  fact_kind: behavior-transition
+  nodes:
+  - id: manual_apply
+    from: Reld
+    to: DurgApply
+    trigger: manual_apply_request
+    category: manual-request
+    guard: 'EpbSwitchPos == ApplyPull AND EpbActvn == On AND EpbActrDiagRaw == Nominal
+
+      '
+    description: 'Driver moves the 3-position spring-return switch to ApplyPull while
+      the EPB is activated and no actuator fault is present (REQ-EPB-001, REQ-EPB-006).
+      Resolution 1: ApplyPull unambiguously encodes apply intent on its own -- no
+      toggle logic or previous-value/edge detection is needed (contrast the retired
+      EpbSwitchRaw == Pressed level-check, which could not distinguish "requesting
+      apply" from "already applied, button still held").
+
+      '
+  content_digest: sha256:e733e605089b5731528d30c1fb5120f92243301e7371c63d328630c3ffb3ddde
+- canonical_id: behavior:behavior-transition:manual_release
+  layer: behavior
+  fact_kind: behavior-transition
+  nodes:
+  - id: manual_release
+    from: Appld
+    to: DurgRels
+    trigger: manual_release_request
+    category: manual-request
+    guard: 'EpbSwitchPos == ReleasePush AND EpbActvn == On AND EpbActrDiagRaw == Nominal
+
+      '
+    description: 'Driver moves the switch to ReleasePush while the actuator is Appld,
+      the EPB is activated, and no actuator fault is present (REQ-EPB-002, REQ-EPB-006).
+      This manual release path implements none of the brake-pedal / ignition-mode
+      / seatbelt / door / incline / vehicle-motion interlocks a production release
+      path would need -- explicitly out of v1 scope (see REQ-EPB-002); this is not
+      a claim of production-complete release safety logic.
+
+      '
+  content_digest: sha256:61e127268cc89891c617f4d1fe1bb418e975254f6704d95df6596abbde20f288
+- canonical_id: behavior:behavior-transition:release_transient_complete
+  layer: behavior
+  fact_kind: behavior-transition
+  nodes:
+  - id: release_transient_complete
+    from: DurgRels
+    to: Reld
+    trigger: transient_release_complete
+    category: transient
+    guard: 'ticks_in_state(DurgRels) >= transient_states.DurgRels.completion.ticks
+      AND EpbActrDiagRaw == Nominal
+
+      '
+    description: 'The release motion completes once the defined transient duration
+      (see behavior_semantics.yaml `transient_states`, Resolution-5 tick semantics)
+      has elapsed with no fault intervening (REQ-EPB-003). Resolution 1: EpbSwitchPos
+      is deliberately NOT referenced here either -- only `manual_release`''s entry
+      guard above gates the release; once started, completion is purely tick-count
+      driven.
+
+      '
+  content_digest: sha256:89a99d60e797146afa3bf077012d6c9cdf2824b7a8cd9d3a9ba2376bd6203e62
+- canonical_id: requirements:requirement:REQ-EPB-001
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-001
+    statement: 'On a valid manual apply request (EpbSwitchPos == ApplyPull) while
+      the EPB is activated (EpbActvn = On) and no actuator-fault condition is present,
+      the EPB shall command the parking-brake actuator to apply and shall reflect
+      the request and its progress on the driver-facing outputs EpbBtnCtrlSt (ApplyReq,
+      then Actvd once applied) and EpbDrvrActvnIndcn (On). EpbSwitchPos is the decoded
+      logical position of a 3-position spring-return rocker switch ({Neutral, ApplyPull,
+      ReleasePush}, spring-returning to Neutral when not actuated); no toggle logic
+      or edge/previous-value detection is needed, since ApplyPull and ReleasePush
+      each unambiguously encode driver intent on their own. Decoding of the raw electrical
+      contacts and debounce upstream of this logical position are explicitly out of
+      v1 scope.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / "interprets the driver''s EPB button" and "controls the parking-brake
+        actuator" (SW-C Epb functional description)
+
+        '
+      locator: section 4.4, SW-C Epb
+    tags:
+    - EpbSwitchPos
+    - EpbActvn
+    - EpbActrMod
+    - EpbBtnCtrlSt
+    - EpbDrvrActvnIndcn
+  content_digest: sha256:c9c99442f395fb59d6e71db2d8234da5623e573773e13f465be5f4a40e243a19
+- canonical_id: requirements:requirement:REQ-EPB-002
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-002
+    statement: 'On a valid manual release request (EpbSwitchPos == ReleasePush while
+      the actuator is Appld) while the EPB is activated (EpbActvn = On) and no actuator-fault
+      condition is present (EpbActrDiagRaw == Nominal), the EPB shall command the
+      parking-brake actuator to release and shall reflect the request and its progress
+      on EpbBtnCtrlSt (RelsReq, then NoReq once released) and EpbDrvrActvnIndcn (Off).
+      This manual release path does not implement brake-pedal, ignition-mode, seatbelt,
+      door, incline, or vehicle-motion interlocks -- these are explicitly deferred
+      beyond v1 scope, and this requirement is not a claim of production-complete
+      release safety logic.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / "interprets the driver''s EPB button" and "controls the parking-brake
+        actuator" (SW-C Epb functional description)
+
+        '
+      locator: section 4.4, SW-C Epb
+    tags:
+    - EpbSwitchPos
+    - EpbActvn
+    - EpbActrDiagRaw
+    - EpbActrMod
+    - EpbBtnCtrlSt
+    - EpbDrvrActvnIndcn
+  content_digest: sha256:61d74eff04dfd32089e59f15029ce68260be61299d42e52a7115dea4a2424f4d
+- canonical_id: requirements:requirement:REQ-EPB-003
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-003
+    statement: 'While the parking-brake actuator is executing an apply or release
+      command, the EPB shall report the transient in-progress state on EpbActrMod
+      using the corroborated BrkActrMod1 literals DurgApply and DurgRels respectively,
+      completing to Appld or Reld once the actuator motion finishes; EpbActrMod shall
+      never report a value outside {Reld, DurgRels, DurgApply, Appld, BrkgCtrlDyn}.
+
+      '
+    source:
+      document: AUTOSAR_MOD_AISpecification (R22-11)
+      feature: 'EpbActrMod / BrkActrMod1 compu-method literals {Reld, DurgRels, DurgApply,
+        Appld, BrkgCtrlDyn}
+
+        '
+      locator: reference/epb/arch/Epb_ConfigI.arxml (Task 2 extraction); see PROVENANCE.md
+    tags:
+    - EpbActrMod
+  content_digest: sha256:6021f69ba7f2b329d6a49eee9482a76fe84b26fbab17912ae1f814c64ee9840d
+- canonical_id: requirements:requirement:REQ-EPB-004
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-004
+    statement: 'On a genuine, coordinated ESC-to-EPB hold handoff at the ignition-off
+      transition -- exact guard: EpbSwitchPos == Neutral (no manual button request
+      pending) AND EpbActvn == On AND EpbActrDiagRaw == Nominal AND VehHldSt == VehHldByEsc
+      (ESC currently owns the vehicle hold) AND OperMod is ignition-off-eligible (the
+      OperModSt1 literals PrepIdle or Idle, per behavior_semantics.yaml''s oper_mod
+      classification -- excluding the running/cranking literals IgnOn/EngRunng/Crk/CrkPre
+      and any other transitional/accessory mode) -- the EPB shall auto-transition
+      the actuator to Appld without requiring a manual EpbSwitchPos press, and shall
+      reflect the applied state to the driver via EpbActrMod and EpbDrvrActvnIndcn
+      (On). VehHldSt == VehHldByEpb shall never be used as an auto-apply trigger condition
+      anywhere: it describes a hold that EPB itself already owns, so treating it as
+      an input trigger would be circular/contradictory with the EPB''s own internal
+      actuator state. This requirement is deliberately narrow: it covers only the
+      ESC-to-EPB hold handoff described above. General parked/standstill auto-apply
+      triggered by any other stimulus (e.g. a separately-justified vehicle-motion/standstill
+      condition not coordinated with ESC) is explicitly out of v1 scope and deferred
+      to v2.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / vehicle-hold and operation-mode coordination (coordinated ESC-to-EPB
+        hold handoff at the ignition-off transition), corroborated by the VehHldSt
+        and OperMod required ports wired to Epb
+
+        '
+      locator: section 4.4, SW-C Epb; VehHldSt corroboration per PROVENANCE.md / COVERAGE.md
+    tags:
+    - EpbSwitchPos
+    - EpbActvn
+    - EpbActrDiagRaw
+    - VehHldSt
+    - OperMod
+    - EpbActrMod
+    - EpbDrvrActvnIndcn
+  content_digest: sha256:b567d33d254899b0c39cb1cdfd38f11e7a48a3ab4a2fd69581fb5b9e8aa8addd
+- canonical_id: requirements:requirement:REQ-EPB-005
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-005
+    statement: 'When an actuator-fault condition is detected, the EPB shall enter
+      a defined safe behavior regardless of any pending manual or auto-apply request:
+      it shall not command a new apply/release motion while the fault persists, and
+      it shall reflect the fault to the rest of the vehicle via the observable output
+      port EpbActrFltSt (Flt). On fault clearance, the EPB shall resume normal guard
+      evaluation (manual and auto-apply requests are re-enabled) on the next tick.
+
+      '
+    source:
+      document: AUTOSAR_EXP_AIChassis
+      feature: 'Epb / actuator failure-state reporting (EpbActrFltSt, DevErrSt2 {NoFlt,
+        Flt})
+
+        '
+      locator: section 4.4, SW-C Epb; EpbActrFltSt1 interface
+    tags:
+    - EpbActrFltSt
+    - EpbActrMod
+  content_digest: sha256:f1758d6a05fa7d860e38ed3d5563be24c46059905ffd7dfd12bb50fe23d8f1a9
+- canonical_id: requirements:requirement:REQ-EPB-006
+  layer: requirements
+  fact_kind: requirement
+  nodes:
+  - id: REQ-EPB-006
+    statement: 'The EPB shall only accept manual apply/release requests and auto-apply
+      transitions while EpbActvn = On; while EpbActvn is Off or Err, the EPB shall
+      hold its current actuator state (no new apply/release/auto-apply transition),
+      regardless of EpbSwitchPos, VehHldSt, or OperMod.
+
+      '
+    source:
+      document: AUTOSAR_MOD_AISpecification (R22-11)
+      feature: EpbActvn / DevSt4 {Off, On, Err} activation-deactivation of the EPB
+      locator: reference/epb/arch/Epb_ConfigI.arxml (Task 2 extraction); see PROVENANCE.md
+    tags:
+    - EpbActvn
+    - EpbActrMod
+  content_digest: sha256:7c7e13b3e46c7f5a73316375f6e4d548e069c157f63919bb36580b12f9af47b8

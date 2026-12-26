@@ -1,0 +1,10 @@
+<!-- XAVET project-authored fixture; not an AUTOSAR schema and not licensed content. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:xavet:fixture:types"
+           elementFormDefault="qualified">
+  <xs:simpleType name="IdentifierType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z][A-Za-z0-9_]*"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

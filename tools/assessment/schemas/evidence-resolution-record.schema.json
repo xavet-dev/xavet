@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:evidence-resolution-record:v1",
+  "title": "XAVET Evidence Resolution Record",
+  "description": "One assessor's recorded resolution of one evidence conflict (M3A-2b). A conflict here is exactly what `tools/assessment/admissibility.py`'s `precedence` reports as an `unresolved` pair: two **equally authoritative admissible** intakes that bind different `artifact_digest` values for one claim type, which no ordering rule can separate because the rules already ran and came out level. The roadmap's requirement is that such a pair is *recorded explicitly* and can leave the dependent checkpoint `Blocked`, **never passed by assertion** -- so this record exists to make the resolution a fact that can be read back, disagreed with and re-derived, rather than a decision that happened somewhere off the record. **Why this could not exist before M3A-2b.** A conflict is only ever unresolved *for a claim*, and until a procedural checkpoint record existed there was nothing in a session that carried one -- which is the reason M3A-2a states for deferring `precedence.unresolved`'s production caller to this milestone. So `checkpoint_ref` is required and is not decoration: the claim this resolution settles is the cited checkpoint's claim, and `claim_type` is **copied** from that checkpoint by the service rather than accepted from the caller, so the two cannot drift into a resolution that settles a conflict for a claim its checkpoint never made. **What the two bases are, and why there are exactly two.** `subject-mismatch` says the two items describe two different states of the artifact and the checkpoint's claim is about one of them -- a fact the service *verifies*, by requiring the cited checkpoint to carry a `subject_artifact_digest` and requiring exactly one of the pair to bind it (`resolution-basis-unsupported` otherwise), with the one that does named in `governing`. `unresolvable` says neither the rules nor the recorded facts settle it, requires a rationale, and **pins every checkpoint citing it to `Blocked`** (`checkpoint-blocked-by-resolution`). There is deliberately no `superseded` basis -- supersession is already `evidence-add --supersedes` and `precedence` excludes a superseded item on every read, so no conflict is reported and there is nothing to resolve -- and deliberately no free-text \"the assessor decided\" basis, because that is the assertion G2 exists to forbid one layer up, and an instrument whose own operator may assert a conflict away fails the standard it applies to the SUT. This schema validates SHAPE ONLY, and the rules it deliberately leaves to the service are each rules about a session's records that no document can see: that `checkpoint_ref` names a checkpoint this session tracks (`checkpoint-unknown`), that `conflict.first` and `conflict.second` name tracked intakes (`evidence-unknown`), that the pair really is one `precedence` reports as unresolved over the cited checkpoint's evidence (`conflict-not-unresolved`), that `claim_type` is the cited checkpoint's own, and that a `subject-mismatch` basis is borne out by the digests (`resolution-basis-unsupported`).",
+  "type": "object",
+  "properties": {
+    "resolution_id": {
+      "$ref": "#/$defs/resolution_ref",
+      "description": "This record's identifier, minted at `session evidence-resolve` (`res-` + 32 lowercase hex). The id `checkpoint-record.schema.json`'s `resolution_refs` resolves to. The `res-` prefix is **inherited rather than chosen**: the citing document fixed this exact pattern one task before this record was authored, precisely so the citation and the record would keep one spelling -- the treatment M3A-2a gave `chk-`, and for its reason, since narrowing either pattern afterwards would be a change to a schema frozen at Release 0.1. Unique, never ordered or parsed."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session this resolution was recorded in, copied from `session.yaml`. It is what binds the document to the root that tracks it: content addressing proves only that the bytes match the name they are filed under, so another session's resolution -- a valid document of the wrong session -- would otherwise verify perfectly when copied in and repointed at. The service that holds both compares them on every read and refuses a mismatch, exactly as it does for a declaration, the participant register, a trial, an evidence intake and both checkpoint kinds."
+    },
+    "checkpoint_ref": {
+      "$ref": "#/$defs/checkpoint_ref",
+      "description": "The `checkpoint_record_id` of the procedural checkpoint whose claim this resolution settles. Required, and the reason this record could not exist before M3A-2b: a conflict is unresolved *for a claim*, and until a checkpoint record existed a session carried none -- which is what M3A-2a gives as its reason for deferring `precedence.unresolved`'s production caller here. It is also what makes `subject-mismatch` checkable rather than assertable, since the subject digest the pair is measured against is the **checkpoint's** (`subject_artifact_digest`) and not one the resolver may nominate. Existence is checked by the service (`checkpoint-unknown`)."
+    },
+    "claim_type": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/claim_type",
+      "description": "The claim the conflicting pair was offered for, **copied from the cited checkpoint by the service** rather than supplied by the caller, so the two cannot drift into a resolution that settles a conflict for a claim its checkpoint never made. Carried here rather than only resolved through `checkpoint_ref` because evidence precedence is claim-relative -- `admissibility.precedence` takes the claim type as its first argument -- so a reader of this record alone would otherwise be unable to say what was in conflict. The member set lives in `catalog/vocabulary.yaml` and is `$ref`ed, never restated here."
+    },
+    "conflict": {
+      "$ref": "#/$defs/conflict",
+      "description": "The unresolved pair this record resolves, in the order `precedence` reported it. Exactly two items, because that is the shape of what `precedence.unresolved` reports: a tuple of `(intake_id, intake_id)` pairs at equal authority binding different digests. Three mutually conflicting items are three pairs and therefore three resolutions, which is the honest reading and not a limitation -- an assessor who resolved \"all of it\" in one record would have recorded one rationale for several distinct questions."
+    },
+    "basis": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/conflict_resolution_basis",
+      "description": "On what basis the conflict was resolved: `subject-mismatch` (the two items describe different states of the artifact and the checkpoint's claim is about one of them -- verified by the service against the checkpoint's `subject_artifact_digest`) or `unresolvable` (neither the rules nor the recorded facts settle it, which pins every checkpoint citing this resolution to `Blocked`). The set is closed at two in `catalog/vocabulary.yaml` and is `$ref`ed, never restated here; each member's `x-values` gloss names what the service verifies for it, because a basis the service could only accept would be an assertion with a catalog entry."
+    },
+    "rationale": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "Why the assessor resolved it this way, in their own words. Required for **both** bases and never empty: an `unresolvable` record with no rationale says only that someone gave up, and a `subject-mismatch` record with none leaves a reader of the two digests unable to tell which state of the artifact the claim was about. The rationale is not what makes the resolution valid -- for `subject-mismatch` the digests are, and for `unresolvable` the `Blocked` pin is -- it is what makes it reviewable."
+    },
+    "governing": {
+      "$ref": "#/$defs/intake_ref",
+      "description": "The one item of the pair that binds the cited checkpoint's `subject_artifact_digest`, and therefore the one the checkpoint's claim is about. Present exactly when `basis` is `subject-mismatch` and absent otherwise, pinned by this document's own conditional -- the treatment `gate-observation.schema.json` gives `dependent_tests.status`, and available here for the same reason it is available there and *not* for the input checkpoint's completeness rule: this is a shape rule between two fields of one document, which a lexical schema can see, rather than a rule about a manifest it cannot. The service does not take the nomination on trust: it requires exactly one of `conflict.first` and `conflict.second` to bind that digest and refuses otherwise (`resolution-basis-unsupported`), so this field records the outcome of a check rather than a preference."
+    },
+    "resolved_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The participant who recorded the resolution, resolved against the session's frozen participant register. Deliberately held to **no** particular role: judging evidence is the assessor's act by definition, and the register's roles distinguish who may *operate the SUT* (`operator`, the rule `checkpoint.performed_by` carries) from who may be attributed at all. A role requirement invented here would be a second, unstated policy beside the one M3A-2a wrote down."
+    },
+    "resolved_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the resolution was recorded, from the package's one timestamp source (`commit._now_utc_iso`)."
+    }
+  },
+  "required": [
+    "resolution_id",
+    "session_id",
+    "checkpoint_ref",
+    "claim_type",
+    "conflict",
+    "basis",
+    "rationale",
+    "resolved_by",
+    "resolved_at"
+  ],
+  "allOf": [
+    {
+      "description": "A `subject-mismatch` resolution names the governing item; an `unresolvable` one names none, because there is none -- that is what makes it unresolvable. Written with `const` rather than an `enum`: this names one member to select a branch, it does not restate the member set, which stays in `catalog/vocabulary.yaml` where the `basis` property's own description points. The `else` branch is present, unlike `gate-observation.schema.json`'s single-armed conditional, because a `governing` item on an `unresolvable` resolution is genuinely contradictory rather than merely unused: it would name the winner of a conflict the same record declares unwinnable. Neither branch asserts `type: object`: the top-level schema already does, and repeating it here would force each branch to carry `unevaluatedProperties: false` (this repo's rule for every object subschema), which inside an `if`/`then`/`else` would reject every property that branch does not itself name and so break the very conditional it is part of.",
+      "if": {
+        "properties": {
+          "basis": {
+            "const": "subject-mismatch"
+          }
+        },
+        "required": ["basis"]
+      },
+      "then": {
+        "required": ["governing"]
+      },
+      "else": {
+        "not": {
+          "required": ["governing"]
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resolution_ref": {
+      "type": "string",
+      "description": "`res-` + 32 lowercase hex characters -- one minted evidence-resolution identifier, in the shape of the `dec-`/`tri-`/`evi-`/`chk-`/`icp-` family. The pattern is byte-identical to the one `checkpoint-record.schema.json`'s `resolution_ref` already fixed, which is the point: that document was written to *anticipate* this record, and a record whose own id matched a different pattern would be unreachable from the citation. The leading `(?![\\s\\S]*[\\r\\n])` closes the hole `arxml-schema-validation`'s `sha256` describes: the reference implementation of `pattern` is Python's `re`, where `$` also matches *before a trailing newline*, so the anchored pattern alone accepts `res-...\\n` -- an id that compares unequal to the very record it claims to name, in a schema frozen at Release 0.1.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])res-[0-9a-f]{32}$"
+    },
+    "checkpoint_ref": {
+      "type": "string",
+      "description": "`chk-` + 32 lowercase hex characters -- one minted procedural-checkpoint identifier, byte-identical to the pattern `checkpoint-record.schema.json`, `trial-execution-record.schema.json` and `evidence-intake-record.schema.json` all carry, so one identifier keeps one spelling across every document that names it. Deliberately not the `icp-` namespace: a resolution settles a conflict for a *claim*, and the session's manifest-backed input checkpoint makes none. Shape only; existence is the service's question (`checkpoint-unknown`). The leading `(?![\\s\\S]*[\\r\\n])` refuses a line break ahead of everything else, for the reason `resolution_ref` gives.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])chk-[0-9a-f]{32}$"
+    },
+    "intake_ref": {
+      "type": "string",
+      "description": "`evi-` + 32 lowercase hex characters -- one minted evidence-intake identifier, the same pattern `evidence-intake-record.schema.json` fixes for its own `intake_id`, so the citation and the record it resolves to keep exactly one spelling. Shape only: nothing here asserts the intake exists, which is the service's question (`evidence-unknown`) because it holds the manifest a document cannot see. The leading `(?![\\s\\S]*[\\r\\n])` refuses a line break ahead of everything else, for the reason `resolution_ref` gives.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])evi-[0-9a-f]{32}$"
+    },
+    "conflict": {
+      "type": "object",
+      "description": "The two conflicting intakes, in the order `precedence` reported the pair. Both required and both `evi-`-shaped. They are deliberately **not** asserted to differ by this document even though a pair of one item is not a conflict: the service re-derives the pair from `precedence` over the cited checkpoint's evidence and refuses anything that is not currently reported as unresolved (`conflict-not-unresolved`), which subsumes the degenerate case and every other way a caller could name a pair that is not one. A lexical inequality check here would be a second, weaker spelling of that rule -- it would pass a pair of two *distinct* intakes that are in no conflict at all.",
+      "properties": {
+        "first": {
+          "$ref": "#/$defs/intake_ref",
+          "description": "The first intake of the unresolved pair, in `precedence`'s own reporting order."
+        },
+        "second": {
+          "$ref": "#/$defs/intake_ref",
+          "description": "The second intake of the unresolved pair, in `precedence`'s own reporting order."
+        }
+      },
+      "required": ["first", "second"],
+      "unevaluatedProperties": false
+    }
+  }
+}

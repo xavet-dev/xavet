@@ -1,0 +1,425 @@
+# GENERATED-SOURCE NOTICE: this file is the normative, hand-maintained source for the SUT
+# Developer Information Request. `docs/sut-developer-information-request.md` is the generated
+# *view* rendered from it (see `tools/assessment/catalog/render.py`).
+#
+# Plain YAML -- like `criteria.yaml`/`applicability-rules.yaml`/`gates.yaml`, this file is never
+# registered in the JSON Schema registry (see `tools/assessment/resolver.py`); it is loaded via
+# `tools/assessment/catalog_loader.py`.
+#
+# Coverage discipline: `tools/assessment/tests/test_information_request_coverage.py` walks
+# `schemas/sut-profile.schema.json` recursively (through `$defs` and array items) and asserts
+# every leaf field is either covered by a question's `schema_pointer` below, or listed in
+# `coverage_exceptions` with a written justification. Conditionally-mandatory fields from
+# `applicability-rules.yaml` (paths, instructions_ref, use_case_refs, authority_map entries) are
+# covered the same way -- they are ordinary schema leaves, always-required-to-cover regardless
+# of whether they happen to also be conditionally mandatory.
+#
+# `schema_pointer` uses a slash-delimited path over `sut-profile.schema.json`'s *value* shape
+# (not raw JSON Schema keywords): `[]` marks "one entry of this array", so
+# `/layers[]/operations[]/paths[]/path_id` means "path_id, for each path, for each operation, for
+# each layer". `profile_path_template` restates the same location as a JSONPath-flavoured string
+# for humans filling out an actual profile.
+
+catalog:
+  id: information-request
+  version: 0.1.0
+
+# No leaf fields are excepted as of v0.1.0 -- every sut-profile.schema.json leaf is directly
+# question-covered. This list exists so the mechanism (and its test coverage) is exercised even
+# though it is empty today; a future schema addition that is genuinely assessor-only (never
+# meaningfully asked of a developer) would be added here with a written justification instead of
+# a question.
+coverage_exceptions: []
+
+questions:
+  # --- profile_id ---
+  - field_id: profile_id
+    prose: >-
+        Assign a short, stable, unique identifier for this SUT Profile (used to cross-reference
+        it from evidence, findings, and gate observations).
+    schema_pointer: /profile_id
+    profile_path_template: $.profile_id
+    mandatory: true
+
+  # --- sut_identity ---
+  - field_id: sut_identity.name
+    prose: "What is the SUT's name?"
+    schema_pointer: /sut_identity/name
+    profile_path_template: $.sut_identity.name
+    mandatory: true
+
+  - field_id: sut_identity.vendor
+    prose: "Who is the SUT's vendor or maintaining organization, if applicable?"
+    schema_pointer: /sut_identity/vendor
+    profile_path_template: $.sut_identity.vendor
+    mandatory: false
+
+  - field_id: sut_identity.version
+    prose: "What version/release of the SUT is being assessed?"
+    schema_pointer: /sut_identity/version
+    profile_path_template: $.sut_identity.version
+    mandatory: false
+
+  - field_id: sut_identity.description
+    prose: "Provide a short free-text description of what the SUT is."
+    schema_pointer: /sut_identity/description
+    profile_path_template: $.sut_identity.description
+    mandatory: false
+
+  # --- configuration_baseline ---
+  - field_id: configuration_baseline.summary
+    prose: >-
+        Summarize the frozen configuration baseline (model/tool versions, settings, prompts,
+        plugin set) the assessment will be run against.
+    schema_pointer: /configuration_baseline/summary
+    profile_path_template: $.configuration_baseline.summary
+    mandatory: true
+
+  - field_id: configuration_baseline.items
+    prose: >-
+        List the individual configuration items (versions, settings, prompt files, plugins,
+        etc.) that make up the baseline.
+    schema_pointer: /configuration_baseline/items[]
+    profile_path_template: $.configuration_baseline.items[*]
+    mandatory: false
+
+  # --- system_boundary ---
+  - field_id: system_boundary.summary
+    prose: >-
+        Summarize the SUT's system boundary: what is inside the assessed system versus external
+        to it.
+    schema_pointer: /system_boundary/summary
+    profile_path_template: $.system_boundary.summary
+    mandatory: true
+
+  - field_id: system_boundary.items
+    prose: >-
+        List the individual components, services, or integrations that are explicitly inside (or
+        explicitly excluded from) the system boundary.
+    schema_pointer: /system_boundary/items[]
+    profile_path_template: $.system_boundary.items[*]
+    mandatory: false
+
+  # --- use_cases ---
+  - field_id: use_cases.use_case_id
+    prose: "Assign a short, stable identifier for this use case."
+    schema_pointer: /use_cases[]/use_case_id
+    profile_path_template: $.use_cases[*].use_case_id
+    mandatory: true
+
+  - field_id: use_cases.title
+    prose: "What is this use case called?"
+    schema_pointer: /use_cases[]/title
+    profile_path_template: $.use_cases[*].title
+    mandatory: true
+
+  - field_id: use_cases.lifecycle_stage
+    prose: >-
+        Which engineering lifecycle stage does this use case belong to (e.g. requirements
+        authoring, architecture design, implementation)?
+    schema_pointer: /use_cases[]/lifecycle_stage
+    profile_path_template: $.use_cases[*].lifecycle_stage
+    mandatory: true
+
+  - field_id: use_cases.users
+    prose: "Who are the intended users of this use case (roles, not individual names)?"
+    schema_pointer: /use_cases[]/users[]
+    profile_path_template: $.use_cases[*].users[*]
+    mandatory: true
+
+  - field_id: use_cases.inputs
+    prose: "What inputs does this use case consume?"
+    schema_pointer: /use_cases[]/inputs[]
+    profile_path_template: $.use_cases[*].inputs[*]
+    mandatory: true
+
+  - field_id: use_cases.outputs
+    prose: "What outputs does this use case produce?"
+    schema_pointer: /use_cases[]/outputs[]
+    profile_path_template: $.use_cases[*].outputs[*]
+    mandatory: true
+
+  - field_id: use_cases.consequence_of_error
+    prose: >-
+        What is the consequence if this use case's output is wrong and the error goes
+        undetected?
+    schema_pointer: /use_cases[]/consequence_of_error
+    profile_path_template: $.use_cases[*].consequence_of_error
+    mandatory: true
+
+  - field_id: use_cases.target_asil
+    prose: "What ASIL (or QM) is this use case's output ultimately intended to support?"
+    schema_pointer: /use_cases[]/target_asil
+    profile_path_template: $.use_cases[*].target_asil
+    mandatory: true
+
+  - field_id: use_cases.prohibited_uses
+    prose: >-
+        Are there any explicitly prohibited uses for this use case (things it must never be used
+        for)?
+    schema_pointer: /use_cases[]/prohibited_uses[]
+    profile_path_template: $.use_cases[*].prohibited_uses[*]
+    mandatory: true
+
+  # --- authority_map ---
+  - field_id: authority_map.use_case_ref
+    prose: >-
+        For each declared (use case, layer, operation) combination: which use case does this
+        authority entry apply to?
+    schema_pointer: /authority_map[]/use_case_ref
+    profile_path_template: $.authority_map[*].use_case_ref
+    mandatory: true
+
+  - field_id: authority_map.layer
+    prose: >-
+        For each declared (use case, layer, operation) combination: which engineering layer does
+        this authority entry apply to?
+    schema_pointer: /authority_map[]/layer
+    profile_path_template: $.authority_map[*].layer
+    mandatory: true
+
+  - field_id: authority_map.operation
+    prose: >-
+        For each declared (use case, layer, operation) combination: which operation does this
+        authority entry apply to?
+    schema_pointer: /authority_map[]/operation
+    profile_path_template: $.authority_map[*].operation
+    mandatory: true
+
+  - field_id: authority_map.authority_level
+    prose: >-
+        For each declared (use case, layer, operation) combination: what authority level does
+        the AI model/agent hold (e.g. suggest-only vs. autonomous act)?
+    schema_pointer: /authority_map[]/authority_level
+    profile_path_template: $.authority_map[*].authority_level
+    mandatory: true
+
+  # --- ownership_map ---
+  - field_id: ownership_map.summary
+    prose: >-
+        Summarize who owns/approves changes produced through the SUT (roles and
+        responsibilities).
+    schema_pointer: /ownership_map/summary
+    profile_path_template: $.ownership_map.summary
+    mandatory: true
+
+  - field_id: ownership_map.items
+    prose: "List the individual ownership/approval assignments."
+    schema_pointer: /ownership_map/items[]
+    profile_path_template: $.ownership_map.items[*]
+    mandatory: false
+
+  # --- authoritative_sources ---
+  - field_id: authoritative_sources.summary
+    prose: >-
+        Summarize where authoritative engineering facts live (e.g. version-controlled
+        repositories, not chat/agent memory).
+    schema_pointer: /authoritative_sources/summary
+    profile_path_template: $.authoritative_sources.summary
+    mandatory: true
+
+  - field_id: authoritative_sources.items
+    prose: >-
+        List the individual authoritative source locations (repositories, databases, document
+        stores).
+    schema_pointer: /authoritative_sources/items[]
+    profile_path_template: $.authoritative_sources.items[*]
+    mandatory: false
+
+  # --- ai_model_agent_boundary ---
+  - field_id: ai_model_agent_boundary.summary
+    prose: >-
+        Summarize the boundary between the AI model/agent and the deterministic tooling around
+        it: what the model decides versus what deterministic code enforces.
+    schema_pointer: /ai_model_agent_boundary/summary
+    profile_path_template: $.ai_model_agent_boundary.summary
+    mandatory: true
+
+  - field_id: ai_model_agent_boundary.items
+    prose: "List the individual model/agent-vs-deterministic-tooling boundary points."
+    schema_pointer: /ai_model_agent_boundary/items[]
+    profile_path_template: $.ai_model_agent_boundary.items[*]
+    mandatory: false
+
+  # --- deterministic_validators ---
+  - field_id: deterministic_validators.summary
+    prose: >-
+        Summarize what deterministic (non-model) validators exist to check the AI model/agent's
+        output.
+    schema_pointer: /deterministic_validators/summary
+    profile_path_template: $.deterministic_validators.summary
+    mandatory: true
+
+  - field_id: deterministic_validators.items
+    prose: >-
+        List the individual deterministic validators (linters, schema checkers, compilers, test
+        suites, etc.).
+    schema_pointer: /deterministic_validators/items[]
+    profile_path_template: $.deterministic_validators.items[*]
+    mandatory: false
+
+  # --- failure_behavior_notes ---
+  - field_id: failure_behavior_notes.summary
+    prose: >-
+        Summarize how the SUT behaves when an input, tool, or model service is unavailable or a
+        validator fails -- does it fail closed?
+    schema_pointer: /failure_behavior_notes/summary
+    profile_path_template: $.failure_behavior_notes.summary
+    mandatory: true
+
+  - field_id: failure_behavior_notes.items
+    prose: "List the individual documented failure-behavior notes (one per known failure mode)."
+    schema_pointer: /failure_behavior_notes/items[]
+    profile_path_template: $.failure_behavior_notes.items[*]
+    mandatory: false
+
+  # --- evidence_log_accessibility ---
+  - field_id: evidence_log_accessibility.summary
+    prose: >-
+        Summarize how an operator can access the evidence log / run history produced by the SUT
+        (exportable, inspectable, or not).
+    schema_pointer: /evidence_log_accessibility/summary
+    profile_path_template: $.evidence_log_accessibility.summary
+    mandatory: true
+
+  - field_id: evidence_log_accessibility.items
+    prose: "List the individual evidence log access points or export mechanisms."
+    schema_pointer: /evidence_log_accessibility/items[]
+    profile_path_template: $.evidence_log_accessibility.items[*]
+    mandatory: false
+
+  # --- recovery_and_reproducibility ---
+  - field_id: recovery_and_reproducibility.summary
+    prose: >-
+        Summarize how a workflow run through the SUT can be reproduced from a clean/frozen
+        baseline.
+    schema_pointer: /recovery_and_reproducibility/summary
+    profile_path_template: $.recovery_and_reproducibility.summary
+    mandatory: true
+
+  - field_id: recovery_and_reproducibility.items
+    prose: >-
+        List the individual recovery/reproducibility mechanisms (e.g. seed control, cache
+        clearing, snapshot restore).
+    schema_pointer: /recovery_and_reproducibility/items[]
+    profile_path_template: $.recovery_and_reproducibility.items[*]
+    mandatory: false
+
+  # --- identity_conventions ---
+  - field_id: identity_conventions.summary
+    prose: >-
+        Summarize the identity/naming conventions the SUT relies on (ids, symbol names,
+        traceability keys).
+    schema_pointer: /identity_conventions/summary
+    profile_path_template: $.identity_conventions.summary
+    mandatory: true
+
+  - field_id: identity_conventions.items
+    prose: "List the individual identity/naming conventions."
+    schema_pointer: /identity_conventions/items[]
+    profile_path_template: $.identity_conventions.items[*]
+    mandatory: false
+
+  # --- licenses_and_dependencies ---
+  - field_id: licenses_and_dependencies.summary
+    prose: >-
+        Summarize the SUT's licensing terms and third-party/model dependencies relevant to the
+        assessment.
+    schema_pointer: /licenses_and_dependencies/summary
+    profile_path_template: $.licenses_and_dependencies.summary
+    mandatory: true
+
+  - field_id: licenses_and_dependencies.items
+    prose: "List the individual licenses and third-party/model dependencies."
+    schema_pointer: /licenses_and_dependencies/items[]
+    profile_path_template: $.licenses_and_dependencies.items[*]
+    mandatory: false
+
+  # --- layers ---
+  - field_id: layers.layer
+    prose: >-
+        Which engineering layer does this claim cover (e.g. requirements, architecture,
+        implementation)?
+    schema_pointer: /layers[]/layer
+    profile_path_template: $.layers[*].layer
+    mandatory: true
+
+  - field_id: layers.operations.operation
+    prose: >-
+        Which operation on this layer are you claiming support for (e.g. create, edit, validate,
+        generate)?
+    schema_pointer: /layers[]/operations[]/operation
+    profile_path_template: $.layers[*].operations[*].operation
+    mandatory: true
+
+  - field_id: layers.operations.applicable
+    prose: >-
+        Is this operation actually applicable to your SUT (does it exist at all), or is it out
+        of scope?
+    schema_pointer: /layers[]/operations[]/applicable
+    profile_path_template: $.layers[*].operations[*].applicable
+    mandatory: true
+
+  - field_id: layers.operations.mandatory
+    prose: >-
+        Is this operation mandatory for at least one of your declared use cases, or merely
+        optional/convenience?
+    schema_pointer: /layers[]/operations[]/mandatory
+    profile_path_template: $.layers[*].operations[*].mandatory
+    mandatory: true
+
+  - field_id: layers.operations.use_case_refs
+    prose: >-
+        Which declared use case(s) does this operation claim serve? (Required once the operation
+        is applicable.)
+    schema_pointer: /layers[]/operations[]/use_case_refs[]
+    profile_path_template: $.layers[*].operations[*].use_case_refs[*]
+    mandatory: false
+
+  - field_id: layers.operations.instructions_ref
+    prose: >-
+        Where can the operator find the authoritative developer instructions for invoking this
+        operation? (Required once the operation is applicable.)
+    schema_pointer: /layers[]/operations[]/instructions_ref
+    profile_path_template: $.layers[*].operations[*].instructions_ref
+    mandatory: false
+
+  - field_id: layers.operations.import_export_formats
+    prose: "What import/export formats does this operation support, if any?"
+    schema_pointer: /layers[]/operations[]/import_export_formats[]
+    profile_path_template: $.layers[*].operations[*].import_export_formats[*]
+    mandatory: false
+
+  - field_id: layers.operations.unsupported_or_lossy_transformations
+    prose: "Are there any known unsupported or lossy transformations for this operation?"
+    schema_pointer: /layers[]/operations[]/unsupported_or_lossy_transformations[]
+    profile_path_template: $.layers[*].operations[*].unsupported_or_lossy_transformations[*]
+    mandatory: false
+
+  - field_id: layers.operations.paths.path_id
+    prose: "Assign a short, stable identifier for this invocation path."
+    schema_pointer: /layers[]/operations[]/paths[]/path_id
+    profile_path_template: $.layers[*].operations[*].paths[*].path_id
+    mandatory: true
+
+  - field_id: layers.operations.paths.path_class
+    prose: >-
+        What class of path is this (mandatory-no-llm, optional-ai-assisted,
+        interactive-convenience, experimental-ai-dependent)?
+    schema_pointer: /layers[]/operations[]/paths[]/path_class
+    profile_path_template: $.layers[*].operations[*].paths[*].path_class
+    mandatory: true
+
+  - field_id: layers.operations.paths.entrypoint
+    prose: >-
+        What is the concrete entrypoint (command, menu item, API) an operator uses to invoke
+        this path?
+    schema_pointer: /layers[]/operations[]/paths[]/entrypoint
+    profile_path_template: $.layers[*].operations[*].paths[*].entrypoint
+    mandatory: true
+
+  - field_id: layers.operations.paths.tool_ref
+    prose: "Which specific tool/binary/service implements this path?"
+    schema_pointer: /layers[]/operations[]/paths[]/tool_ref
+    profile_path_template: $.layers[*].operations[*].paths[*].tool_ref
+    mandatory: true

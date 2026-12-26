@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:method-intake-show-params:v1",
+  "title": "XAVET stdio protocol params for `intake.show`",
+  "description": "Return the profile of record together with its object identity. Reads only. Dispatches onto exactly one M2Da application service, `intake_service.get_profile_view`, with no protocol-side reshaping.",
+  "type": "object",
+  "required": [
+    "root"
+  ],
+  "properties": {
+    "root": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The workspace root, as an absolute filesystem path. Maps one-to-one onto the service function's `root` argument and onto the CLI's `-w/--workspace`. The server resolves nothing on the client's behalf and never defaults it to a working directory, because a long-lived service process has no meaningful one."
+    }
+  },
+  "unevaluatedProperties": false
+}

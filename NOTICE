@@ -1,0 +1,11 @@
+XAVET
+Copyright 2026 Konstantin Tarandevich
+
+Two files can be built from material of AUTOSAR, with a command of this project:
+
+  reference/epb/arch/Epb_ConfigI.arxml
+  tools/assessment/fixtures/arxml/epb/known-good-export.arxml
+
+The public repository and the packages of XAVET include neither these files nor
+the material. AUTOSAR has its own terms of use. They apply to the download of
+the material and to what is made from it. README.md says more.

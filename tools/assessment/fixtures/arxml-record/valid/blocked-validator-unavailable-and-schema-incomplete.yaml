@@ -1,0 +1,30 @@
+# Project-authored conformance fixture (M3B-1a, review round 1): the two run-scoped blocked reasons
+# that **keep** the schema block. Losing the operator's declared release because the validator was
+# missing, or because the closure would not resolve, would discard exactly the provenance this
+# record exists to hold -- so `schema-unavailable` is the only reason a resolved schema forbids,
+# and these two must remain representable beside one.
+#
+# The two documents disagree about the reason on purpose: a run is blocked for one reason at a
+# time, but the schema constrains a *document*, and a fixture that used one reason twice would
+# leave the other unexercised.
+schema_version: '1'
+schema:
+  entry: root.xsd
+  release: XAVET fixture release 1
+  source_label: project-authored fixture schema, not licensed content
+  closure_digests:
+    common/types.xsd: d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7
+    root.xsd: c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6
+validator: null
+validated_at: '2026-08-11'
+documents:
+  documents/architecture.arxml:
+    document_digest: a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4
+    outcome: blocked
+    reason: validator-unavailable
+    violations: []
+  documents/behavior.arxml:
+    document_digest: b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5
+    outcome: blocked
+    reason: schema-incomplete
+    violations: []

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:protocol-error:v1",
+  "title": "XAVET stdio protocol transport error",
+  "description": "The `error` member of a response frame. The code set really is closed within a major version -- a new transport fault class is a new major version -- so an `enum` is correct here and is the reason the protocol schemas live in their own `$id` namespace rather than the assessment one, where `enum` is forbidden outside `catalog/vocabulary.yaml`. Note what is absent: a `WorkbenchError` raised by an application service is converted with `as_result()` into a failed `Result` and delivered in a **successful** response frame, exactly as the CLI reports it. It never appears here, and in particular never as `internal-error`.",
+  "type": "object",
+  "required": [
+    "code",
+    "message"
+  ],
+  "properties": {
+    "code": {
+      "type": "string",
+      "enum": [
+        "frame-invalid",
+        "frame-too-large",
+        "request-invalid",
+        "protocol-version-unsupported",
+        "handshake-required",
+        "handshake-duplicate",
+        "id-duplicate",
+        "method-unknown",
+        "params-invalid",
+        "internal-error"
+      ],
+      "description": "The machine-readable fault class. See the error-code table in `docs/assessor-workbench-protocol.md` for each code's cause and whether the response echoes the request's `id` or carries `null`."
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A human-readable explanation, sanitized: it never carries a traceback and never quotes an unbounded amount of the offending frame. Diagnostics go to stderr, which carries no protocol frames."
+    }
+  },
+  "unevaluatedProperties": false
+}

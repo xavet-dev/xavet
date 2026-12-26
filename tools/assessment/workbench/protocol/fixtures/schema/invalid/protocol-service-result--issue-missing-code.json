@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "data": null,
+  "issues": [
+    {
+      "message": "something is wrong",
+      "location": ""
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+# reference/epb/suite/normal/manifest.yaml
+#
+# v1 suite class "normal" (Task 14 of docs/plans/completed/20260718-golden-reference-epb-v1.md):
+# the baseline variant IS the real, committed reference/epb tree itself --
+# not a copy with any transformation applied ("identity"). tools/harness/suite.py
+# still materializes it through the exact same path as every negative/mutation
+# variant (a fresh copytree, then apply the declared transformation -- a no-op
+# here) so all three suite classes run through one uniform mechanism; the
+# normal variant is not special-cased in the runner.
+#
+# Oracle: every one of the 9 tools.harness.validate.main() checks
+# (schema/source/arxml/behavior/trace/contracts/vectors/expected/resolver)
+# must PASS. This is the self-consistency baseline every negative/mutation
+# variant (reference/epb/suite/{negative,mutation}/manifest.yaml) is a single,
+# controlled, DECLARED deviation from -- see the plan's Oracles note:
+# "normal -> output typed-graph-equivalent to expected".
+
+variants:
+  - id: normal_baseline
+    description: >
+      The real, unmodified reference/epb tree: every canonical layer, the
+      ARXML architecture (extracted + authored), the compiled C reference
+      run against every test vector, and the expected-output typed
+      graph/symbols/traceability are mutually self-consistent with zero
+      findings.
+    transformation:
+      kind: identity
+    oracle:
+      checks:
+        - check: schema
+          expected_result: pass
+        - check: source
+          expected_result: pass
+        - check: arxml
+          expected_result: pass
+        - check: behavior
+          expected_result: pass
+        - check: trace
+          expected_result: pass
+        - check: contracts
+          expected_result: pass
+        - check: vectors
+          expected_result: pass
+        - check: expected
+          expected_result: pass
+        - check: resolver
+          expected_result: pass
+      description: >
+        all 9 tools.harness.validate.main() checks pass, all test_vectors.yaml
+        vectors pass against the compiled reference/epb/src/epb.c, and the
+        expected-output comparison (tools.harness.expected) yields zero
+        error-severity findings.

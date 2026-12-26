@@ -1,0 +1,49 @@
+# GENERATED-SOURCE NOTICE: this file is the normative, hand-maintained source for the
+# missing-information rules `tools/assessment/applicability.py` evaluates. It has no generated
+# Markdown view (unlike vocabulary.yaml/criteria.yaml/gates.yaml).
+#
+# Plain YAML -- like `criteria.yaml`, this file is never registered in the JSON Schema registry
+# (see `tools/assessment/resolver.py`); it is loaded via `tools/assessment/catalog_loader.py`.
+#
+# Scope discipline: every rule here flags genuinely *absent* information on an
+# `applicable: true` operation claim. Contradictions -- duplicate ids, dangling refs, duplicate/
+# undeclared authority entries -- are never restated here; they are `profile_invariants.py`'s hard
+# errors, checked before applicability rules ever run. A complete claim that merely fails a gate
+# (e.g. a mandatory operation whose only path is `optional-ai-assisted`) is not covered by any rule
+# below -- that is G0's territory (`tools/assessment/gates.py`).
+
+catalog:
+  id: applicability-rules
+  version: 0.1.0
+
+rules:
+  - rule_id: empty-paths
+    title: Applicable claim declares no paths
+    description: >-
+      An operation claim marked `applicable: true` has zero entries in `paths`. Absence of any
+      path is missing information (assessability), never a contradiction -- a claim that has paths
+      but only an `optional-ai-assisted` one is not this rule's concern (that is G0's territory).
+    scope_fields: [layer, operation]
+
+  - rule_id: missing-instructions-ref
+    title: Applicable claim has no instructions_ref
+    description: >-
+      An operation claim marked `applicable: true` has no `instructions_ref` set, so the
+      operation's authoritative developer instructions cannot be located.
+    scope_fields: [layer, operation]
+
+  - rule_id: missing-use-case-refs
+    title: Claimed operation has no use_case_refs
+    description: >-
+      An operation claim marked `applicable: true` has an empty (or absent) `use_case_refs` list,
+      so the claim cannot be tied to any declared use case. Scoped by `layer`/`operation` only --
+      no `use_case_id` is available to scope by.
+    scope_fields: [layer, operation]
+
+  - rule_id: missing-authority-entry
+    title: Declared applicable claim x use case has no authority entry
+    description: >-
+      A declared applicable claim's `use_case_refs` entry resolves to a real use case (a dangling
+      ref is `profile_invariants.py`'s job, not this rule's), but `authority_map` has no entry for
+      the resulting `(use_case_ref, layer, operation)` triple.
+    scope_fields: [use_case_id, layer, operation]

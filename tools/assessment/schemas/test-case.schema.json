@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:test-case:v1",
+  "title": "XAVET Test Case",
+  "description": "A M2-sufficient test-case record: stable id/title, `use_case_ref`, golden-reference `input_class`, scope `{layer, operation}` (meant to match a claimed SUT Profile operation -- that cross-check is M2's job, not this schema's), applicable `criteria`/`gates`, preconditions, selected reference facts, developer-instruction ref, operator actions, control points, expected results, deterministic checks, identity-mapping rule, `unexpected_entity_policy`, and required evidence kinds. Deliberately carries no verdict fields -- a test case is a plan/spec record; `operator-checkpoint.schema.json` and `gate-observation.schema.json` (Task 10) carry the executed outcome. IMPORTANT SCOPE NOTE: `criteria` entries are opaque strings whose *existence* against `criteria.yaml` is checked in code (`catalog_loader.unknown_criterion_refs`), not by this schema. `gates` entries are validated ONLY as `gate_id`-enum-shaped strings (`G0`..`G5`) -- Part A does NOT check that a `gates` ref exists in `gates.yaml`, because `gates.yaml` is not created until Task 11, which is later in the task order than this schema. Gate-ref existence checking against `gates.yaml` is out of scope for Part A entirely; do not add it here, and do not read any test in this module as asserting it.",
+  "type": "object",
+  "properties": {
+    "id": { "$ref": "#/$defs/non_empty_string" },
+    "title": { "$ref": "#/$defs/non_empty_string" },
+    "use_case_ref": { "$ref": "#/$defs/non_empty_string" },
+    "input_class": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/input_class" },
+    "scope": { "$ref": "#/$defs/scope" },
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Applicable criterion/disqualifier ids (e.g. `D1.4`, `DQ-10`). Validated here only as non-empty strings; existence against `criteria.yaml` is a code-level check (`catalog_loader.unknown_criterion_refs`), because `criteria.yaml` is plain data, never part of the JSON Schema registry (see `resolver.py`).",
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "gates": {
+      "type": "array",
+      "description": "Gate ids (`G0`..`G5`) this test case's outcome feeds into a gate decision as `dependent_test_refs`. In Part A this array is validated ONLY as `gate_id`-enum-shaped strings -- NOT checked for existence against `gates.yaml` (which does not exist until Task 11). Gate-ref existence checking is deferred beyond Part A's scope for this schema.",
+      "items": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/gate_id" }
+    },
+    "preconditions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "reference_facts": {
+      "type": "array",
+      "description": "Selected reference facts, referenced by canonical id. Validated here as opaque non-empty strings only -- Part B's reference-fact manifest is what actually produces resolvable canonical ids (consumed by M2); Part A does not check existence.",
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "developer_instructions_ref": { "$ref": "#/$defs/non_empty_string" },
+    "operator_actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "control_points": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "expected_results": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "deterministic_checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    },
+    "identity_mapping_rule": { "$ref": "#/$defs/non_empty_string" },
+    "unexpected_entity_policy": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/unexpected_entity_policy"
+    },
+    "required_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/evidence_kind" }
+    },
+    "asil_context": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/asil" },
+    "authority_context": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/authority_level" },
+    "variant_ref": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "Optional external linkage back to the generating `test-generation` variant id (`assessment_planner.py`'s internal `variant_id`, renamed on external serialization -- M2c2 Decision #2). Never recovered by parsing `id`."
+    },
+    "path_ref": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "Optional external linkage back to the generating invocable path id (`assessment_planner.py`'s internal `path_id`, renamed on external serialization -- M2c2 Decision #2). Never recovered by parsing `id`."
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "use_case_ref",
+    "input_class",
+    "scope",
+    "criteria",
+    "developer_instructions_ref",
+    "operator_actions",
+    "control_points",
+    "expected_results",
+    "deterministic_checks",
+    "identity_mapping_rule",
+    "unexpected_entity_policy",
+    "required_evidence"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "description": "The claimed `{layer, operation}` this test case exercises. Meant to match a claimed operation in the SUT Profile (`sut-profile.schema.json`); that cross-document match is a caller-level (M2) concern, not enforced structurally here.",
+      "properties": {
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "operation": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" }
+      },
+      "required": ["layer", "operation"],
+      "unevaluatedProperties": false
+    }
+  }
+}

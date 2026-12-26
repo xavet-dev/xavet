@@ -1,0 +1,191 @@
+# tools/assessment/fixtures/expected-scope/requirements-through-code.yaml
+#
+# HAND-DERIVED oracle for `scope_resolver.resolve_scope(...)` on
+# fixtures/sut-profiles/requirements-through-code.yaml -- traced by hand through
+# `applicability-matrix.yaml`'s four `applies_to` shapes (Decision #2/#3) and
+# `gate_applicability`'s two-bucket rule (Decision #4), NOT produced by running the resolver. See
+# tests/test_sut_profile_scope_fixtures.py for the comparison.
+#
+# Source profile: four claimed layers, each with one operation, all `applicable: true, mandatory:
+# true`, all paths `mandatory-no-llm`:
+#   - requirements: edit
+#   - implementation: generate
+#   - verification: test
+#   - traceability: validate
+#
+# Derivation:
+# - layers_in_scope: all four layers have >=1 applicable operation -> sorted alphabetically:
+#   ["implementation", "requirements", "traceability", "verification"].
+# - per_layer_operations: {"implementation": [generate], "requirements": [edit], "traceability":
+#   [validate], "verification": [test]} (keys sorted).
+# - criterion_applicability:
+#   - all 31 "global" criteria apply unconditionally.
+#   - D1.2(architecture)/D1.3(behavior)/D1.7(configuration): none of their required layers are
+#     claimed -> absent.
+#   - D1.1(requirements): requirements is claimed with >=1 applicable operation -> present.
+#   - D1.4(architecture/behavior/implementation + generate/open-load): implementation is claimed
+#     AND its operation is `generate`, which is in D1.4's operation set -> present.
+#   - D1.5(verification): verification is claimed with >=1 applicable operation -> present.
+#   - D1.6(traceability): traceability is claimed with >=1 applicable operation -> present.
+#   - D2.5(ai-assisted-path-present): every claimed operation's only path is `mandatory-no-llm`
+#     -> absent.
+#   -> applicable_criteria = 31 global + D1.1 + D1.4 + D1.5 + D1.6 = 35 ids.
+# - gate_applicability (Decision #4 two-bucket split):
+#   - mandatory-basis operations (applicable:true AND mandatory:true): all four operations
+#     qualify -> non-empty -> G0/G3 present.
+#   - applicable-basis operations (applicable:true, any mandatory value): the same four
+#     operations qualify (all happen to also be mandatory) -> non-empty -> G1/G2/G4/G5 present.
+#   - every gate's operations_in_scope is therefore the same four-entry list, in the profile's own
+#     declaration order (requirements/edit, implementation/generate, verification/test,
+#     traceability/validate); criteria_links copied verbatim from gates.yaml.
+
+layers_in_scope:
+  - implementation
+  - requirements
+  - traceability
+  - verification
+
+per_layer_operations:
+  implementation:
+    - generate
+  requirements:
+    - edit
+  traceability:
+    - validate
+  verification:
+    - test
+
+applicable_criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.1
+  - D1.4
+  - D1.5
+  - D1.6
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+
+applicable_gates:
+  - gate_id: G0
+    criteria_links: [D0.1, D3.1]
+    scope_basis: mandatory
+    operations_in_scope:
+      - layer: requirements
+        operation: edit
+        use_case_refs: [uc-req-to-code]
+      - layer: implementation
+        operation: generate
+        use_case_refs: [uc-req-to-code]
+      - layer: verification
+        operation: test
+        use_case_refs: [uc-req-to-code]
+      - layer: traceability
+        operation: validate
+        use_case_refs: [uc-req-to-code]
+  - gate_id: G1
+    criteria_links: [D0.1, D0.2]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: requirements
+        operation: edit
+        use_case_refs: [uc-req-to-code]
+      - layer: implementation
+        operation: generate
+        use_case_refs: [uc-req-to-code]
+      - layer: verification
+        operation: test
+        use_case_refs: [uc-req-to-code]
+      - layer: traceability
+        operation: validate
+        use_case_refs: [uc-req-to-code]
+  - gate_id: G2
+    criteria_links: [D0.1, D1.4, D2.3]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: requirements
+        operation: edit
+        use_case_refs: [uc-req-to-code]
+      - layer: implementation
+        operation: generate
+        use_case_refs: [uc-req-to-code]
+      - layer: verification
+        operation: test
+        use_case_refs: [uc-req-to-code]
+      - layer: traceability
+        operation: validate
+        use_case_refs: [uc-req-to-code]
+  - gate_id: G3
+    criteria_links: [D0.1, D3.2, D3.3]
+    scope_basis: mandatory
+    operations_in_scope:
+      - layer: requirements
+        operation: edit
+        use_case_refs: [uc-req-to-code]
+      - layer: implementation
+        operation: generate
+        use_case_refs: [uc-req-to-code]
+      - layer: verification
+        operation: test
+        use_case_refs: [uc-req-to-code]
+      - layer: traceability
+        operation: validate
+        use_case_refs: [uc-req-to-code]
+  - gate_id: G4
+    criteria_links: [D0.2, D1.5, D2.1, D3.2]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: requirements
+        operation: edit
+        use_case_refs: [uc-req-to-code]
+      - layer: implementation
+        operation: generate
+        use_case_refs: [uc-req-to-code]
+      - layer: verification
+        operation: test
+        use_case_refs: [uc-req-to-code]
+      - layer: traceability
+        operation: validate
+        use_case_refs: [uc-req-to-code]
+  - gate_id: G5
+    criteria_links: [D2.4]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: requirements
+        operation: edit
+        use_case_refs: [uc-req-to-code]
+      - layer: implementation
+        operation: generate
+        use_case_refs: [uc-req-to-code]
+      - layer: verification
+        operation: test
+        use_case_refs: [uc-req-to-code]
+      - layer: traceability
+        operation: validate
+        use_case_refs: [uc-req-to-code]

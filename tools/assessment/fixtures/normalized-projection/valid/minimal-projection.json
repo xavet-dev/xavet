@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "entities": {
+    "components": {},
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [],
+  "defects": []
+}

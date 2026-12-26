@@ -1,0 +1,2 @@
+11
+{"protocol":"xavet/1","id":"resync","method":"workspace.show","params":{"root":"/srv/assessments/ws-0001"}}

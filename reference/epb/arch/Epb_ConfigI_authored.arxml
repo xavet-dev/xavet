@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <ADMIN-DATA>
+    <SDGS>
+      <SDG GID="XAVET-DERIVATION">
+        <SD GID="provenance">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). This entire file is our own addition: the public AUTOSAR_MOD_AISpecification package defines no RUNNABLE-ENTITY or *-EVENT elements anywhere (confirmed by tools/harness/source.py:discover_runnables_and_events scanning all 23 upstream *.arxml files -- see reference/epb/PROVENANCE.md, "Runnables/events probe"), and it defines no raw hardware/button-input port (EpbSwitchPos is a v1-invented internal stimulus carrying the decoded logical position of a 3-position spring-return rocker switch, distinct from the extracted/provided EpbBtnCtrlSt and EpbDrvrActvnIndcn output ports it feeds). Every element below carries its own AUTHORED provenance marker in addition to this file-level one. Subject to the same independent review as the other authored layers (Task 16 gate of docs/plans/completed/20260718-golden-reference-epb-v1.md).</SD>
+      </SDG>
+    </SDGS>
+  </ADMIN-DATA>
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Epb_ConfigI_Authored</SHORT-NAME>
+      <AR-PACKAGES>
+        <AR-PACKAGE>
+          <SHORT-NAME>PortInterfaces</SHORT-NAME>
+          <ELEMENTS>
+            <SENDER-RECEIVER-INTERFACE>
+              <SHORT-NAME>EpbSwitchPos1</SHORT-NAME>
+              <DESC>
+                <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). Carries the decoded logical position of the EPB 3-position spring-return rocker switch (pull=apply, push=release, center=neutral), distinct from the extracted, interpreted, provided-output ports EpbBtnCtrlSt and EpbDrvrActvnIndcn. Raw electrical contact levels and debounce are explicitly out of v1 scope -- this port already carries the decoded logical position, not a raw electrical level.</L-2>
+              </DESC>
+              <IS-SERVICE>false</IS-SERVICE>
+              <DATA-ELEMENTS>
+                <VARIABLE-DATA-PROTOTYPE>
+                  <SHORT-NAME>EpbSwitchPos</SHORT-NAME>
+                  <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Epb_ConfigI_Authored/ApplicationDataTypes/EpbSwitchPosSt1</TYPE-TREF>
+                </VARIABLE-DATA-PROTOTYPE>
+              </DATA-ELEMENTS>
+            </SENDER-RECEIVER-INTERFACE>
+            <SENDER-RECEIVER-INTERFACE>
+              <SHORT-NAME>EpbActrDiagRaw1</SHORT-NAME>
+              <DESC>
+                <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). Carries the raw, uninterpreted actuator health/diagnostic telemetry Epb_Tick reads to derive the fault path. The public AI-Specification only models EpbActrFltSt (DevErrSt2, {NoFlt, Flt}) as Epb's own PROVIDED/output port reporting actuator fault status -- there is no public required-port signal carrying an actuator-overheat/health condition wired specifically to Epb (BrkActrOvrheatd, considered during planning, has zero connector evidence tying it to Epb; see reference/epb/PROVENANCE.md, "Scope correction vs. the earlier manual research doc" -- it is wired only to the ESC-coupled CrsCtrlAndAcc family, same exclusion reason as VehMtnSt). EpbActrDiagRaw1/EpbActrDiagRawSt1 is therefore authored, analogous to EpbSwitchPos: a raw internal input that Epb_Tick interprets into the provided, observable EpbActrFltSt output -- EpbActrFltSt itself must never be read back as a guard input (it is a result, not a stimulus).</L-2>
+              </DESC>
+              <IS-SERVICE>false</IS-SERVICE>
+              <DATA-ELEMENTS>
+                <VARIABLE-DATA-PROTOTYPE>
+                  <SHORT-NAME>EpbActrDiagRaw</SHORT-NAME>
+                  <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Epb_ConfigI_Authored/ApplicationDataTypes/EpbActrDiagRawSt1</TYPE-TREF>
+                </VARIABLE-DATA-PROTOTYPE>
+              </DATA-ELEMENTS>
+            </SENDER-RECEIVER-INTERFACE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+        <AR-PACKAGE>
+          <SHORT-NAME>ApplicationDataTypes</SHORT-NAME>
+          <ELEMENTS>
+            <APPLICATION-PRIMITIVE-DATA-TYPE>
+              <SHORT-NAME>EpbSwitchPosSt1</SHORT-NAME>
+              <DESC>
+                <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off").</L-2>
+              </DESC>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/Epb_ConfigI_Authored/CompuMethods/EpbSwitchPosSt1</COMPU-METHOD-REF>
+                    <UNIT-REF DEST="UNIT">/Epb_ConfigI/Units/NoUnit</UNIT-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+            </APPLICATION-PRIMITIVE-DATA-TYPE>
+            <APPLICATION-PRIMITIVE-DATA-TYPE>
+              <SHORT-NAME>EpbActrDiagRawSt1</SHORT-NAME>
+              <DESC>
+                <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off").</L-2>
+              </DESC>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/Epb_ConfigI_Authored/CompuMethods/EpbActrDiagRawSt1</COMPU-METHOD-REF>
+                    <UNIT-REF DEST="UNIT">/Epb_ConfigI/Units/NoUnit</UNIT-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+            </APPLICATION-PRIMITIVE-DATA-TYPE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+        <AR-PACKAGE>
+          <SHORT-NAME>CompuMethods</SHORT-NAME>
+          <ELEMENTS>
+            <COMPU-METHOD>
+              <SHORT-NAME>EpbSwitchPosSt1</SHORT-NAME>
+              <DESC>
+                <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). Three-literal decoded logical position of a spring-return rocker switch (pull=apply, push=release, center=neutral, spring-returning to Neutral when not actuated), deliberately simpler than the interpreted EpbBtnCtrlSt1 enum (NoReq/ApplyReq/RelsReq/Actvd/Ukwn) it feeds into by the behavior layer (Task 6). Raw electrical contact levels and debounce are explicitly out of v1 scope -- each of the two active positions (ApplyPull, ReleasePush) unambiguously encodes driver intent on its own, so no toggle logic or edge/previous-value detection is needed.</L-2>
+              </DESC>
+              <CATEGORY>TEXTTABLE</CATEGORY>
+              <COMPU-INTERNAL-TO-PHYS>
+                <COMPU-SCALES>
+                  <COMPU-SCALE>
+                    <COMPU-CONST>
+                      <VT>Neutral</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                  <COMPU-SCALE>
+                    <COMPU-CONST>
+                      <VT>ApplyPull</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                  <COMPU-SCALE>
+                    <COMPU-CONST>
+                      <VT>ReleasePush</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                </COMPU-SCALES>
+              </COMPU-INTERNAL-TO-PHYS>
+            </COMPU-METHOD>
+            <COMPU-METHOD>
+              <SHORT-NAME>EpbActrDiagRawSt1</SHORT-NAME>
+              <DESC>
+                <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). Two-literal raw actuator health/diagnostic telemetry state, interpreted by the behavior layer (Task 6) into the provided, observable EpbActrFltSt output (DevErrSt2, {NoFlt, Flt}) -- the fault guard input, never EpbActrFltSt itself.</L-2>
+              </DESC>
+              <CATEGORY>TEXTTABLE</CATEGORY>
+              <COMPU-INTERNAL-TO-PHYS>
+                <COMPU-SCALES>
+                  <COMPU-SCALE>
+                    <COMPU-CONST>
+                      <VT>Nominal</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                  <COMPU-SCALE>
+                    <COMPU-CONST>
+                      <VT>Fault</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                </COMPU-SCALES>
+              </COMPU-INTERNAL-TO-PHYS>
+            </COMPU-METHOD>
+          </ELEMENTS>
+        </AR-PACKAGE>
+        <AR-PACKAGE>
+          <SHORT-NAME>SwComponentTypes</SHORT-NAME>
+          <ELEMENTS>
+            <APPLICATION-SW-COMPONENT-TYPE>
+              <SHORT-NAME>EpbCtrl</SHORT-NAME>
+              <DESC>
+                <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). The public AI-Specification does not contain a concrete Epb ATOMIC-SW-COMPONENT-TYPE (see reference/epb/PROVENANCE.md, "What the extraction actually found"); this component-type definition exists solely to host the v1 internal-behavior (runnable/event) modeling and the new EpbSwitchPos/EpbActrDiagRaw raw-input ports below. It does not restate or duplicate the extracted/provided ports from Epb_ConfigI.arxml (EpbActrFltSt, EpbActrMod, EpbActrTq, EpbBtnCtrlSt, EpbDrvrActvnIndcn, EpbActvn, OperMod, PrkgBrkAppldIndcn, SsmReqTypToEpb, SsmStToEpb, VehBrkTqGrdtReqToEpb, VehBrkTqReqToEpb, VehHldSt, BodyPitchAgAbsltEstimd) -- those remain owned by the extracted subset; this file only adds what upstream does not define.</L-2>
+              </DESC>
+              <PORTS>
+                <R-PORT-PROTOTYPE>
+                  <SHORT-NAME>EpbSwitchPos</SHORT-NAME>
+                  <DESC>
+                    <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). Decoded logical position of the EPB 3-position spring-return rocker switch (pull=apply, push=release, center=neutral; spring-returns to Neutral when not actuated), feeding INTO Epb -- an internal/hardware INPUT, required by Epb (hence R-PORT, not P-PORT). Raw electrical contacts and debounce are explicitly out of v1 scope: this port already carries the decoded logical position, not a raw electrical level. Distinct from EpbBtnCtrlSt and EpbDrvrActvnIndcn, which are the extracted, provided (P-PORT) OUTPUT ports carrying the already-interpreted button/HMI status and must never be treated as guard inputs (see plan Technical Details, "Button input, not output").</L-2>
+                  </DESC>
+                  <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Epb_ConfigI_Authored/PortInterfaces/EpbSwitchPos1</REQUIRED-INTERFACE-TREF>
+                </R-PORT-PROTOTYPE>
+                <R-PORT-PROTOTYPE>
+                  <SHORT-NAME>EpbActrDiagRaw</SHORT-NAME>
+                  <DESC>
+                    <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). Raw actuator health/diagnostic telemetry feeding INTO Epb -- an internal/diagnostic INPUT, required by Epb (hence R-PORT, not P-PORT). Distinct from EpbActrFltSt, the extracted, provided (P-PORT) OUTPUT port carrying the already-interpreted fault status and which must never be treated as a guard input (see plan Technical Details, "Fault input, not output"). Resolves the plan's BrkActrOvrheatd hedge: that port has zero connector evidence tying it to Epb (see PROVENANCE.md), so this authored port stands in for the fault-path stimulus, analogous to how EpbSwitchPos stands in for the raw button input.</L-2>
+                  </DESC>
+                  <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Epb_ConfigI_Authored/PortInterfaces/EpbActrDiagRaw1</REQUIRED-INTERFACE-TREF>
+                </R-PORT-PROTOTYPE>
+              </PORTS>
+              <INTERNAL-BEHAVIORS>
+                <SWC-INTERNAL-BEHAVIOR>
+                  <SHORT-NAME>Epb_InternalBehavior</SHORT-NAME>
+                  <DESC>
+                    <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). Minimal internal behavior: a single periodic runnable owning the v1 state-machine tick (see reference/epb/canonical/behavior.yaml, Task 6), enough to later map 1:1 to the C symbol Task 8/9 will define -- deliberately not over-designed for v1 (no additional runnables/events/inter-runnable variables modeled).</L-2>
+                  </DESC>
+                  <EVENTS>
+                    <TIMING-EVENT>
+                      <SHORT-NAME>Epb_Tick_TimingEvent</SHORT-NAME>
+                      <DESC>
+                        <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). Periodic trigger consistent with the plan's discrete "tick" execution model (Technical Details: on each tick the machine reads required inputs, evaluates guards by fixed priority, performs at most one transition, and emits outputs).</L-2>
+                      </DESC>
+                      <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/Epb_ConfigI_Authored/SwComponentTypes/EpbCtrl/Epb_InternalBehavior/Epb_Tick</START-ON-EVENT-REF>
+                      <PERIOD>0.01</PERIOD>
+                    </TIMING-EVENT>
+                  </EVENTS>
+                  <RUNNABLES>
+                    <RUNNABLE-ENTITY>
+                      <SHORT-NAME>Epb_Tick</SHORT-NAME>
+                      <DESC>
+                        <L-2 L="EN">AUTHORED -- not part of the public AUTOSAR AI specification; added for v1 golden-reference behavior modeling. Independently reviewed and TRUSTED as of revision 9c8a274f9ef711cebe0f2f7761d3dc45c98299ac (see PROVENANCE.md, "Independent review &amp; sign-off"). Owns the v1 EPB state-machine tick: reads required inputs (decoded switch position EpbSwitchPos, OperMod, VehHldSt/SsmStToEpb, raw actuator diagnostic input EpbActrDiagRaw), evaluates the guard-priority table (fault > auto-apply > manual request), performs at most one transition, and emits outputs (EpbActrMod, EpbActrFltSt, EpbBtnCtrlSt, EpbDrvrActvnIndcn). SYMBOL below is the exact C function name Task 8 (contracts.yaml) and Task 9 (epb.c) must define -- this is the runnable-to-C-symbol link required by the D1 coverage matrix.</L-2>
+                      </DESC>
+                      <MINIMUM-START-INTERVAL>0.01</MINIMUM-START-INTERVAL>
+                      <SYMBOL>Epb_Tick</SYMBOL>
+                    </RUNNABLE-ENTITY>
+                  </RUNNABLES>
+                </SWC-INTERNAL-BEHAVIOR>
+              </INTERNAL-BEHAVIORS>
+            </APPLICATION-SW-COMPONENT-TYPE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

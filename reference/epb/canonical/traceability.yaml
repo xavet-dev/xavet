@@ -1,0 +1,430 @@
+# reference/epb/canonical/traceability.yaml
+#
+# v1 traceability, FULLY RESOLVED (Task 11 of
+# docs/plans/completed/20260718-golden-reference-epb-v1.md; rebuilt per
+# reference/epb/REMEDIATION_SPEC_2026-07-18.md -- remediation step 7/7, the
+# final integration point of the 7-step reopened-task sequence). Every chain
+# below links req <-> arch <-> behavior <-> impl_symbol <-> test_vector using
+# only ids that are real in the CURRENT (post-remediation) canonical layers:
+#   - requirements.yaml's current REQ-EPB-001..006 `tags:`
+#   - behavior.yaml's current states/transitions (no `fault_from_*` id exists
+#     any more -- Resolution 2 retired the whole fail-locked fault-transition
+#     family; fault is now a cross-cutting guard inhibitor, not an edge)
+#   - Epb_ConfigI_authored.arxml / Epb_ConfigI.arxml's current port/component/
+#     runnable names (EpbSwitchRaw was renamed to EpbSwitchPos; its 3-position
+#     spring-return enum is {Neutral, ApplyPull, ReleasePush})
+#   - contracts.yaml's current contract ids/symbols (Epb_Init, Epb_Tick)
+#   - test_vectors.yaml's current 12 vector ids (vec_manual_apply_request,
+#     vec_apply_transient_duration, vec_release_transient_duration,
+#     vec_manual_release_full_cycle, vec_auto_apply,
+#     vec_veh_hld_by_epb_does_not_trigger_auto_apply,
+#     vec_fault_over_manual_apply, vec_fault_over_auto_apply,
+#     vec_fault_during_stable_appld_blocks_manual_release,
+#     vec_fault_mid_apply_transient_freeze_and_resume,
+#     vec_fault_mid_release_transient_freeze_and_resume,
+#     vec_activation_gating_blocks_manual_apply) -- entirely different ids
+#     from the pre-remediation 10.
+#
+# Every rule from the original Task 11 resolution still holds:
+#   - impl_symbol -> a real `symbol` value in contracts.yaml (Epb_Tick for
+#     every chain here; Epb_Init realizes only the initial_state, which no
+#     v1 requirement's chain needs to cite directly).
+#   - test_vector_id -> a real `id` in test_vectors.yaml whose OWN
+#     `requirement_id` field equals this chain's `requirement_id`
+#     (cross-consistency, not merely "some vector with this id exists
+#     somewhere") -- tools/harness/trace.py's check_full_chain_completeness
+#     enforces this per-requirement.
+# `status` is "complete" for every chain now that both links are resolved and
+# verified against the reworked layers.
+#
+# `architecture_element` values are real identifiers from the canonical ARXML
+# graph (tools/harness/arxml.py::load_canonical_graph): either a port name
+# from the Task 2 extracted subset / Task 4 authored additions (renamed per
+# Resolution 1: EpbSwitchRaw -> EpbSwitchPos), the authored `Epb` component,
+# or the authored `Epb_Tick` runnable -- never an invented name.
+# `behavior_element` values are real ids from
+# reference/epb/canonical/behavior.yaml: either a transition `id` or a
+# declared `state`.
+#
+# --- Resolution 4: PrkgBrkAppldIndcn is deliberately UNREFERENCED here ------
+# PrkgBrkAppldIndcn is a corroborated required INPUT port from Ssm to Epb
+# (see requirements.yaml header note, COVERAGE.md, PROVENANCE.md), but no v1
+# requirement has a justified consumption semantics for it -- it is neither
+# produced nor consumed by any v1 requirement/behavior/contract. Accordingly
+# it does not appear as an `architecture_element` in any chain below,
+# including REQ-EPB-004 (the pre-remediation review had flagged a false
+# "Epb outputs PrkgBrkAppldIndcn=On" claim for what is now REQ-EPB-004; that
+# claim is removed from requirements.yaml, and this port is correctly absent
+# from its traceability chains too).
+#
+# --- Resolution 2/5 + REMEDIATION_SPEC_2026-07-19.md Correction 2: ----------
+# --- REQ-EPB-005's chains all route to the named `fault_freeze` policy -----
+# --- element ----------------------------------------------------------------
+# The pre-remediation version of this file linked REQ-EPB-005's chains to a
+# `fault_from_*` transition-id family (fault_from_reld, fault_from_durg_apply,
+# fault_from_appld, fault_from_durg_rels) that no longer exists in
+# behavior.yaml (see its header comment, "Resolution 2 (freeze-on-fault):
+# fault is NOT a transition edge"). Round 2's first pass at this file (per
+# REMEDIATION_SPEC_2026-07-18.md) then pointed each REQ-EPB-005 chain's
+# `behavior_element` at whichever real transition id that chain's fault
+# scenario BLOCKS/FREEZES (e.g. `manual_apply` for
+# vec_fault_over_manual_apply), or left it `null` for the output-only chain
+# (TRC-EPB-005-output) -- neither correctly named "this chain is about the
+# fault-freeze policy itself", and a `null` `behavior_element` paired with
+# `status: complete` was self-contradictory besides.
+#
+# REMEDIATION_SPEC_2026-07-19.md Correction 2 fixes this at the source:
+# behavior.yaml now declares `policy_elements: [{id: fault_freeze, ...}]`, a
+# minimal, stable, referenceable id for the cross-cutting fault-freeze
+# inhibitor (declaration only -- the full effects remain defined exactly
+# once, in behavior_semantics.yaml's whole `fault_recovery` block (its
+# `outputs` sub-key and its `policy` sub-key together), which
+# `fault_freeze.semantics_ref` points at). contracts.yaml's
+# `epb_tick_fault_handling` contract now uses `behavior_ref: fault_freeze`
+# for the same reason. Every REQ-EPB-005 chain below -- including the one
+# that previously carried `behavior_element: null` -- now points
+# `behavior_element` at this same `fault_freeze` id, since all of
+# REQ-EPB-005's fault-related traceability is fundamentally about the same
+# freeze behavior, not about whichever transition a given scenario happens to
+# demonstrate it blocking. `architecture_element`/`test_vector_id` on each
+# chain are unchanged by this fix -- only `behavior_element` was rerouted.
+
+chains:
+  # -- REQ-EPB-001: manual apply --------------------------------------------
+  - id: TRC-EPB-001
+    requirement_id: REQ-EPB-001
+    architecture_element: EpbSwitchPos
+    behavior_element: manual_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_manual_apply_request
+    status: complete
+    note: >
+      EpbSwitchPos (authored R-port, renamed from EpbSwitchRaw per Resolution
+      1 -- decoded logical position of a 3-position spring-return rocker
+      switch, {Neutral, ApplyPull, ReleasePush}) constrains the manual_apply
+      transition (Reld -> DurgApply), realized by Epb_Tick
+      (contracts.yaml::epb_tick_manual_apply) and exercised by
+      vec_manual_apply_request (test_vectors.yaml, requirement_id
+      REQ-EPB-001).
+
+  - id: TRC-EPB-001-runnable
+    requirement_id: REQ-EPB-001
+    architecture_element: Epb_Tick
+    behavior_element: manual_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_manual_apply_request
+    status: complete
+    note: >
+      The authored periodic runnable that owns the tick evaluating this
+      transition's guard (see COVERAGE.md, runnable-to-C-symbol link) --
+      the runnable's SYMBOL is Epb_Tick itself, the same symbol
+      contracts.yaml::epb_tick_manual_apply names.
+
+  # -- REQ-EPB-002: manual release ------------------------------------------
+  - id: TRC-EPB-002
+    requirement_id: REQ-EPB-002
+    architecture_element: EpbSwitchPos
+    behavior_element: manual_release
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_manual_release_full_cycle
+    status: complete
+    note: >
+      EpbSwitchPos (ReleasePush) constrains the manual_release transition
+      (Appld -> DurgRels), realized by Epb_Tick
+      (contracts.yaml::epb_tick_manual_release) and exercised by
+      vec_manual_release_full_cycle's full apply-then-release cycle
+      (requirement_id REQ-EPB-002).
+
+  # -- REQ-EPB-003: transient reporting on EpbActrMod -----------------------
+  - id: TRC-EPB-003-apply
+    requirement_id: REQ-EPB-003
+    architecture_element: EpbActrMod
+    behavior_element: apply_transient_complete
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_apply_transient_duration
+    status: complete
+    note: >
+      EpbActrMod (provided port, BrkActrMod1) must report DurgApply while
+      transient, completing to Appld -- realized by
+      contracts.yaml::epb_tick_apply_transient_complete
+      (apply_transient_complete, DurgApply -> Appld) and exercised by
+      vec_apply_transient_duration's full per-tick sequence (Resolution 5:
+      entry tick = 1, ticks 1-3 report DurgApply, tick 4 completes to Appld;
+      requirement_id REQ-EPB-003).
+
+  - id: TRC-EPB-003-release
+    requirement_id: REQ-EPB-003
+    architecture_element: EpbActrMod
+    behavior_element: release_transient_complete
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_release_transient_duration
+    status: complete
+    note: >
+      Symmetric release-side transient reporting -- realized by
+      contracts.yaml::epb_tick_release_transient_complete
+      (release_transient_complete, DurgRels -> Reld) and exercised by
+      vec_release_transient_duration (requirement_id REQ-EPB-003), the
+      dedicated release-side vector so REQ-EPB-003's statement (which covers
+      BOTH apply and release transient reporting) has a genuinely covering,
+      cross-consistent vector on each side, not just the apply side.
+
+  # -- REQ-EPB-004: auto-apply, narrowed ESC-to-EPB hold handoff ------------
+  - id: TRC-EPB-004-hold
+    requirement_id: REQ-EPB-004
+    architecture_element: VehHldSt
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_auto_apply
+    status: complete
+    note: >
+      VehHldSt (corroborated required port, VehHldSt1 {NoVehHld,
+      VehHldByEsc, VehHldByEpb}) gates the auto_apply transition
+      (Reld -> DurgApply) via Resolution 3's narrowed guard clause
+      `VehHldSt == VehHldByEsc` (never the retired `!= NoVehHld` catch-all,
+      and never VehHldByEpb, which would be circular) -- realized by
+      contracts.yaml::epb_tick_auto_apply and exercised by vec_auto_apply
+      (requirement_id REQ-EPB-004; VehHldSt=VehHldByEsc held throughout).
+
+  - id: TRC-EPB-004-opermod
+    requirement_id: REQ-EPB-004
+    architecture_element: OperMod
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_auto_apply
+    status: complete
+    note: >
+      OperMod (extracted required port, OperModSt1) supplies the
+      ignition-off-eligible condition classified in
+      behavior_semantics.yaml `oper_mod.literals` (PrepIdle/Idle), also
+      gating auto_apply -- realized by contracts.yaml::epb_tick_auto_apply
+      and exercised by vec_auto_apply (requirement_id REQ-EPB-004; tick 1
+      uses OperMod=PrepIdle).
+
+  - id: TRC-EPB-004-runnable
+    requirement_id: REQ-EPB-004
+    architecture_element: Epb_Tick
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_auto_apply
+    status: complete
+    note: >
+      The tick runnable evaluates the auto-apply guard category each tick
+      per behavior_semantics.yaml `guard_priority` -- the runnable's SYMBOL
+      is Epb_Tick, exercised by vec_auto_apply (requirement_id REQ-EPB-004).
+
+  - id: TRC-EPB-004-veh-hld-by-epb-regression
+    requirement_id: REQ-EPB-004
+    architecture_element: VehHldSt
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_veh_hld_by_epb_does_not_trigger_auto_apply
+    status: complete
+    note: >
+      Resolution 3's negative-trigger requirement ("VehHldSt == VehHldByEpb
+      shall never be used as an auto-apply trigger condition anywhere") is
+      its own regression concern within REQ-EPB-004's statement -- realized
+      by the same contracts.yaml::epb_tick_auto_apply guard (the
+      `VehHldSt == VehHldByEsc` exact-match clause that VehHldByEpb fails)
+      and exercised by vec_veh_hld_by_epb_does_not_trigger_auto_apply, whose
+      own requirement_id is REQ-EPB-004: 2 ticks of VehHldByEpb correctly
+      held at Reld, then a single-input flip to VehHldByEsc (every other
+      condition unchanged) proves auto_apply fires, confirming the negative
+      result was genuinely caused by the VehHldSt clause.
+
+  # -- REQ-EPB-005: actuator-fault handling (fail-FROZEN, not fail-LOCKED) --
+  # Resolution 2 retired the "any fault forces Appld" fail-LOCKED policy and
+  # its fault_from_* transition-id family entirely (see behavior.yaml's
+  # header comment) -- fault is now a cross-cutting "EpbActrDiagRaw ==
+  # Nominal" guard clause required on every other transition, not its own
+  # edge. Per REMEDIATION_SPEC_2026-07-19.md Correction 2, every chain below
+  # references the named `fault_freeze` policy element
+  # (behavior.yaml::policy_elements), the single stable id for this
+  # cross-cutting inhibitor -- not the transition a given fault scenario's
+  # vector happens to demonstrate being BLOCKED/FROZEN, since all of these
+  # chains are fundamentally about the same freeze behavior.
+  - id: TRC-EPB-005-fault-over-manual-apply
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_over_manual_apply
+    status: complete
+    note: >
+      EpbActrDiagRaw == Fault activates the fault_freeze policy element
+      (behavior.yaml::policy_elements), which makes manual_apply's required
+      "EpbActrDiagRaw == Nominal" guard clause false, so the tick-model
+      fallback holds the CURRENTLY HELD state (Reld) rather than performing
+      manual_apply, even though EpbSwitchPos == ApplyPull is simultaneously
+      true (Resolution 2: fail-FROZEN, not fail-LOCKED to Appld) --
+      contracts.yaml::epb_tick_fault_handling (behavior_ref: fault_freeze) /
+      epb_tick_manual_apply, exercised by vec_fault_over_manual_apply
+      (requirement_id REQ-EPB-005; tick 3 clears the fault and manual_apply
+      fires from the still-Reld state).
+
+  - id: TRC-EPB-005-fault-over-auto-apply
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_over_auto_apply
+    status: complete
+    note: >
+      Symmetric to TRC-EPB-005-fault-over-manual-apply, exercised against
+      auto_apply's guard instead: EpbActrDiagRaw == Fault activates
+      fault_freeze (behavior.yaml::policy_elements) and holds Reld even
+      though every other auto_apply condition (EpbSwitchPos=Neutral,
+      EpbActvn=On, VehHldSt=VehHldByEsc, OperMod=PrepIdle) is simultaneously
+      true -- contracts.yaml::epb_tick_fault_handling (behavior_ref:
+      fault_freeze) / epb_tick_auto_apply, exercised by
+      vec_fault_over_auto_apply (requirement_id REQ-EPB-005; tick 2 clears
+      the fault and auto_apply fires).
+
+  - id: TRC-EPB-005-fault-during-stable-appld
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_during_stable_appld_blocks_manual_release
+    status: complete
+    note: >
+      A fault arriving during a STABLE state (Appld, not mid-transient) also
+      activates fault_freeze (behavior.yaml::policy_elements): manual_release's
+      guard requires "EpbActrDiagRaw == Nominal", so it cannot fire while
+      faulted even though EpbSwitchPos == ReleasePush is simultaneously true;
+      Appld is held for 3 consecutive faulted ticks with only EpbActrFltSt
+      forced to Flt -- contracts.yaml::epb_tick_fault_handling (behavior_ref:
+      fault_freeze) / epb_tick_manual_release, exercised by
+      vec_fault_during_stable_appld_blocks_manual_release (requirement_id
+      REQ-EPB-005; tick 9 clears the fault and manual_release fires from the
+      still-Appld state).
+
+  - id: TRC-EPB-005-fault-mid-apply-transient
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_mid_apply_transient_freeze_and_resume
+    status: complete
+    note: >
+      A fault arriving mid-DurgApply (before ticks_in_state reaches 3)
+      activates fault_freeze (behavior.yaml::policy_elements), making
+      apply_transient_complete's guard false and freezing BOTH the state
+      (DurgApply) and ticks_in_state at their exact current values
+      (Resolution 2 + 5 combined) -- contracts.yaml::epb_tick_fault_handling
+      (behavior_ref: fault_freeze) / epb_tick_apply_transient_complete,
+      exercised by vec_fault_mid_apply_transient_freeze_and_resume
+      (requirement_id REQ-EPB-005): ticks_in_state freezes at 2 for 2
+      consecutive faulted ticks, then resumes counting from 2 (NOT restarted
+      at 1) once the fault clears.
+
+  - id: TRC-EPB-005-fault-mid-release-transient
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrDiagRaw
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_mid_release_transient_freeze_and_resume
+    status: complete
+    note: >
+      Symmetric to TRC-EPB-005-fault-mid-apply-transient: a fault mid-DurgRels
+      (before ticks_in_state reaches 3) activates fault_freeze
+      (behavior.yaml::policy_elements), making release_transient_complete's
+      guard false and freezing DurgRels and ticks_in_state together --
+      contracts.yaml::epb_tick_fault_handling (behavior_ref: fault_freeze) /
+      epb_tick_release_transient_complete, exercised by
+      vec_fault_mid_release_transient_freeze_and_resume (requirement_id
+      REQ-EPB-005): ticks_in_state freezes at 2 for 2 consecutive faulted
+      ticks, then resumes counting from 2 (NOT restarted at 1) once the
+      fault clears.
+
+  - id: TRC-EPB-005-output
+    requirement_id: REQ-EPB-005
+    architecture_element: EpbActrFltSt
+    behavior_element: fault_freeze
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_fault_over_manual_apply
+    status: complete
+    note: >
+      EpbActrFltSt (provided/observable output port) is the ONLY output
+      Epb_Tick force-overrides while faulted -- "EpbActrFltSt = Flt is the
+      only signal communicating trouble" (Resolution 2); every other output
+      continues to reflect the frozen state's ordinary state_outputs values
+      unchanged. Per REMEDIATION_SPEC_2026-07-19.md Correction 2, this
+      output-only concern now has a real, named behavior_element to
+      reference: fault_freeze (behavior.yaml::policy_elements), the same
+      cross-cutting policy element every other REQ-EPB-005 chain points at,
+      since the output override IS part of the fault_freeze policy (see
+      fault_freeze.semantics_ref -> behavior_semantics.yaml's whole
+      `fault_recovery` block, whose `outputs` sub-key specifies the
+      output-override rule, alongside `policy`'s state/tick freeze rules).
+      Realized by
+      contracts.yaml::epb_tick_output_fault_status (port_ref: EpbActrFltSt)
+      together with epb_tick_fault_handling (behavior_ref: fault_freeze),
+      exercised by vec_fault_over_manual_apply (requirement_id REQ-EPB-005),
+      which asserts EpbActrFltSt=Flt on both of its 2 consecutive fault ticks
+      while EpbActrMod/EpbBtnCtrlSt/EpbDrvrActvnIndcn remain Reld's ordinary
+      values (never Ukwn/Err/Appld).
+
+  # -- REQ-EPB-006: EpbActvn activation gating ------------------------------
+  - id: TRC-EPB-006
+    requirement_id: REQ-EPB-006
+    architecture_element: EpbActvn
+    behavior_element: manual_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_activation_gating_blocks_manual_apply
+    status: complete
+    note: >
+      EpbActvn (extracted required port, DevSt4) gates manual_apply (and,
+      structurally, every manual-request/auto-apply transition's guard);
+      manual_apply is the representative realization referenced here --
+      contracts.yaml::epb_tick_activation_gating, exercised by
+      vec_activation_gating_blocks_manual_apply (requirement_id
+      REQ-EPB-006): EpbActvn=Off then Err block manual_apply despite
+      EpbSwitchPos=ApplyPull held, until EpbActvn=On lets it fire; a
+      subsequent EpbActvn=Off mid-transient does NOT re-gate the
+      already-committed transient's completion.
+
+  - id: TRC-EPB-006-release
+    requirement_id: REQ-EPB-006
+    architecture_element: EpbActvn
+    behavior_element: manual_release
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_activation_gating_blocks_manual_release
+    status: complete
+    note: >
+      EpbActvn also gates the manual_release transition (REQ-EPB-006 covers
+      manual apply/release AND auto-apply transitions) --
+      contracts.yaml::epb_tick_activation_gating, exercised by
+      vec_activation_gating_blocks_manual_release (requirement_id
+      REQ-EPB-006): EpbActvn=Off then Err block manual_release despite
+      EpbSwitchPos=ReleasePush held (from a primed Appld state), until
+      EpbActvn=On lets it fire; a subsequent EpbActvn=Off mid-transient does
+      NOT re-gate the already-committed DurgRels transient's completion.
+      Added as its own dedicated chain+vector (round-2 code-review finding,
+      confirmed by mutation testing: dropping the EpbActvn check from
+      manual_release_eligible alone previously still passed every vector) --
+      TRC-EPB-006 above no longer needs to stand in for this path.
+
+  - id: TRC-EPB-006-auto
+    requirement_id: REQ-EPB-006
+    architecture_element: EpbActvn
+    behavior_element: auto_apply
+    impl_symbol: Epb_Tick
+    test_vector_id: vec_activation_gating_blocks_auto_apply
+    status: complete
+    note: >
+      EpbActvn also gates the auto_apply transition (REQ-EPB-006 covers both
+      manual and auto-apply transitions) --
+      contracts.yaml::epb_tick_activation_gating, exercised by its own
+      dedicated vector vec_activation_gating_blocks_auto_apply (requirement_id
+      REQ-EPB-006): EpbActvn=Off then Err block auto_apply despite every
+      other auto_apply condition (EpbSwitchPos=Neutral, VehHldSt=VehHldByEsc,
+      OperMod=PrepIdle, EpbActrDiagRaw=Nominal) being satisfied, until
+      EpbActvn=On lets it fire; a subsequent EpbActvn=Off mid-transient does
+      NOT re-gate the already-committed DurgApply transient's completion.
+      Previously this chain pointed at vec_activation_gating_blocks_manual_apply
+      as a requirement-level "covering vector" argument -- a round-2
+      code-review finding, confirmed by mutation testing, showed that
+      argument was insufficient (dropping the EpbActvn check from
+      auto_apply_eligible alone still passed every pre-existing vector), so
+      this chain now points at a vector that actually exercises the
+      auto_apply path.

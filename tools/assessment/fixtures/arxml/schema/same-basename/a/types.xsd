@@ -1,0 +1,12 @@
+<!-- XAVET project-authored fixture; not an AUTOSAR schema and not licensed content. -->
+<!-- One of two files called types.xsd in this closure. The other is in ../b/, and the two carry
+     deliberately different content so a digest map keyed by basename would visibly lose one. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:xavet:fixture:types:a"
+           elementFormDefault="qualified">
+  <xs:simpleType name="AlphaType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="A[0-9]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

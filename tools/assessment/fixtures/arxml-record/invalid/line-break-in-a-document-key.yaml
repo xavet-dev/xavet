@@ -1,0 +1,23 @@
+# Project-authored negative fixture (M3B-1a task 5): a document key with a newline glued to the end
+# of it. Python's `re` -- the engine `jsonschema` evaluates `pattern` with -- matches `$` *before* a
+# trailing newline, so `^...$` alone accepts this: the key names the same file under a spelling
+# nothing in this project emits, and the record's one-file-one-key property is gone. Written here as
+# a committed fixture rather than only as an in-memory case because a bad merge produces exactly
+# this, and `read_record` is where it has to stop.
+schema_version: '1'
+schema:
+  entry: root.xsd
+  release: XAVET fixture release 1
+  source_label: project-authored fixture schema, not licensed content
+  closure_digests:
+    root.xsd: c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6
+validator:
+  name: xmlschema
+  version: 4.2.0
+validated_at: '2026-08-11'
+documents:
+  "documents/architecture.arxml\n":
+    document_digest: a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4
+    outcome: valid
+    reason: null
+    violations: []

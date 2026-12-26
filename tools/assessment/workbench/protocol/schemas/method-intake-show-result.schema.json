@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:method-intake-show-result:v1",
+  "title": "XAVET stdio protocol result for `intake.show`",
+  "description": "`intake_service.get_profile_view`'s `Result` JSON, verbatim. Its shape is the shared service-result contract; this document exists separately so `intake.show`'s result can be tightened in a later minor version without touching any other method's schema.",
+  "$ref": "tag:tarandevich.org,2026:xavet:protocol:protocol-service-result:v1"
+}

@@ -1,0 +1,9 @@
+# Project-authored conformance fixture (M3B-2a task 1): a map that names its contract but not the
+# oracle capability it serves. Refused, because a contract may declare several capabilities over
+# different fact kinds and a map is meaningful for exactly one of them -- an unbound map would be
+# runnable under any comparison at all, which is the mistake `capability_id` exists to prevent.
+schema_version: '1'
+reference_id: epb
+reference_version: 4.0.0
+entries:
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbSwitchPos: /Sut/Pkg/EpbSwitchPos

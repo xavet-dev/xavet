@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:protocol-envelope-response:v1",
+  "title": "XAVET stdio protocol response envelope",
+  "description": "The common shape of every frame the server sends. Exactly one of `result` and `error` is present: a response is either an answer or a transport fault, never both and never neither. `result` is left open here for the same reason `params` is open in the request envelope -- the per-method result schema closes it, and the envelope never names a method.",
+  "type": "object",
+  "required": [
+    "protocol",
+    "id"
+  ],
+  "properties": {
+    "protocol": {
+      "type": "string",
+      "const": "xavet/1",
+      "description": "The wire contract's major version; see the request envelope."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The request's `id`, echoed verbatim -- or `null` when the server could not determine one: a malformed frame, invalid UTF-8, an empty line, an oversized frame, or an envelope whose `id` is missing or not a string. A client must tolerate an uncorrelated error frame rather than treating it as a fatal parse failure, which is why `null` is part of the frozen contract rather than an implementation accident."
+    },
+    "result": {
+      "type": "object",
+      "description": "The method's answer. For a service method this is the application service's own `Result` JSON verbatim -- `ok`, `data`, `issues` -- including when `ok` is false: a refusal is a legitimate answer about the assessment, not a transport fault."
+    },
+    "error": {
+      "$ref": "tag:tarandevich.org,2026:xavet:protocol:protocol-error:v1",
+      "description": "A transport fault: a framing violation, a malformed request, an unknown method, invalid params, or a genuinely unexpected exception. Never a service refusal."
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "result"
+      ],
+      "not": {
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "required": [
+        "error"
+      ],
+      "not": {
+        "required": [
+          "result"
+        ]
+      }
+    }
+  ],
+  "unevaluatedProperties": false
+}

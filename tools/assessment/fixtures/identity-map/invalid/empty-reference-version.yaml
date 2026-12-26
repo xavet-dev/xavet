@@ -1,0 +1,9 @@
+# Project-authored conformance fixture (M3B-2a task 1): a map whose contract version is present but
+# empty. Refused rather than treated as "any version": a map is a statement about one frozen
+# reference, and a blank version would compare equal to nothing while looking like it was stated.
+schema_version: '1'
+reference_id: epb
+reference_version: ''
+capability_id: architecture-graph-diff
+entries:
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbSwitchPos: /Sut/Pkg/EpbSwitchPos

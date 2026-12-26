@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored candidate fixture (M3B-1b task 4). Not an AUTOSAR artifact and not
+  derived from one: every byte of it was written for this repository, against the element names
+  and content models AUTOSAR R22-11 publishes, and checked against that schema before it was
+  committed.
+
+  An **entity nested inside an entity, each carrying model content of the same shape**. An
+  `APPLICATION-RECORD-DATA-TYPE` carries its own `SW-DATA-DEF-PROPS`, and so does every
+  `APPLICATION-RECORD-ELEMENT` inside it - which is the exact shape that defeats a reader whose
+  search for a compu method descends the whole subtree: it would read the *first* record element's
+  compu method as the record type's own, and the deeper the nesting, the more confidently it would
+  be wrong. `candidate._within` stops at an entity for this reason, and this fixture is what makes
+  that stop observable: the three compu methods are deliberately different, so a reader that
+  crossed into a child produces `/Types/Fahrenheit` where `/Types/Degrees` is the answer.
+
+  The record elements are entities in their own right - they carry a `SHORT-NAME` - so each is
+  accounted for on its own as an unknown entity, with its own key and its own address. Being model
+  content of a parent is not being modelled, which is the same rule an interface's data elements
+  follow.
+
+  `Bare` is what makes the stop *observable*. `Reading` carries its own `SW-DATA-DEF-PROPS`, and
+  R22-11 sequences it before `ELEMENTS`, so a reader that crossed into a child would still find the
+  right answer first and look correct by accident. `Bare` carries none of its own while both of its
+  record elements do: the only honest answer is `null`, and a reader that descended reports
+  `/Types/Kelvin` - a compu method belonging to something else entirely.
+
+  The `UNIT-REF` beside each `COMPU-METHOD-REF` is here for a second reason: it is read as the key
+  it names, exactly as the compu method reference is, so a reader that kept one of the two as raw
+  reference text would disagree with itself inside one record.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Types</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-RECORD-DATA-TYPE>
+          <SHORT-NAME>Reading</SHORT-NAME>
+          <CATEGORY>STRUCTURE</CATEGORY>
+          <SW-DATA-DEF-PROPS>
+            <SW-DATA-DEF-PROPS-VARIANTS>
+              <SW-DATA-DEF-PROPS-CONDITIONAL>
+                <COMPU-METHOD-REF DEST="COMPU-METHOD">/Types/Degrees</COMPU-METHOD-REF>
+                <UNIT-REF DEST="UNIT">/Types/Celsius</UNIT-REF>
+              </SW-DATA-DEF-PROPS-CONDITIONAL>
+            </SW-DATA-DEF-PROPS-VARIANTS>
+          </SW-DATA-DEF-PROPS>
+          <ELEMENTS>
+            <APPLICATION-RECORD-ELEMENT>
+              <SHORT-NAME>Outer</SHORT-NAME>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/Types/Fahrenheit</COMPU-METHOD-REF>
+                    <UNIT-REF DEST="UNIT">/Types/Degree</UNIT-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+              <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Types/Scalar</TYPE-TREF>
+            </APPLICATION-RECORD-ELEMENT>
+            <APPLICATION-RECORD-ELEMENT>
+              <SHORT-NAME>Inner</SHORT-NAME>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/Types/Kelvin</COMPU-METHOD-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+              <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Types/Scalar</TYPE-TREF>
+            </APPLICATION-RECORD-ELEMENT>
+          </ELEMENTS>
+        </APPLICATION-RECORD-DATA-TYPE>
+        <APPLICATION-RECORD-DATA-TYPE>
+          <SHORT-NAME>Bare</SHORT-NAME>
+          <CATEGORY>STRUCTURE</CATEGORY>
+          <ELEMENTS>
+            <APPLICATION-RECORD-ELEMENT>
+              <SHORT-NAME>Only</SHORT-NAME>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/Types/Kelvin</COMPU-METHOD-REF>
+                    <UNIT-REF DEST="UNIT">/Types/Degree</UNIT-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+              <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Types/Scalar</TYPE-TREF>
+            </APPLICATION-RECORD-ELEMENT>
+          </ELEMENTS>
+        </APPLICATION-RECORD-DATA-TYPE>
+        <APPLICATION-PRIMITIVE-DATA-TYPE>
+          <SHORT-NAME>Scalar</SHORT-NAME>
+          <CATEGORY>VALUE</CATEGORY>
+        </APPLICATION-PRIMITIVE-DATA-TYPE>
+        <COMPU-METHOD>
+          <SHORT-NAME>Degrees</SHORT-NAME>
+          <CATEGORY>LINEAR</CATEGORY>
+        </COMPU-METHOD>
+        <COMPU-METHOD>
+          <SHORT-NAME>Fahrenheit</SHORT-NAME>
+          <CATEGORY>LINEAR</CATEGORY>
+        </COMPU-METHOD>
+        <COMPU-METHOD>
+          <SHORT-NAME>Kelvin</SHORT-NAME>
+          <CATEGORY>LINEAR</CATEGORY>
+        </COMPU-METHOD>
+        <UNIT>
+          <SHORT-NAME>Celsius</SHORT-NAME>
+        </UNIT>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

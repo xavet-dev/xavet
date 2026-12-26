@@ -1,0 +1,95 @@
+{
+  "schema_version": "1",
+  "source": {
+    "file_name": "defective.arxml",
+    "content_hash": "660c4069b250005c435ca753b8ce255050a0cde2d1cc5b6f3be588c390e75891",
+    "byte_size": 214
+  },
+  "entities": {
+    "components": {
+      "/Pkg/A%2FB": {
+        "short_name": "A/B",
+        "kind": "APPLICATION-SW-COMPONENT-TYPE",
+        "ports": [],
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]",
+        "location": {
+          "line": 5,
+          "column": 8
+        }
+      }
+    },
+    "ports": {},
+    "interfaces": {},
+    "data_types": {
+      "/Pkg/Preserved": {
+        "short_name": "Preserved",
+        "category": "line one\nline two",
+        "compu_method_key": "/Pkg/%00/Scale",
+        "unit_key": null,
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-PRIMITIVE-DATA-TYPE[1]",
+        "location": {
+          "line": 9,
+          "column": 8
+        }
+      }
+    },
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [],
+  "unmodelled_nodes": {
+    "count": 3,
+    "tags": {
+      "http://autosar.org/schema/r4.0|AR-PACKAGES": 1,
+      "http://autosar.org/schema/r4.0|ELEMENTS": 1,
+      "urn:vendor%7Cweird|MARKER": 1
+    }
+  },
+  "defects": [
+    {
+      "defect": "line-break-in-value",
+      "key": "/Pkg/Preserved",
+      "field": "category",
+      "raw": "line one\nline two"
+    },
+    {
+      "defect": "mixed-content-flattened",
+      "key": "/Pkg/A%2FB",
+      "field": "short_name",
+      "raw": "A/B"
+    },
+    {
+      "defect": "qualified-tag-escaped",
+      "key": null,
+      "field": "tag",
+      "raw": "urn:vendor|weird|MARKER"
+    },
+    {
+      "defect": "reference-escaped",
+      "key": "/Pkg/Preserved",
+      "field": "compu_method_key",
+      "raw": "/Pkg//Scale"
+    },
+    {
+      "defect": "short-name-dropped",
+      "key": "/Pkg/A%2FB",
+      "field": "short_name",
+      "raw": "Second"
+    },
+    {
+      "defect": "short-name-escaped",
+      "key": "/Pkg/A%2FB",
+      "field": "short_name",
+      "raw": "A/B"
+    },
+    {
+      "defect": "value-dropped",
+      "key": "/Pkg/Preserved",
+      "field": "compu_method_key",
+      "raw": "/Pkg/Other"
+    }
+  ]
+}

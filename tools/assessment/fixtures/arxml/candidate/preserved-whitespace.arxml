@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored candidate fixture (M3B-1b task 4). Not an AUTOSAR artifact and not
+  derived from one: every byte of it was written for this repository, against the element names
+  and content models AUTOSAR R22-11 publishes, and checked against that schema before it was
+  committed.
+
+  `xml:space`, exercised where it actually reaches a **modelled value**. R22-11 declares the
+  attribute in three places, and one of them is `VERBATIM-STRING` - which is the type of the `VT`
+  inside a `COMPU-CONST`, and therefore of `enum_literals`, a field of this reader's compu-method
+  record. So these bytes are schema-valid AUTOSAR *and* they carry a line break into a graph.
+
+  Three literals, one per state the attribute has:
+
+    * `Kept`, under `xml:space="preserve"`, keeps its line break and its interior run of spaces
+      exactly as written. A reader that normalized it anyway would be silently rewriting content
+      the document explicitly asked to be left alone - and one that emitted it while claiming
+      every value is normalized would be printing a graph its own schema rejects. Neither: the
+      value is kept, the schema's `text` permits it, and the departure is listed in `defects` so a
+      comparison can report it.
+    * `Told to normalize`, under `xml:space="default"`, is normalized, which is what the attribute
+      asks for and what XML says an inner `default` does.
+    * `Left alone` declares nothing at all and is normalized, which is the ordinary case and the
+      one every other document in this directory exercises.
+
+  The compu method's `COMPU-SCALES` are *not* reordered anywhere and must not be: they are a
+  sequence, and `enum_literals` is the one collection in a record the reader leaves in document
+  order.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Preserving</SHORT-NAME>
+      <ELEMENTS>
+        <COMPU-METHOD>
+          <SHORT-NAME>SwitchStates</SHORT-NAME>
+          <CATEGORY>TEXTTABLE</CATEGORY>
+          <COMPU-INTERNAL-TO-PHYS>
+            <COMPU-SCALES>
+              <COMPU-SCALE>
+                <COMPU-CONST>
+                  <VT xml:space="preserve">Kept
+   across   two lines</VT>
+                </COMPU-CONST>
+              </COMPU-SCALE>
+              <COMPU-SCALE>
+                <COMPU-CONST>
+                  <VT xml:space="default">Told    to
+                    normalize</VT>
+                </COMPU-CONST>
+              </COMPU-SCALE>
+              <COMPU-SCALE>
+                <COMPU-CONST>
+                  <VT>Left    alone</VT>
+                </COMPU-CONST>
+              </COMPU-SCALE>
+            </COMPU-SCALES>
+          </COMPU-INTERNAL-TO-PHYS>
+        </COMPU-METHOD>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

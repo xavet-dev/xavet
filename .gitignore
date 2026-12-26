@@ -1,0 +1,43 @@
+# macOS
+.DS_Store
+
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local Python environments and build outputs
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Node dependencies and TypeScript build output (clients/vscode/ only: anchored, so a directory
+# named `out` anywhere else in the repository stays visible to git rather than silently untracked)
+/clients/vscode/node_modules/
+/clients/vscode/out/
+
+# The VS Code Desktop build `@vscode/test-electron` downloads for the Extension Host suite
+# (M2Db-2). Anchored for the same reason as the two entries above, and spelled out rather than
+# left to the `.vscode/` entry further down: that pattern names a directory called exactly
+# `.vscode` and does not match `.vscode-test`. Several hundred megabytes, so an unignored copy in
+# `git status` is how somebody eventually commits one.
+/clients/vscode/.vscode-test/
+
+# Editor-local files
+.idea/
+.vscode/
+*.swp
+
+# Operator-local licensed AUTOSAR schemas
+/reference/schemas/
+
+# Made from AUTOSAR material by `python -m tools.harness.source --build`, for a copy of the
+# repository that does not track them. The `*` covers a `.partial` file of a build that was killed.
+/reference/epb/arch/Epb_ConfigI.arxml*
+/tools/assessment/fixtures/arxml/epb/known-good-export.arxml*

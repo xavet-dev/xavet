@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:sut-profile:v1",
+  "title": "XAVET SUT Profile",
+  "description": "Normative record of a SUT's declared scope: identity, D0 assessability preconditions (system boundary, configuration baseline, use cases with prohibited uses, AI authority map, ownership map), and every claimed layer/operation with its named paths. Self-contained -- references no Part-B (manifest/RPC) or Part-C (information request) concept. Structural only: cross-field contradictions (duplicate ids, dangling refs, duplicate authority entries) are `profile_invariants.py`'s job and genuinely missing information (empty paths, missing instructions_ref/use_case_refs, missing authority entries) is `applicability.py`'s job -- this schema only rejects structural/enum violations and the one contradiction cheap enough to express declaratively: `mandatory: true` requires `applicable: true`.",
+  "type": "object",
+  "required": [
+    "profile_id",
+    "sut_identity",
+    "configuration_baseline",
+    "system_boundary",
+    "use_cases",
+    "authority_map",
+    "ownership_map",
+    "authoritative_sources",
+    "ai_model_agent_boundary",
+    "deterministic_validators",
+    "failure_behavior_notes",
+    "evidence_log_accessibility",
+    "recovery_and_reproducibility",
+    "identity_conventions",
+    "licenses_and_dependencies",
+    "layers"
+  ],
+  "properties": {
+    "profile_id": { "$ref": "#/$defs/non_empty_string" },
+    "sut_identity": {
+      "type": "object",
+      "description": "Who/what the SUT is (name, vendor, version, description).",
+      "properties": {
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "vendor": { "type": "string" },
+        "version": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["name"],
+      "unevaluatedProperties": false
+    },
+    "configuration_baseline": { "$ref": "#/$defs/narrative_record" },
+    "system_boundary": { "$ref": "#/$defs/narrative_record" },
+    "use_cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/use_case" }
+    },
+    "authority_map": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/authority_map_entry" }
+    },
+    "ownership_map": { "$ref": "#/$defs/narrative_record" },
+    "authoritative_sources": { "$ref": "#/$defs/narrative_record" },
+    "ai_model_agent_boundary": { "$ref": "#/$defs/narrative_record" },
+    "deterministic_validators": { "$ref": "#/$defs/narrative_record" },
+    "failure_behavior_notes": { "$ref": "#/$defs/narrative_record" },
+    "evidence_log_accessibility": { "$ref": "#/$defs/narrative_record" },
+    "recovery_and_reproducibility": { "$ref": "#/$defs/narrative_record" },
+    "identity_conventions": { "$ref": "#/$defs/narrative_record" },
+    "licenses_and_dependencies": { "$ref": "#/$defs/narrative_record" },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/layer_claim" }
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "narrative_record": {
+      "type": "object",
+      "description": "A freeform-but-structured documentation record for a D0 concept whose internal shape is not further prescribed in Part A (no Part-A code inspects its internals beyond presence -- see profile_invariants.py/applicability.py, which only touch use_cases/authority_map/layers/operations).",
+      "properties": {
+        "summary": { "$ref": "#/$defs/non_empty_string" },
+        "items": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["summary"],
+      "unevaluatedProperties": false
+    },
+    "use_case": {
+      "type": "object",
+      "description": "D0.4: intended & prohibited use declared, per use case.",
+      "properties": {
+        "use_case_id": { "$ref": "#/$defs/non_empty_string" },
+        "title": { "$ref": "#/$defs/non_empty_string" },
+        "lifecycle_stage": { "$ref": "#/$defs/non_empty_string" },
+        "users": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "consequence_of_error": { "$ref": "#/$defs/non_empty_string" },
+        "target_asil": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/asil" },
+        "prohibited_uses": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "required": [
+        "use_case_id",
+        "title",
+        "lifecycle_stage",
+        "users",
+        "inputs",
+        "outputs",
+        "consequence_of_error",
+        "target_asil",
+        "prohibited_uses"
+      ],
+      "unevaluatedProperties": false
+    },
+    "authority_map_entry": {
+      "type": "object",
+      "description": "D0.5: AI authority map, keyed by (use_case_ref, layer, operation).",
+      "properties": {
+        "use_case_ref": { "$ref": "#/$defs/non_empty_string" },
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "operation": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" },
+        "authority_level": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/authority_level" }
+      },
+      "required": ["use_case_ref", "layer", "operation", "authority_level"],
+      "unevaluatedProperties": false
+    },
+    "operation_path": {
+      "type": "object",
+      "description": "One named, concretely invocable path for an operation claim.",
+      "properties": {
+        "path_id": { "$ref": "#/$defs/non_empty_string" },
+        "path_class": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/path_class" },
+        "entrypoint": { "$ref": "#/$defs/non_empty_string" },
+        "tool_ref": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "required": ["path_id", "path_class", "entrypoint", "tool_ref"],
+      "unevaluatedProperties": false
+    },
+    "operation_claim": {
+      "type": "object",
+      "description": "One layer's claim to support a given operation. `mandatory: true` requires `applicable: true` (contradictory otherwise -- enforced here since it is cheap to express declaratively; every other absence/contradiction is applicability.py's/profile_invariants.py's job, not this schema's).",
+      "properties": {
+        "operation": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" },
+        "applicable": { "type": "boolean" },
+        "mandatory": { "type": "boolean" },
+        "use_case_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "instructions_ref": { "type": "string", "minLength": 1 },
+        "import_export_formats": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "unsupported_or_lossy_transformations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "paths": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/operation_path" }
+        }
+      },
+      "required": ["operation", "applicable", "mandatory", "paths"],
+      "unevaluatedProperties": false,
+      "if": {
+        "properties": { "mandatory": { "const": true } },
+        "required": ["mandatory"]
+      },
+      "then": {
+        "properties": { "applicable": { "const": true } },
+        "required": ["applicable"]
+      }
+    },
+    "layer_claim": {
+      "type": "object",
+      "description": "One claimed engineering layer and every operation claimed for it.",
+      "properties": {
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/operation_claim" }
+        }
+      },
+      "required": ["layer", "operations"],
+      "unevaluatedProperties": false
+    }
+  }
+}

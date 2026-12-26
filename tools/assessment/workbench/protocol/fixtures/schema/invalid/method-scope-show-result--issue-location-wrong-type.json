@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "data": null,
+  "issues": [
+    {
+      "code": "scope-unresolved",
+      "message": "no profile of record",
+      "location": 3
+    }
+  ]
+}

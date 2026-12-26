@@ -1,0 +1,281 @@
+# reference/epb/canonical/contracts.yaml
+#
+# v1 EPB .c/.h symbol contracts (Task 8 of
+# docs/plans/completed/20260718-golden-reference-epb-v1.md; reworked per
+# reference/epb/REMEDIATION_SPEC_2026-07-18.md Resolutions 1, 2, 3, 5 --
+# remediation step 4/7 -- to match reference/epb/canonical/behavior.yaml and
+# behavior_semantics.yaml, already reworked in remediation step 3/7).
+#
+# Scope / design note: v1 has exactly ONE authored runnable
+# (Epb_Tick, reference/epb/arch/Epb_ConfigI_authored.arxml, SYMBOL=Epb_Tick,
+# period 0.01s -- see behavior_semantics.yaml `tick_model`) plus one
+# genuinely-needed helper, Epb_Init, that establishes the initial state
+# (behavior.yaml `initial_state: Reld`) before the first tick. No other C
+# function is invented: per-tick guard evaluation (fault > auto-apply >
+# manual-request, behavior_semantics.yaml `guard_priority`) is a single
+# decision made once per call, so "apply", "release", "auto-apply", and
+# "fault" are not separate C entry points -- they are separate *behavioral
+# concerns* realized inside the one Epb_Tick call. Each concern gets its own
+# contract entry below (symbol: Epb_Tick, one behavior_ref or port_ref each,
+# per contracts.schema.json's `anyOf` shape, which allows only a single
+# scalar behavior_ref/port_ref per entry) so that every transition and every
+# port has an explicit, individually cross-checkable pre/postcondition --
+# this mirrors the granularity already used in traceability.yaml's chains.
+#
+# Resolution 2 (freeze-on-fault) note: the pre-remediation version of this
+# file had one `epb_tick_fault_handling` contract entry whose `behavior_ref`
+# pointed at `fault_from_reld` (one of a `fault_from_*` transition-id family
+# in the pre-remediation behavior.yaml). behavior.yaml no longer declares any
+# `fault`-category transition or `fault_from_*` id at all (see its header
+# comment, "Resolution 2 (freeze-on-fault): fault is NOT a transition edge");
+# fault is now a cross-cutting inhibitor expressed as a required
+# "EpbActrDiagRaw == Nominal" clause on every other transition's guard, not
+# its own edge. `epb_tick_fault_handling` below is kept (same contract id, so
+# traceability.yaml's existing reference to it by name still resolves) but
+# its content is rewritten to describe the freeze/resume behavior.
+#
+# REMEDIATION_SPEC_2026-07-19.md Correction 2 update (remediation step 3/7):
+# between REMEDIATION_SPEC_2026-07-18.md and now, this entry used
+# `port_ref: EpbActrDiagRaw` (the fault stimulus) instead of a `behavior_ref`,
+# on the reasoning that freeze is not any single transition -- it is the
+# absence of one, uniformly, from whichever state is currently held -- and so
+# had no state/transition id of its own to point a `behavior_ref` at.
+# behavior.yaml now declares a `policy_elements` entry, `fault_freeze`
+# (kind: cross-cutting-inhibitor), giving this cross-cutting inhibitor a
+# stable, referenceable id precisely so contracts/traceability no longer have
+# to borrow a port_ref or a blocked-transition id to point at it. This entry
+# now uses `behavior_ref: fault_freeze` instead; `port_ref: EpbActrDiagRaw`
+# is retired from this entry (the fault stimulus is still read via
+# `inputs->EpbActrDiagRaw` in the prose below -- only the structural
+# behavior_ref/port_ref anchor field changed, not what the contract is about).
+#
+# Shared C types every Epb_Tick/Epb_Init `signature` string below refers to
+# (documented once here; reference/epb/src/epb.h defines them for real in
+# Task 9 -- this task only fixes the contract, not the implementation):
+#
+#   typedef enum { Neutral, ApplyPull, ReleasePush } EpbSwitchPosSt1;  /* authored port EpbSwitchPos --
+#                                                                         renamed from EpbSwitchRaw/EpbSwitchRawSt1
+#                                                                         {Released, Pressed} per
+#                                                                         REMEDIATION_SPEC_2026-07-18.md
+#                                                                         Resolution 1: decoded logical position
+#                                                                         of a 3-position spring-return rocker
+#                                                                         switch (spring-returns to Neutral when
+#                                                                         not actuated); raw electrical contact
+#                                                                         levels and debounce upstream of this
+#                                                                         decoded position are explicitly out of
+#                                                                         v1 scope */
+#   typedef enum { Nominal, Fault } EpbActrDiagRawSt1;                /* authored port EpbActrDiagRaw */
+#   typedef enum { Off, On, Err } DevSt4;                             /* EpbActvn (in), EpbDrvrActvnIndcn (out) */
+#   typedef enum { NoVehHld, VehHldByEsc, VehHldByEpb } VehHldSt1;    /* VehHldSt (in) */
+#   typedef enum {                                                    /* OperMod (in), 12 literals */
+#     PrepIdle, Idle, PrepIdn, IdAprvd, AcsyPost, Acsy,
+#     IgnOnPost, IgnOn, EngRunng, CrkPre, Crk, Invld
+#   } OperModSt1;
+#   typedef enum { Reld, DurgRels, DurgApply, Appld, BrkgCtrlDyn } BrkActrMod1; /* EpbActrMod (out); BrkgCtrlDyn unused in v1 */
+#   typedef enum { NoFlt, Flt } DevErrSt2;                            /* EpbActrFltSt (out) */
+#   typedef enum { NoReq, ApplyReq, RelsReq, Actvd, Ukwn } EpbBtnCtrlSt1; /* EpbBtnCtrlSt (out) */
+#
+#   typedef struct {
+#     BrkActrMod1 current_state;   /* one of {Reld, DurgApply, Appld, DurgRels} */
+#     uint32_t    ticks_in_state;  /* elapsed ticks since entering current_state; used only by the
+#                                     DurgApply/DurgRels transient-completion guards. Resolution 5: the
+#                                     entry tick that enters DurgApply/DurgRels sets this to 1 (not 0) --
+#                                     see behavior_semantics.yaml transient_states for the full tick model. */
+#   } Epb_State;
+#
+#   typedef struct {
+#     EpbSwitchPosSt1   EpbSwitchPos;
+#     EpbActrDiagRawSt1 EpbActrDiagRaw;
+#     DevSt4            EpbActvn;
+#     VehHldSt1         VehHldSt;
+#     OperModSt1        OperMod;
+#   } Epb_TickInputs;
+#
+#   typedef struct {
+#     BrkActrMod1   EpbActrMod;
+#     DevErrSt2     EpbActrFltSt;
+#     EpbBtnCtrlSt1 EpbBtnCtrlSt;
+#     DevSt4        EpbDrvrActvnIndcn;
+#   } Epb_TickOutputs;
+#
+# `signature` strings below use these type names directly; Task 9's epb.h is
+# expected to define exactly these types (or the source-of-truth for any
+# adjustment belongs there, not silently in the C file).
+
+contracts:
+  # -- Epb_Init: one-time state initialization (behavior.yaml initial_state) --
+  - id: epb_init
+    symbol: Epb_Init
+    signature: "void Epb_Init(Epb_State *state)"
+    preconditions:
+      - "state points to a caller-allocated Epb_State; any prior contents are ignored and overwritten"
+    postconditions:
+      - "state->current_state == Reld (behavior.yaml initial_state)"
+      - "state->ticks_in_state == 0"
+    behavior_ref: Reld
+
+  # -- Manual apply/release cycle (REQ-EPB-001/002/003, REQ-EPB-006) --------
+  - id: epb_tick_manual_apply
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "state->current_state and every field of *inputs are valid enum values within their declared domains (see the shared-types block above)"
+      - "state->current_state == Reld"
+    postconditions:
+      - "if inputs->EpbSwitchPos == ApplyPull AND inputs->EpbActvn == On AND inputs->EpbActrDiagRaw == Nominal, this call performs the manual_apply transition (Reld -> DurgApply), sets state->ticks_in_state = 1 (Resolution 5: the entry tick itself counts as tick 1 of the transient, NOT 0 -- see behavior_semantics.yaml transient_states.DurgApply), and *outputs matches behavior_semantics.yaml state_outputs.DurgApply (EpbActrMod=DurgApply, EpbActrFltSt=NoFlt, EpbBtnCtrlSt=ApplyReq, EpbDrvrActvnIndcn=On)"
+      - "if inputs->EpbActvn is Off or Err, this call does not perform manual_apply regardless of EpbSwitchPos (REQ-EPB-006); state is held"
+      - "if inputs->EpbActrDiagRaw == Fault, this call does not perform manual_apply regardless of EpbSwitchPos/EpbActvn (Resolution 2, REQ-EPB-005); state is held -- see epb_tick_fault_handling for the full freeze contract"
+    behavior_ref: manual_apply
+
+  - id: epb_tick_manual_release
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "state->current_state and every field of *inputs are valid enum values within their declared domains"
+      - "state->current_state == Appld"
+    postconditions:
+      - "if inputs->EpbSwitchPos == ReleasePush AND inputs->EpbActvn == On AND inputs->EpbActrDiagRaw == Nominal, this call performs the manual_release transition (Appld -> DurgRels), sets state->ticks_in_state = 1 (Resolution 5 entry semantics -- entry tick counts as tick 1, NOT 0), and *outputs matches state_outputs.DurgRels (EpbActrMod=DurgRels, EpbActrFltSt=NoFlt, EpbBtnCtrlSt=RelsReq, EpbDrvrActvnIndcn=On)"
+      - "if inputs->EpbActvn is Off or Err, this call does not perform manual_release regardless of EpbSwitchPos (REQ-EPB-006); state is held"
+      - "if inputs->EpbActrDiagRaw == Fault, this call does not perform manual_release regardless of EpbSwitchPos/EpbActvn (Resolution 2, REQ-EPB-005); state is held -- see epb_tick_fault_handling for the full freeze contract"
+      - "this manual release path implements none of the brake-pedal / ignition-mode / seatbelt / door / incline / vehicle-motion interlocks a production release path would need -- explicitly out of v1 scope (Resolution 1; not a claim of production-complete release safety logic)"
+    behavior_ref: manual_release
+
+  - id: epb_tick_apply_transient_complete
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "state->current_state and every field of *inputs are valid enum values within their declared domains"
+      - "state->current_state == DurgApply"
+    postconditions:
+      - "if state->ticks_in_state >= 3 (behavior_semantics.yaml transient_states.DurgApply.completion.ticks) AND inputs->EpbActrDiagRaw == Nominal, this call performs apply_transient_complete (DurgApply -> Appld) and *outputs matches state_outputs.Appld (EpbActrMod=Appld, EpbActrFltSt=NoFlt, EpbBtnCtrlSt=Actvd, EpbDrvrActvnIndcn=On) -- Resolution 5: entry set state->ticks_in_state = 1, so ticks 1/2/3 report DurgApply on EpbActrMod and this transition fires at the START of evaluation on tick 4 (once ticks_in_state >= 3 is satisfied), with tick 4's outputs already reflecting the completed Appld state, not DurgApply; the 3-tick / 30ms duration is a deliberately abstracted oracle value for v1, not a claim about real EPB actuator apply-travel time (see behavior_semantics.yaml transient_states.DurgApply.description for the full rationale)"
+      - "if inputs->EpbActrDiagRaw == Fault (regardless of state->ticks_in_state, including mid-transient), this call performs no transition: state->current_state remains DurgApply and state->ticks_in_state is left UNCHANGED -- frozen at exactly its current value, neither incremented nor reset (Resolution 2/5, behavior_semantics.yaml fault_recovery.policy); *outputs->EpbActrFltSt == Flt while EpbActrMod/EpbBtnCtrlSt/EpbDrvrActvnIndcn continue to match state_outputs.DurgApply unchanged -- see epb_tick_fault_handling for the full freeze contract"
+      - "otherwise (inputs->EpbActrDiagRaw == Nominal and state->ticks_in_state < 3), state->current_state remains DurgApply, state->ticks_in_state is incremented by exactly 1, and *outputs matches state_outputs.DurgApply"
+    behavior_ref: apply_transient_complete
+
+  - id: epb_tick_release_transient_complete
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "state->current_state and every field of *inputs are valid enum values within their declared domains"
+      - "state->current_state == DurgRels"
+    postconditions:
+      - "if state->ticks_in_state >= 3 (transient_states.DurgRels.completion.ticks) AND inputs->EpbActrDiagRaw == Nominal, this call performs release_transient_complete (DurgRels -> Reld) and *outputs matches state_outputs.Reld (EpbActrMod=Reld, EpbActrFltSt=NoFlt, EpbBtnCtrlSt=NoReq, EpbDrvrActvnIndcn=Off) -- Resolution 5: symmetric to apply, entry set state->ticks_in_state = 1, ticks 1/2/3 report DurgRels, and this transition fires at the START of evaluation on tick 4, with tick 4's outputs already reflecting Reld; the 3-tick / 30ms duration is a deliberately abstracted oracle value, not a claim about real EPB actuator release-travel time (see behavior_semantics.yaml transient_states.DurgRels.description)"
+      - "if inputs->EpbActrDiagRaw == Fault (regardless of state->ticks_in_state, including mid-transient), this call performs no transition: state->current_state remains DurgRels and state->ticks_in_state is left UNCHANGED -- frozen at exactly its current value, neither incremented nor reset (Resolution 2/5); *outputs->EpbActrFltSt == Flt while EpbActrMod/EpbBtnCtrlSt/EpbDrvrActvnIndcn continue to match state_outputs.DurgRels unchanged -- see epb_tick_fault_handling for the full freeze contract"
+      - "otherwise (inputs->EpbActrDiagRaw == Nominal and state->ticks_in_state < 3), state->current_state remains DurgRels, state->ticks_in_state is incremented by exactly 1, and *outputs matches state_outputs.DurgRels"
+    behavior_ref: release_transient_complete
+
+  # -- Auto-apply: narrowed ESC-to-EPB hold handoff (REQ-EPB-004, REQ-EPB-006) --
+  - id: epb_tick_auto_apply
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "state->current_state and every field of *inputs are valid enum values within their declared domains"
+      - "state->current_state == Reld"
+    postconditions:
+      - "if inputs->EpbSwitchPos == Neutral AND inputs->EpbActvn == On AND inputs->EpbActrDiagRaw == Nominal AND inputs->VehHldSt == VehHldByEsc AND behavior_semantics.yaml oper_mod.literals[inputs->OperMod] == \"ignition-off-eligible\", this call performs auto_apply (Reld -> DurgApply), sets state->ticks_in_state = 1 (Resolution 5 entry semantics), and *outputs matches state_outputs.DurgApply"
+      - "Resolution 3 (narrowed auto-apply, replaces the pre-remediation `VehHldSt != NoVehHld` catch-all): inputs->VehHldSt must equal exactly VehHldByEsc -- a genuine, coordinated ESC-to-EPB hold handoff. inputs->VehHldSt == VehHldByEpb must NEVER satisfy this guard (it would be circular: EPB would be triggering off a hold it already owns); inputs->VehHldSt == NoVehHld also does not satisfy it"
+      - "if inputs->EpbActvn is Off or Err, this call does not perform auto_apply regardless of EpbSwitchPos/VehHldSt/OperMod (REQ-EPB-006); state is held"
+      - "if inputs->EpbActrDiagRaw == Fault, this call does not perform auto_apply regardless of EpbSwitchPos/EpbActvn/VehHldSt/OperMod (Resolution 2, REQ-EPB-005); state is held -- see epb_tick_fault_handling for the full freeze contract"
+      - "auto_apply goes through the same DurgApply transient as a manual apply -- no direct Reld -> Appld fast path exists in v1"
+      - "general parked/standstill auto-apply from any other motion/standstill stimulus is explicitly deferred to v2 and is not implemented by this contract (Resolution 3, REQ-EPB-004)"
+    behavior_ref: auto_apply
+
+  # -- Fault path (REQ-EPB-005): freeze-on-fault, not fail-locked -----------
+  # Resolution 2 retires the pre-remediation "any fault forces Appld"
+  # (fail-LOCKED) policy and its fault_from_* transition family entirely --
+  # those ids no longer exist in behavior.yaml (see its header comment).
+  # This contract now describes the fail-FROZEN replacement: on
+  # EpbActrDiagRaw == Fault, Epb_Tick performs NO transition at all, from
+  # whichever state it is currently in, and does not advance ticks_in_state;
+  # only EpbActrFltSt is forced to Flt, every other output continues to
+  # reflect the frozen state's normal state_outputs values unchanged.
+  # Correction 2 (REMEDIATION_SPEC_2026-07-19.md): uses
+  # `behavior_ref: fault_freeze` -- behavior.yaml's `policy_elements` entry
+  # naming this cross-cutting inhibitor -- rather than `port_ref` or a
+  # blocked-transition id, since the freeze is not any single transition but
+  # is now a properly named behavior-layer element in its own right.
+  - id: epb_tick_fault_handling
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "state->current_state and every field of *inputs are valid enum values within their declared domains"
+      - "inputs->EpbActrDiagRaw == Fault"
+    postconditions:
+      - "regardless of state->current_state (Reld, DurgApply, Appld, or DurgRels) and regardless of whether an auto-apply or manual-request guard would otherwise also be true this tick, every transition declared in behavior.yaml requires \"EpbActrDiagRaw == Nominal\" as one of its guard conditions, so none can fire this call (Resolution 2: fail-FROZEN, not fail-LOCKED -- there is no fault-category transition or fault_from_* id in v1 any more); this call performs no state transition of any kind and state->current_state is left unchanged"
+      - "state->ticks_in_state is left UNCHANGED this call -- neither advanced nor reset -- including when state->current_state is DurgApply or DurgRels mid-transient (behavior_semantics.yaml fault_recovery.policy: ticks_in_state_change: none)"
+      - "*outputs->EpbActrFltSt == Flt (fault_recovery.outputs); *outputs->EpbActrMod, *outputs->EpbBtnCtrlSt, and *outputs->EpbDrvrActvnIndcn continue to equal state_outputs[state->current_state] for whichever state is currently held, UNCHANGED -- EpbActrFltSt is the ONLY output forced/overridden while faulted (Resolution 2: 'EpbActrFltSt = Flt is the only signal communicating trouble -- no other output implies a position was reached or lost that wasn't genuinely confirmed')"
+      - "no manual_apply / manual_release / auto_apply / transient-completion transition is performed this call while inputs->EpbActrDiagRaw == Fault (REQ-EPB-005); such a request arriving while faulted is ignored outright, not queued for later"
+      - "when inputs->EpbActrDiagRaw returns to Nominal on a later call, normal guard evaluation (auto-apply, manual-request, transient-completion) resumes on that next call from exactly the frozen state->current_state and state->ticks_in_state value -- a paused mid-transient tick count resumes counting from where it was frozen, it does NOT restart at 1 -- with no separate recovery transition of any kind (fault_recovery.condition, fault_recovery.policy.resume_on_clear)"
+    behavior_ref: fault_freeze
+
+  # -- EpbActvn activation gating applies uniformly (REQ-EPB-006) ----------
+  - id: epb_tick_activation_gating
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "inputs->EpbActvn is a valid DevSt4 value ({Off, On, Err})"
+    postconditions:
+      - "while inputs->EpbActvn is Off or Err, the manual_apply, manual_release, and auto_apply guards are false (each requires EpbActvn == On) so none of them is performed this call, irrespective of EpbSwitchPos, VehHldSt, or OperMod (REQ-EPB-006)"
+      - "an in-progress DurgApply/DurgRels transient already committed on a prior call is NOT gated by EpbActvn -- apply_transient_complete/release_transient_complete are unaffected by EpbActvn (REQ-EPB-006 constrains initiating a new manual/auto-apply transition, not completing a motion already commanded)"
+    port_ref: EpbActvn
+
+  # -- Raw stimulus inputs: read-only, never written by Epb_Tick -----------
+  - id: epb_tick_raw_button_input
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "inputs->EpbSwitchPos is a valid EpbSwitchPosSt1 value ({Neutral, ApplyPull, ReleasePush}) -- the decoded logical position of a 3-position spring-return rocker switch (Resolution 1); raw electrical contact levels and debounce upstream of this decoded position are explicitly out of v1 scope"
+    postconditions:
+      - "inputs->EpbSwitchPos is read only, as the manual_apply/manual_release/auto_apply guard stimulus; it is never assigned by Epb_Tick and never appears as a field of Epb_TickOutputs (the interpreted results are EpbBtnCtrlSt/EpbDrvrActvnIndcn, never this raw port)"
+      - "each of the two active positions (ApplyPull, ReleasePush) unambiguously encodes driver intent on its own -- no toggle logic or edge/previous-value detection is used to interpret inputs->EpbSwitchPos (Resolution 1)"
+    port_ref: EpbSwitchPos
+
+  - id: epb_tick_raw_diag_input
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "inputs->EpbActrDiagRaw is a valid EpbActrDiagRawSt1 value ({Nominal, Fault})"
+    postconditions:
+      - "inputs->EpbActrDiagRaw is read only, as the freeze-on-fault stimulus (Resolution 2: required as an ANDed \"EpbActrDiagRaw == Nominal\" clause on every other transition's guard, rather than its own highest-priority transition edge -- see epb_tick_fault_handling); it is never assigned by Epb_Tick and is never confused with the observable output EpbActrFltSt, which Epb_Tick only ever writes, never reads"
+    port_ref: EpbActrDiagRaw
+
+  # -- Provided/output ports: exact per-tick value contract -----------------
+  - id: epb_tick_output_actr_mod
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "outputs points to a caller-allocated Epb_TickOutputs to be written by this call"
+    postconditions:
+      - "outputs->EpbActrMod always equals state->current_state after this call's at most-one transition, and is always one of {Reld, DurgApply, Appld, DurgRels} (BrkgCtrlDyn is a valid BrkActrMod1 literal structurally but is never emitted in v1)"
+      - "while inputs->EpbActrDiagRaw == Fault this call, no transition is performed (Resolution 2), so outputs->EpbActrMod simply continues to equal the frozen state->current_state unchanged -- it is not overridden or forced to any particular value by the fault path (only EpbActrFltSt is forced, see epb_tick_output_fault_status)"
+    port_ref: EpbActrMod
+
+  - id: epb_tick_output_fault_status
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "outputs points to a caller-allocated Epb_TickOutputs to be written by this call"
+    postconditions:
+      - "outputs->EpbActrFltSt == Flt if and only if inputs->EpbActrDiagRaw == Fault this call (fault_recovery.outputs), REGARDLESS of state->current_state / whichever state is currently held or frozen; otherwise outputs->EpbActrFltSt == NoFlt for every one of the 4 v1 states (state_outputs), never any other DevErrSt2 value"
+      - "Resolution 2: EpbActrFltSt is the ONLY output Epb_Tick force-overrides while faulted -- contrast epb_tick_output_btn_ctrl_st and epb_tick_output_drvr_actvn_indcn below, which are NOT overridden during a fault"
+    port_ref: EpbActrFltSt
+
+  - id: epb_tick_output_btn_ctrl_st
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "outputs points to a caller-allocated Epb_TickOutputs to be written by this call"
+    postconditions:
+      - "outputs->EpbBtnCtrlSt follows state_outputs by resulting/held state: Reld -> NoReq, DurgApply -> ApplyReq, Appld -> Actvd, DurgRels -> RelsReq"
+      - "this mapping holds even while inputs->EpbActrDiagRaw == Fault this call: per Resolution 2, EpbActrFltSt is the only output forced/overridden during a fault (fault_recovery.outputs) -- outputs->EpbBtnCtrlSt continues to reflect the frozen state's normal state_outputs value unchanged, it is NOT forced to Ukwn (this replaces the pre-remediation fail-locked rule that forced all 4 outputs to a common fault_recovery.outputs set)"
+    port_ref: EpbBtnCtrlSt
+
+  - id: epb_tick_output_drvr_actvn_indcn
+    symbol: Epb_Tick
+    signature: "void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs *outputs)"
+    preconditions:
+      - "outputs points to a caller-allocated Epb_TickOutputs to be written by this call"
+    postconditions:
+      - "outputs->EpbDrvrActvnIndcn follows state_outputs by resulting/held state: Reld -> Off, DurgApply/Appld/DurgRels -> On"
+      - "this mapping holds even while inputs->EpbActrDiagRaw == Fault this call: per Resolution 2, EpbActrFltSt is the only output forced/overridden during a fault (fault_recovery.outputs) -- outputs->EpbDrvrActvnIndcn continues to reflect the frozen state's normal state_outputs value unchanged, it is NOT forced to Err (this replaces the pre-remediation fail-locked rule that forced all 4 outputs to a common fault_recovery.outputs set)"
+    port_ref: EpbDrvrActvnIndcn

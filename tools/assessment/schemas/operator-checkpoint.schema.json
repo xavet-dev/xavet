@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:operator-checkpoint:v1",
+  "title": "XAVET Operator Checkpoint",
+  "description": "A recorded outcome of one operator-executed checkpoint against a test case: `status` (`test_status` enum), the operator who performed it (`performed_by`, required -- an unattributed checkpoint is not admissible), an optional `review` object identical in shape to `gate-observation.schema.json`'s (`reviewed_by`/`execution_independent`, for `review.classify_independence` to combine with a participant's `declared_independence`), a `format: date-time` timestamp, evidence refs, and free-text notes.",
+  "type": "object",
+  "properties": {
+    "checkpoint_id": { "$ref": "#/$defs/non_empty_string" },
+    "test_case_ref": { "$ref": "#/$defs/non_empty_string" },
+    "status": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/test_status" },
+    "performed_by": { "$ref": "#/$defs/non_empty_string" },
+    "review": { "$ref": "#/$defs/review" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "evidence_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "notes": { "type": "string" }
+  },
+  "required": ["checkpoint_id", "test_case_ref", "status", "performed_by", "timestamp"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review": {
+      "type": "object",
+      "description": "Optional independent-review attestation. `execution_independent` is the operator's/reviewer's own attested claim; combined with `reviewed_by` != `performed_by` and the reviewing participant's `organizationally_independent_of_sut_vendor`, this is one of the three explicit flags `review.classify_independence` requires to hold together for an independent-review claim (Decision #9).",
+      "properties": {
+        "reviewed_by": { "$ref": "#/$defs/non_empty_string" },
+        "execution_independent": { "type": "boolean" }
+      },
+      "required": ["reviewed_by", "execution_independent"],
+      "unevaluatedProperties": false
+    }
+  }
+}

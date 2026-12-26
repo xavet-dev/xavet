@@ -1,0 +1,83 @@
+{
+  "schema_version": "1",
+  "entities": {
+    "components": {},
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [
+    {
+      "key": "/Sut/Shared/EpbSwitchPos",
+      "occurrences": [
+        {
+          "collection": "components",
+          "record": {
+            "short_name": "EpbSwitchPos",
+            "kind": "APPLICATION-SW-COMPONENT-TYPE",
+            "ports": []
+          }
+        },
+        {
+          "collection": "interfaces",
+          "record": {
+            "short_name": "EpbSwitchPos",
+            "kind": "SENDER-RECEIVER-INTERFACE",
+            "is_service": null,
+            "data_elements": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "/Sut/Components/EpbController/SwitchPos",
+      "occurrences": [
+        {
+          "collection": "ports",
+          "record": {
+            "short_name": "SwitchPos",
+            "direction": "P",
+            "interface_key": "/Sut/Interfaces/EpbSwitchPos",
+            "owner_key": "/Sut/Components/EpbController"
+          }
+        },
+        {
+          "collection": "ports",
+          "record": {
+            "short_name": "SwitchPos",
+            "direction": "R",
+            "interface_key": "/Sut/Interfaces/EpbSwitchPos",
+            "owner_key": "/Sut/Components/EpbController"
+          }
+        }
+      ]
+    },
+    {
+      "key": "/Sut/Components/EpbController/Diagnostics",
+      "occurrences": [
+        {
+          "collection": "ports",
+          "record": {
+            "short_name": "Diagnostics",
+            "direction": "P",
+            "interface_key": null,
+            "owner_key": "/Sut/Components/EpbController"
+          }
+        },
+        {
+          "collection": "unknown",
+          "record": {
+            "short_name": "Diagnostics",
+            "tag": "http://autosar.org/schema/r4.0|DIAGNOSTIC-SERVICE-TABLE"
+          }
+        }
+      ]
+    }
+  ],
+  "defects": []
+}

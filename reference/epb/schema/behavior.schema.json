@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:reference:epb:behavior:v1",
+  "title": "EPB canonical behavior state machine (structural)",
+  "description": "Structural schema for reference/epb/canonical/behavior.yaml. States are drawn from the AUTOSAR type BrkActrMod1 = {Reld, DurgRels, DurgApply, Appld, BrkgCtrlDyn}; membership in that fixed literal set is checked here (it is a closed AUTOSAR-standard enum, not a cross-file reference). Reachability/determinism/dead-state analysis is deferred to tools/harness/behavior.py (Task 6).",
+  "type": "object",
+  "required": ["states", "initial_state", "transitions"],
+  "properties": {
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/state" },
+      "description": "Subset of BrkActrMod1 used by v1 (BrkgCtrlDyn is unused in v1 but remains a valid literal)."
+    },
+    "initial_state": { "$ref": "#/$defs/state" },
+    "transitions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/transition" }
+    },
+    "policy_elements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/policy_element" },
+      "description": "Cross-cutting, non-state/non-transition behavior elements (e.g. the fault-freeze inhibitor) that need a stable id so other canonical layers (contracts.yaml behavior_ref, traceability.yaml behavior_element) can reference them without pointing at a transition or state that only incidentally relates to the policy. Optional: a behavior.yaml with no cross-cutting policy elements remains structurally valid."
+    }
+  },
+  "$defs": {
+    "state": {
+      "enum": ["Reld", "DurgRels", "DurgApply", "Appld", "BrkgCtrlDyn"]
+    },
+    "policy_element": {
+      "type": "object",
+      "description": "A minimal, referenceable declaration of a cross-cutting behavior policy (e.g. fault_freeze). The detailed effects are defined exactly once elsewhere (see semantics_ref); this element exists only to give that policy a stable id.",
+      "required": ["id", "kind", "condition", "applies_to", "semantics_ref"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "minLength": 1 },
+        "condition": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Expression over input stimuli that activates this policy."
+        },
+        "applies_to": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Scope the policy applies to (e.g. all_states)."
+        },
+        "semantics_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path pointer into behavior_semantics.yaml where the full, authoritative effects of this policy are defined exactly once -- either a top-level key (e.g. fault_recovery) or a dotted sub-path within one, as appropriate to cover all the sub-keys the policy actually needs."
+        }
+      },
+      "additionalProperties": true
+    },
+    "transition": {
+      "type": "object",
+      "description": "A single transition; every transition must declare its trigger and guard expression.",
+      "required": ["id", "from", "to", "trigger", "guard"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from": { "$ref": "#/$defs/state" },
+        "to": { "$ref": "#/$defs/state" },
+        "trigger": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Named input event/stimulus driving this transition."
+        },
+        "guard": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Guard expression over input stimuli (e.g. raw button, VehMtnSt, OperMod, fault input)."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Project-authored conformance fixture (M3B-2a task 1): a map claiming a version of this document
+# that does not exist. A second version would be a second schema file with its own `$id`, so a
+# consumer reading this one must refuse a document that says it is something else rather than
+# interpret it hopefully.
+schema_version: '2'
+reference_id: epb
+reference_version: 4.0.0
+capability_id: architecture-graph-diff
+entries:
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbSwitchPos: /Sut/Pkg/EpbSwitchPos

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:reference:epb:requirements:v1",
+  "title": "EPB canonical requirements (structural)",
+  "description": "Structural schema for reference/epb/canonical/requirements.yaml. Validates shape only: required fields, types, and pattern/enum membership within this file. Cross-file reference resolution (e.g. do the tagged ports actually exist in the ARXML) is deferred to the Task 13 semantic resolver.",
+  "type": "object",
+  "required": ["requirements"],
+  "properties": {
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/requirement" }
+    }
+  },
+  "$defs": {
+    "requirement": {
+      "type": "object",
+      "description": "A single traceable requirement: id, statement, a citation to a public AUTOSAR feature description, and the ports/signals it constrains.",
+      "required": ["id", "statement", "source", "tags"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^REQ-EPB-[0-9]{3}$",
+          "description": "Stable requirement id, e.g. REQ-EPB-001."
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The requirement statement/description."
+        },
+        "source": {
+          "type": "object",
+          "description": "Citation traceable to a public AUTOSAR feature description (not an internal opinion).",
+          "required": ["document", "feature"],
+          "properties": {
+            "document": {
+              "type": "string",
+              "minLength": 1,
+              "description": "e.g. 'AUTOSAR_EXP_AIChassis' or 'AUTOSAR_MOD_AISpecification (R22-11)'."
+            },
+            "feature": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The specific feature/section/port described, e.g. 'Epb / EpbActrMod'."
+            },
+            "locator": {
+              "type": "string",
+              "description": "Optional pointer (section number, page, blueprint short-name) within the document."
+            }
+          },
+          "additionalProperties": true
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Ports/signals this requirement constrains (short names, e.g. 'EpbActrMod')."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

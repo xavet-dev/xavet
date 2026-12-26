@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:evidence-reference:v1",
+  "title": "XAVET Evidence Reference",
+  "description": "A reproducible pointer to a collected artifact backing a test result, checkpoint, gate observation, or finding. `kind` is a vocabulary enum (`evidence_kind`); `hash` is a pinned `sha256:<64 lowercase hex>` digest of the referenced artifact; `collected_at` is `format: date-time`, enforced by `schema.py`'s `FormatChecker` (Task 4).",
+  "type": "object",
+  "properties": {
+    "id": { "$ref": "#/$defs/non_empty_string" },
+    "kind": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/evidence_kind" },
+    "locator": { "$ref": "#/$defs/non_empty_string" },
+    "hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "collected_by": { "$ref": "#/$defs/non_empty_string" },
+    "collected_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["id", "kind", "locator", "hash", "collected_by", "collected_at"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

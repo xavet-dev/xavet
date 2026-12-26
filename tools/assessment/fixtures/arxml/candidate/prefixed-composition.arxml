@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored candidate fixture (M3B-1b task 4). Not an AUTOSAR artifact and not
+  derived from one: every byte of it was written for this repository, against the element names
+  and content models AUTOSAR R22-11 publishes.
+
+  Deliberately unlike the EPB reference in every way the reader could otherwise have learned
+  from it by accident:
+
+    * the AUTOSAR namespace is declared under the prefix `ar:` rather than as the default one,
+      so a reader matching on a bare tag string reads nothing here at all;
+    * packages nest three deep before the first element, where the reference nests two;
+    * the packages arrive composition-first, then behaviour, then interfaces, then types,
+      the reverse of the reference's order;
+    * the composition carries an assembly and a delegation connector in their real AUTOSAR
+      spelling (`PROVIDER-IREF`/`REQUESTER-IREF`, `INNER-PORT-IREF`/`OUTER-PORT-REF`), which is
+      *not* the `<ENDPOINT COMPONENT=".." PORT=".."/>` shape the reference invented for itself;
+    * the internal behaviour sits under `INTERNAL-BEHAVIORS`, the container R22-11 declares,
+      rather than under the reference's singular `INTERNAL-BEHAVIOR`;
+    * the component is an `APPLICATION-SW-COMPONENT-TYPE`, a concrete type, rather than the
+      abstract `ATOMIC-SW-COMPONENT-TYPE` the reference instantiates.
+
+  Nothing here is a deliberate departure from the schema. The departures live in the sibling
+  fixtures that are named for them.
+-->
+<ar:AUTOSAR xmlns:ar="http://autosar.org/schema/r4.0">
+  <ar:AR-PACKAGES>
+    <ar:AR-PACKAGE>
+      <ar:SHORT-NAME>Vendor</ar:SHORT-NAME>
+      <ar:AR-PACKAGES>
+        <ar:AR-PACKAGE>
+          <ar:SHORT-NAME>Sut</ar:SHORT-NAME>
+          <ar:AR-PACKAGES>
+            <ar:AR-PACKAGE>
+              <ar:SHORT-NAME>Composition</ar:SHORT-NAME>
+              <ar:ELEMENTS>
+                <ar:COMPOSITION-SW-COMPONENT-TYPE>
+                  <ar:SHORT-NAME>Chassis</ar:SHORT-NAME>
+                  <ar:PORTS>
+                    <ar:P-PORT-PROTOTYPE>
+                      <ar:SHORT-NAME>BrakeOut</ar:SHORT-NAME>
+                      <ar:PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Vendor/Sut/Ifaces/BrakeSignal</ar:PROVIDED-INTERFACE-TREF>
+                    </ar:P-PORT-PROTOTYPE>
+                  </ar:PORTS>
+                  <ar:COMPONENTS>
+                    <ar:SW-COMPONENT-PROTOTYPE>
+                      <ar:SHORT-NAME>ActuatorInstance</ar:SHORT-NAME>
+                      <ar:TYPE-TREF DEST="APPLICATION-SW-COMPONENT-TYPE">/Vendor/Sut/Behaviour/Actuator</ar:TYPE-TREF>
+                    </ar:SW-COMPONENT-PROTOTYPE>
+                  </ar:COMPONENTS>
+                  <ar:CONNECTORS>
+                    <ar:ASSEMBLY-SW-CONNECTOR>
+                      <ar:SHORT-NAME>PedalToActuator</ar:SHORT-NAME>
+                      <ar:PROVIDER-IREF>
+                        <ar:CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Vendor/Sut/Composition/Chassis/ActuatorInstance</ar:CONTEXT-COMPONENT-REF>
+                        <ar:TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Vendor/Sut/Behaviour/Actuator/BrakeOut</ar:TARGET-P-PORT-REF>
+                      </ar:PROVIDER-IREF>
+                      <ar:REQUESTER-IREF>
+                        <ar:CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Vendor/Sut/Composition/Chassis/ActuatorInstance</ar:CONTEXT-COMPONENT-REF>
+                        <ar:TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Vendor/Sut/Behaviour/Actuator/PedalIn</ar:TARGET-R-PORT-REF>
+                      </ar:REQUESTER-IREF>
+                    </ar:ASSEMBLY-SW-CONNECTOR>
+                    <ar:DELEGATION-SW-CONNECTOR>
+                      <ar:SHORT-NAME>BrakeOutDelegation</ar:SHORT-NAME>
+                      <ar:INNER-PORT-IREF>
+                        <ar:P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                          <ar:CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Vendor/Sut/Composition/Chassis/ActuatorInstance</ar:CONTEXT-COMPONENT-REF>
+                          <ar:TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Vendor/Sut/Behaviour/Actuator/BrakeOut</ar:TARGET-P-PORT-REF>
+                        </ar:P-PORT-IN-COMPOSITION-INSTANCE-REF>
+                      </ar:INNER-PORT-IREF>
+                      <ar:OUTER-PORT-REF DEST="P-PORT-PROTOTYPE">/Vendor/Sut/Composition/Chassis/BrakeOut</ar:OUTER-PORT-REF>
+                    </ar:DELEGATION-SW-CONNECTOR>
+                  </ar:CONNECTORS>
+                </ar:COMPOSITION-SW-COMPONENT-TYPE>
+              </ar:ELEMENTS>
+            </ar:AR-PACKAGE>
+            <ar:AR-PACKAGE>
+              <ar:SHORT-NAME>Behaviour</ar:SHORT-NAME>
+              <ar:ELEMENTS>
+                <ar:APPLICATION-SW-COMPONENT-TYPE>
+                  <ar:SHORT-NAME>Actuator</ar:SHORT-NAME>
+                  <ar:PORTS>
+                    <ar:R-PORT-PROTOTYPE>
+                      <ar:SHORT-NAME>PedalIn</ar:SHORT-NAME>
+                      <ar:REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Vendor/Sut/Ifaces/PedalSignal</ar:REQUIRED-INTERFACE-TREF>
+                    </ar:R-PORT-PROTOTYPE>
+                    <ar:P-PORT-PROTOTYPE>
+                      <ar:SHORT-NAME>BrakeOut</ar:SHORT-NAME>
+                      <ar:PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Vendor/Sut/Ifaces/BrakeSignal</ar:PROVIDED-INTERFACE-TREF>
+                    </ar:P-PORT-PROTOTYPE>
+                  </ar:PORTS>
+                  <ar:INTERNAL-BEHAVIORS>
+                    <ar:SWC-INTERNAL-BEHAVIOR>
+                      <ar:SHORT-NAME>ActuatorBehaviour</ar:SHORT-NAME>
+                      <ar:EVENTS>
+                        <ar:TIMING-EVENT>
+                          <ar:SHORT-NAME>ActuatorTick</ar:SHORT-NAME>
+                          <ar:START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/Vendor/Sut/Behaviour/Actuator/ActuatorBehaviour/Actuator_Step</ar:START-ON-EVENT-REF>
+                          <ar:PERIOD>0.02</ar:PERIOD>
+                        </ar:TIMING-EVENT>
+                      </ar:EVENTS>
+                      <ar:RUNNABLES>
+                        <ar:RUNNABLE-ENTITY>
+                          <ar:SHORT-NAME>Actuator_Step</ar:SHORT-NAME>
+                          <ar:MINIMUM-START-INTERVAL>0.02</ar:MINIMUM-START-INTERVAL>
+                          <ar:SYMBOL>Actuator_Step</ar:SYMBOL>
+                        </ar:RUNNABLE-ENTITY>
+                      </ar:RUNNABLES>
+                    </ar:SWC-INTERNAL-BEHAVIOR>
+                  </ar:INTERNAL-BEHAVIORS>
+                </ar:APPLICATION-SW-COMPONENT-TYPE>
+              </ar:ELEMENTS>
+            </ar:AR-PACKAGE>
+            <ar:AR-PACKAGE>
+              <ar:SHORT-NAME>Ifaces</ar:SHORT-NAME>
+              <ar:ELEMENTS>
+                <ar:SENDER-RECEIVER-INTERFACE>
+                  <ar:SHORT-NAME>PedalSignal</ar:SHORT-NAME>
+                  <ar:IS-SERVICE>false</ar:IS-SERVICE>
+                  <ar:DATA-ELEMENTS>
+                    <ar:VARIABLE-DATA-PROTOTYPE>
+                      <ar:SHORT-NAME>PedalPos</ar:SHORT-NAME>
+                      <ar:TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Vendor/Sut/Types/PedalPosType</ar:TYPE-TREF>
+                    </ar:VARIABLE-DATA-PROTOTYPE>
+                  </ar:DATA-ELEMENTS>
+                </ar:SENDER-RECEIVER-INTERFACE>
+                <ar:SENDER-RECEIVER-INTERFACE>
+                  <ar:SHORT-NAME>BrakeSignal</ar:SHORT-NAME>
+                  <ar:IS-SERVICE>true</ar:IS-SERVICE>
+                  <ar:DATA-ELEMENTS>
+                    <ar:VARIABLE-DATA-PROTOTYPE>
+                      <ar:SHORT-NAME>BrakeTq</ar:SHORT-NAME>
+                      <ar:TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Vendor/Sut/Types/PedalPosType</ar:TYPE-TREF>
+                    </ar:VARIABLE-DATA-PROTOTYPE>
+                  </ar:DATA-ELEMENTS>
+                </ar:SENDER-RECEIVER-INTERFACE>
+              </ar:ELEMENTS>
+            </ar:AR-PACKAGE>
+            <ar:AR-PACKAGE>
+              <ar:SHORT-NAME>Types</ar:SHORT-NAME>
+              <ar:ELEMENTS>
+                <ar:APPLICATION-PRIMITIVE-DATA-TYPE>
+                  <ar:SHORT-NAME>PedalPosType</ar:SHORT-NAME>
+                  <ar:CATEGORY>VALUE</ar:CATEGORY>
+                  <ar:SW-DATA-DEF-PROPS>
+                    <ar:SW-DATA-DEF-PROPS-VARIANTS>
+                      <ar:SW-DATA-DEF-PROPS-CONDITIONAL>
+                        <ar:COMPU-METHOD-REF DEST="COMPU-METHOD">/Vendor/Sut/Types/PedalPosScale</ar:COMPU-METHOD-REF>
+                        <ar:UNIT-REF DEST="UNIT">/Vendor/Sut/Types/Percent</ar:UNIT-REF>
+                      </ar:SW-DATA-DEF-PROPS-CONDITIONAL>
+                    </ar:SW-DATA-DEF-PROPS-VARIANTS>
+                  </ar:SW-DATA-DEF-PROPS>
+                </ar:APPLICATION-PRIMITIVE-DATA-TYPE>
+                <ar:COMPU-METHOD>
+                  <ar:SHORT-NAME>PedalPosScale</ar:SHORT-NAME>
+                  <ar:CATEGORY>TEXTTABLE</ar:CATEGORY>
+                  <ar:COMPU-INTERNAL-TO-PHYS>
+                    <ar:COMPU-SCALES>
+                      <ar:COMPU-SCALE>
+                        <ar:COMPU-CONST>
+                          <ar:VT>Released</ar:VT>
+                        </ar:COMPU-CONST>
+                      </ar:COMPU-SCALE>
+                      <ar:COMPU-SCALE>
+                        <ar:COMPU-CONST>
+                          <ar:VT>Pressed</ar:VT>
+                        </ar:COMPU-CONST>
+                      </ar:COMPU-SCALE>
+                    </ar:COMPU-SCALES>
+                  </ar:COMPU-INTERNAL-TO-PHYS>
+                </ar:COMPU-METHOD>
+                <ar:UNIT>
+                  <ar:SHORT-NAME>Percent</ar:SHORT-NAME>
+                  <ar:DISPLAY-NAME>%</ar:DISPLAY-NAME>
+                </ar:UNIT>
+              </ar:ELEMENTS>
+            </ar:AR-PACKAGE>
+          </ar:AR-PACKAGES>
+        </ar:AR-PACKAGE>
+      </ar:AR-PACKAGES>
+    </ar:AR-PACKAGE>
+  </ar:AR-PACKAGES>
+</ar:AUTOSAR>

@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1",
+  "title": "XAVET ARXML Schema Validation",
+  "description": "**One document's** outcome from validating an ARXML file against an operator-supplied official schema (M3B-1a). The aggregate produced by a run over several documents is a different object with its own schema (`arxml-schema-validation-record`, Task 5); validating an aggregate against this one simply fails, which is why the two are defined separately. Three-valued by design: `valid`, `invalid` and `blocked` are all recorded outcomes, and `blocked` -- a missing schema, a missing validator, an unresolvable import closure, or a document the hardened loader refused -- is never a silent skip. The document carries digests and violations stated in XAVET's own closed vocabulary, and no schema content and no validator message text: `unevaluatedProperties: false` on every object here is what keeps a well-meant `message` field from ever being added.",
+  "type": "object",
+  "properties": {
+    "outcome": { "$ref": "#/$defs/outcome" },
+    "reason": { "$ref": "#/$defs/nullable_blocked_reason" },
+    "schema": { "$ref": "#/$defs/nullable_schema_source" },
+    "document_digest": { "$ref": "#/$defs/nullable_sha256" },
+    "violations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/violation" }
+    }
+  },
+  "required": ["outcome", "reason", "schema", "document_digest", "violations"],
+  "unevaluatedProperties": false,
+  "allOf": [
+    {
+      "$comment": "`reason` is non-null exactly when the outcome is `blocked` -- in both directions, so neither an unexplained block nor a `valid` verdict carrying a leftover reason is representable.",
+      "if": {
+        "properties": { "outcome": { "const": "blocked" } },
+        "required": ["outcome"]
+      },
+      "then": {
+        "properties": { "reason": { "$ref": "#/$defs/blocked_reason" } }
+      },
+      "else": {
+        "properties": { "reason": { "type": "null" } }
+      }
+    },
+    {
+      "$comment": "First half of the nullability invariant: no schema at all means nothing was attributable, which is exactly `schema-unavailable`. A null schema beside any other reason is a contradiction.",
+      "if": {
+        "properties": { "schema": { "type": "null" } },
+        "required": ["schema"]
+      },
+      "then": {
+        "properties": { "reason": { "const": "schema-unavailable" } }
+      }
+    },
+    {
+      "$comment": "Second half: `schema-unavailable` means no schema block. The other two run-scoped reasons (`validator-unavailable`, `schema-incomplete`) keep theirs -- losing the operator's declared release because the validator was missing would discard the provenance this document exists to hold.",
+      "if": {
+        "properties": { "reason": { "const": "schema-unavailable" } },
+        "required": ["reason"]
+      },
+      "then": {
+        "properties": { "schema": { "type": "null" } }
+      }
+    },
+    {
+      "$comment": "`invalid` means at least one violation was found, and nothing else carries any: a `valid` verdict beside a violation, or an `invalid` one beside none, would each say two things at once.",
+      "if": {
+        "properties": { "outcome": { "const": "invalid" } },
+        "required": ["outcome"]
+      },
+      "then": {
+        "properties": { "violations": { "minItems": 1 } }
+      },
+      "else": {
+        "properties": { "violations": { "maxItems": 0 } }
+      }
+    },
+    {
+      "$comment": "A digest is absent only where there are no bytes to hash -- a document that could not be opened at all -- and that is necessarily a blocked outcome. Every other blocked document still carries its digest, because the assessor must know *which* document went unchecked.",
+      "if": {
+        "properties": { "document_digest": { "type": "null" } },
+        "required": ["document_digest"]
+      },
+      "then": {
+        "properties": { "outcome": { "const": "blocked" } },
+        "required": ["outcome"]
+      }
+    }
+  ],
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "description": "A bare lowercase SHA-256 hex digest, as `reference/epb/PROVENANCE.md` and this milestone's schema-closure digests already record them -- not the `sha256:`-prefixed form of `evidence-reference`, whose prefix exists to make a *cross-document* reference self-describing about its algorithm. The leading `(?![\\s\\S]*[\\r\\n])` is not decoration: the reference implementation of `pattern` here is Python's `re`, where `$` also matches *before a trailing newline*, so `^[0-9a-f]{64}$` alone accepts a digest with a newline glued to it -- a non-canonical value that would compare unequal to the very digest it claims to be. Every pattern in this schema and in `arxml-schema-validation-record` carries the same guard for the same reason.",
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])[0-9a-f]{64}$"
+    },
+    "nullable_sha256": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/sha256" }]
+    },
+    "relative_path": {
+      "description": "A path relative to the schema directory: POSIX-separated, never absolute, with no `.` or `..` segment, no empty segment (`a//b`, or a trailing `/`), no backslash and no line break. The record travels, and it may carry neither the operator's filesystem nor a path that climbs out of what they named. Every clause is a *spelling* rule as much as a safety one: `./a`, `a//b` and `a/` all name the same file as `a`, and a record in which one file can appear under several keys is a record whose closure digests cannot be compared. `record.py` never emits any of them; what this pattern is for is the hand-edited record `read_record` is written to distrust. Line breaks are refused first, and the lookaheads are written with `[\\s\\S]` rather than `.`, because *without* that a value carrying a newline defeats every other clause here: in Python's `re` -- the engine `jsonschema` uses -- `.` does not cross a newline and `$` matches before a trailing one, so `a\\n/../secret` and `a/b\\n` both slipped through the `..` and trailing-`/` lookaheads while `^`/`$` still appeared to anchor the whole value.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![\\s\\S]*[\\r\\n])(?!/)(?![\\s\\S]*//)(?![\\s\\S]*/$)(?![\\s\\S]*(?:^|/)\\.\\.?(?:/|$))[^\\\\\\r\\n]+$"
+    },
+    "outcome": {
+      "$comment": "The three-valued answer, held in `catalog/vocabulary.yaml` as `arxml_validation_outcome` -- that catalog is this project's single normative source for every enumeration, and an assessment-facing vocabulary restated here would be a second one. Kept as a local name because the aggregate record schema refers to it by this name, so the one place the catalog is named stays one place.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/arxml_validation_outcome"
+    },
+    "blocked_reason": {
+      "$comment": "Why the check could not be performed -- `arxml_blocked_reason` in `catalog/vocabulary.yaml`, where each member and its scope (run-wide or one document) is documented. Two of the loader's nine refusals are deliberately **not** blocked reasons: a document that is not well-formed XML and one whose root element is not `AUTOSAR` are `invalid` carrying the `document-not-well-formed` kind, because `blocked` means \"nothing may be concluded\" and about those a conclusion can be drawn. The third sense of `schema-incomplete` -- a closure the validator could not assemble -- is the one an operator can mistake for a missing import, so the run's `detail` says which of the three happened in this project's own words.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/arxml_blocked_reason"
+    },
+    "violation_kind": {
+      "$comment": "What a validator found, in this project's own words -- `arxml_violation_kind` in `catalog/vocabulary.yaml`. This is the vocabulary a finding travels to a report under, which is precisely why it is catalogued rather than declared here.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/arxml_violation_kind"
+    },
+    "location": {
+      "description": "Where the violation is written, as the parser reports it: 1-based line, 0-based column. M3B-1a has no notion of an AUTOSAR entity, so a violation is addressed by position and structural path rather than by what it names.",
+      "type": "object",
+      "properties": {
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["line", "column"],
+      "unevaluatedProperties": false
+    },
+    "structural_path": {
+      "description": "The structural address of the element the violation was found at: the chain of local tag names with a 1-based positional index at each level, e.g. `/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[2]`. Line breaks are refused ahead of the shape itself, for the reason `sha256` states: `$` alone would accept `/A[1]\\n`.",
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])(/[^/\\[\\]\\r\\n]+\\[[1-9][0-9]*\\])+$"
+    },
+    "nullable_structural_path": {
+      "description": "An element's structural address, or `null` for a violation about the document **as a whole**. A document that is not well-formed XML may have no element to address at all -- its first malformed token can come before any element is open -- and naming the root it was required to have would invent an address for something that is not there. The position is populated in every case, so a null address is still located.",
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/structural_path" }]
+    },
+    "violation": {
+      "description": "One violation, in XAVET's vocabulary. Deliberately three fields and no fourth: a validator reports a violation by quoting the schema, and that text is licensed content that must never reach a finding, a report or an evidence bundle.",
+      "type": "object",
+      "properties": {
+        "path": { "$ref": "#/$defs/nullable_structural_path" },
+        "kind": { "$ref": "#/$defs/violation_kind" },
+        "location": { "$ref": "#/$defs/location" }
+      },
+      "required": ["path", "kind", "location"],
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "$comment": "Only a violation about the whole document goes without an address, and the one kind that describes the whole document is `document-not-well-formed`. Stated one-directionally: that kind is also produced *with* an address, since a mismatched tag deep in a document is reported at the element the parser was inside when it stopped.",
+          "if": {
+            "properties": { "path": { "type": "null" } },
+            "required": ["path"]
+          },
+          "then": {
+            "properties": { "kind": { "const": "document-not-well-formed" } },
+            "required": ["kind"]
+          }
+        }
+      ]
+    },
+    "schema_source": {
+      "description": "What the operator declared, and what was actually read. `entry` and every key of `closure_digests` are paths relative to the schema directory, never basenames: a real release nests, two imported files can both be called `types.xsd`, and a basename-keyed map would silently drop one while this document went on claiming the closure was complete.",
+      "type": "object",
+      "properties": {
+        "entry": { "$ref": "#/$defs/relative_path" },
+        "release": { "$ref": "#/$defs/non_empty_string" },
+        "source_label": { "$ref": "#/$defs/non_empty_string" },
+        "closure_digests": {
+          "description": "One digest per file in the resolved import closure, keyed by path relative to the schema directory. No `unevaluatedProperties` here, unlike the objects with named properties above: `additionalProperties` already constrains every member, so the keyword could add no rejection -- but it can fire as annotation-dropping cascade noise when a member fails, reporting a legitimate key as \"unexpected\" at the head of the operator-facing message.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/relative_path" },
+          "additionalProperties": { "$ref": "#/$defs/sha256" }
+        }
+      },
+      "required": ["entry", "release", "source_label", "closure_digests"],
+      "unevaluatedProperties": false
+    },
+    "nullable_schema_source": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/schema_source" }]
+    },
+    "nullable_blocked_reason": {
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/blocked_reason" }]
+    }
+  }
+}

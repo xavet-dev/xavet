@@ -1,0 +1,111 @@
+# reference/epb/suite/negative/manifest.yaml
+#
+# v1 suite class "negative" (Task 14 of docs/plans/completed/20260718-golden-reference-epb-v1.md):
+# each variant applies ONE declared, reproducible transformation to a fresh
+# copy of the normal reference (reference/epb/suite/normal/manifest.yaml) that
+# violates a single stated constraint, and declares the ORACLE: which
+# tools.harness.validate check is expected to catch it (by name, one of the 9
+# checks tools.harness.validate.main() produces) and a `root_cause_contains`
+# substring list that check's failure `details` string must include -- not
+# merely "some check fails somewhere". tools/harness/suite.py's
+# `evaluate_variant`/`run_variant` apply the transformation, run
+# `tools.harness.validate.main()` over the materialized variant, and confirm
+# the ACTUAL outcome for every declared check matches this DECLARED oracle
+# (fail, with the named root cause present).
+#
+# Per the plan's Oracles note: negative (value outside an enum set,
+# unresolved reference) -> controlled rejection/flag.
+#
+# v1 scope note: this manifest is part of the normal+negative+mutation suite
+# classes only -- the adversarial class is deferred to v2 (see
+# reference/epb/suite/README.md; do not read this manifest as claiming
+# adversarial-class coverage).
+
+variants:
+  # -- out-of-enum literal on BrkReqTyp1 (port SsmReqTypToEpb) -------------
+  - id: neg_out_of_enum_brkreqtyp1
+    description: >
+      Injects a guard-text comparison against SsmReqTypToEpb (a
+      corroborated, extracted required port -- reference/epb/arch/Epb_ConfigI.arxml
+      -- bound to interface/type BrkReqTyp1) using the literal
+      "CmdToEpbSetTypo", which is NOT a member of BrkReqTyp1's real ARXML
+      TEXTTABLE compu-method literal set {NoReq, CmdToEpbSet, SpclMod}.
+      SsmReqTypToEpb is not consumed by any real v1 guard/vector today (see
+      behavior.yaml's header note on the 5 guard-input ports actually used),
+      so this transformation adds a syntactically well-formed but
+      semantically invalid extra clause to the existing auto_apply
+      transition's guard text (anchored on its real, current
+      "VehHldSt == VehHldByEsc AND" clause -- Resolution 3's narrowed
+      ESC-to-EPB hold-handoff guard), purely to exercise the resolver's
+      ARXML-derived enum-membership scan against this specific port/type.
+    transformation:
+      kind: text_replace
+      target_file: canonical/behavior.yaml
+      find: "VehHldSt == VehHldByEsc AND"
+      replace: "VehHldSt == VehHldByEsc AND SsmReqTypToEpb != CmdToEpbSetTypo AND"
+    oracle:
+      checks:
+        - check: resolver
+          expected_result: fail
+          root_cause_contains:
+            - "CmdToEpbSetTypo"
+            - "SsmReqTypToEpb"
+            - "behavior.yaml"
+      description: >
+        tools.harness.resolver.check_behavior_guard_enum_literals (surfaced
+        as validate.py's "resolver" check) flags CmdToEpbSetTypo as not a
+        member of the real ARXML-derived BrkReqTyp1 literal set for port
+        SsmReqTypToEpb -- controlled rejection.
+
+  # -- out-of-enum literal on VehHldSt1 (port VehHldSt) --------------------
+  - id: neg_out_of_enum_vehhldst1
+    description: >
+      Typos the auto_apply transition's real, current VehHldSt guard-text
+      literal "VehHldByEsc" (Resolution 3's narrowed ESC-to-EPB hold-handoff
+      guard -- a genuine member of VehHldSt1 = {NoVehHld, VehHldByEsc,
+      VehHldByEpb}) into "VehHldByEscTypo", which is not a member of that
+      set.
+    transformation:
+      kind: text_replace
+      target_file: canonical/behavior.yaml
+      find: "VehHldSt == VehHldByEsc AND"
+      replace: "VehHldSt == VehHldByEscTypo AND"
+    oracle:
+      checks:
+        - check: resolver
+          expected_result: fail
+          root_cause_contains:
+            - "VehHldByEscTypo"
+            - "VehHldSt"
+            - "behavior.yaml"
+      description: >
+        tools.harness.resolver.check_behavior_guard_enum_literals flags
+        VehHldByEscTypo as not a member of the real ARXML-derived VehHldSt1
+        literal set for port VehHldSt -- controlled rejection.
+
+  # -- unresolved (dangling) cross-layer reference --------------------------
+  - id: neg_unresolved_test_vector_reference
+    description: >
+      Points traceability chain TRC-EPB-001's test_vector_id at
+      "vec_totally_invented_xyz", a vector id that does not exist anywhere
+      in test_vectors.yaml -- an unresolved cross-layer reference (the
+      req -> arch -> behavior -> impl_symbol -> test_vector chain Task 11
+      fully resolved is deliberately broken back open here).
+    transformation:
+      kind: text_replace
+      target_file: canonical/traceability.yaml
+      find: "architecture_element: EpbSwitchPos\n    behavior_element: manual_apply\n    impl_symbol: Epb_Tick\n    test_vector_id: vec_manual_apply_request"
+      replace: "architecture_element: EpbSwitchPos\n    behavior_element: manual_apply\n    impl_symbol: Epb_Tick\n    test_vector_id: vec_totally_invented_xyz"
+    oracle:
+      checks:
+        - check: trace
+          expected_result: fail
+          root_cause_contains:
+            - "vec_totally_invented_xyz"
+            - "TRC-EPB-001"
+      description: >
+        tools.harness.trace's full-chain dangling-ref check (Task 11's
+        check_dangling_refs, surfaced as validate.py's "trace" check, and
+        also aggregated into the "resolver" check per Task 13) flags
+        vec_totally_invented_xyz as not existing in test_vectors.yaml --
+        controlled rejection of an unresolved reference.

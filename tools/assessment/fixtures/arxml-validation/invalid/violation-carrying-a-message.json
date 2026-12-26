@@ -1,0 +1,21 @@
+{
+  "outcome": "invalid",
+  "reason": null,
+  "schema": {
+    "entry": "AUTOSAR_00051.xsd",
+    "release": "AUTOSAR CP R22-11",
+    "source_label": "operator-local copy, not redistributed",
+    "closure_digests": {
+      "AUTOSAR_00051.xsd": "923fe53966c6cd9343e11af776cd4b05be315ea4b200b02e4d5dfb0f929b73bf"
+    }
+  },
+  "document_digest": "23a638559f6c78931533029171f4a6f24c85fc174cb2e185bd91b8f37f68d8df",
+  "violations": [
+    {
+      "path": "/AUTOSAR[1]/AR-PACKAGES[1]",
+      "kind": "element-not-permitted-here",
+      "location": { "line": 12, "column": 2 },
+      "message": "the validator's own words, quoting the schema -- exactly what may never be stored"
+    }
+  ]
+}

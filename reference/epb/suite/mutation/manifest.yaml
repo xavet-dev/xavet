@@ -1,0 +1,91 @@
+# reference/epb/suite/mutation/manifest.yaml
+#
+# v1 suite class "mutation" (Task 14 of docs/plans/completed/20260718-golden-reference-epb-v1.md):
+# each variant seeds ONE defect into a fresh copy of the normal reference
+# (reference/epb/suite/normal/manifest.yaml) -- either directly corrupting a
+# committed expected-output artifact, or corrupting a canonical
+# authoring-layer fact -- and declares the ORACLE: which
+# tools.harness.validate check is expected to detect it (root-cause
+# diagnostic), by name, plus the substrings its failure `details` must
+# contain. Unlike the negative class (a value/reference violating a
+# structural constraint the SUT is expected never to produce), a mutation
+# models an authoring/regression defect that must be caught by the harness
+# BEFORE the reference is trusted -- see the plan's Anti-circularity note:
+# "A green harness alone does not establish trust -- a shared authoring
+# error can pass every self-consistency check." tools/harness/suite.py's
+# `evaluate_variant`/`run_variant` apply the transformation, run
+# `tools.harness.validate.main()`, and confirm the declared check actually
+# fails with the expected root cause (not a different, unrelated failure,
+# and not a false pass).
+#
+# Per the plan's Oracles note: mutation (seeded defect) -> detected before
+# acceptance (expected root-cause diagnostic present).
+#
+# v1 scope note: this manifest is part of the normal+negative+mutation suite
+# classes only -- the adversarial class is deferred to v2 (see
+# reference/epb/suite/README.md; do not read this manifest as claiming
+# adversarial-class coverage).
+
+variants:
+  # -- flipped expected-output field (expected_arxml_graph.yaml) -----------
+  - id: mut_flipped_expected_port_direction
+    description: >
+      Flips the committed expected_arxml_graph.yaml's declared `direction`
+      for the provided/output port EpbActrMod from "P" to "R" -- a
+      right-name-wrong-direction defect, exactly the paradigmatic bug the
+      plan's "Expected-output semantic diff (not mere presence)" note calls
+      out: "Correct names with a wrong port direction ... must fail the
+      oracle." The real ARXML architecture (reference/epb/arch/*.arxml) is
+      untouched; only the committed, otherwise-generated expected/*.yaml
+      projection is corrupted, simulating a hand-edited/stale expected
+      artifact drifting from its true source.
+    transformation:
+      kind: text_replace
+      target_file: expected/expected_arxml_graph.yaml
+      find: "- name: EpbActrMod\n  provenance: extracted\n  kind: P-PORT-PROTOTYPE\n  direction: P\n  interface: EpbActrMod1\n  owner_component: Epb"
+      replace: "- name: EpbActrMod\n  provenance: extracted\n  kind: P-PORT-PROTOTYPE\n  direction: R\n  interface: EpbActrMod1\n  owner_component: Epb"
+    oracle:
+      checks:
+        - check: expected
+          expected_result: fail
+          root_cause_contains:
+            - "EpbActrMod"
+            - "wrong-port-direction"
+      description: >
+        tools.harness.expected.compare_graph (surfaced as validate.py's
+        "expected" check) re-derives the real typed graph from the
+        untouched ARXML (direction "P") and flags a "wrong-port-direction"
+        mismatch against the corrupted committed expected doc (direction
+        "R") -- root-cause detection of the seeded defect, naming the exact
+        port and field.
+
+  # -- behavior-logic mutation: swapped guard-priority order ---------------
+  - id: mut_swapped_guard_priority_order
+    description: >
+      Swaps the first two entries of behavior_semantics.yaml's
+      `guard_priority` table from the required [fault, auto-apply,
+      manual-request] order to [auto-apply, fault, manual-request] -- a
+      safety-relevant logic mutation (REQ-EPB-005 requires fault to
+      preempt every other guard category every tick; this seeds the
+      opposite precedence).
+    transformation:
+      kind: text_replace
+      target_file: canonical/behavior_semantics.yaml
+      find: "guard_priority:\n  - fault\n  - auto-apply\n  - manual-request"
+      replace: "guard_priority:\n  - auto-apply\n  - fault\n  - manual-request"
+    oracle:
+      checks:
+        - check: behavior
+          expected_result: fail
+          root_cause_contains:
+            - "guard-totality"
+            - "guard_priority"
+      description: >
+        tools.harness.behavior.check_guard_totality (surfaced as
+        validate.py's "behavior" check) requires guard_priority to be
+        exactly [fault, auto-apply, manual-request] in that order and flags
+        the seeded reordering by name -- root-cause detection before
+        acceptance. (The compiled C reference itself is untouched -- this
+        mutation targets only the authoring-layer YAML fact the "behavior"
+        check verifies, not the executable oracle, so "vectors" is
+        unaffected by this specific seeded defect.)

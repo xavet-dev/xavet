@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:input-checkpoint-record:v1",
+  "title": "XAVET Input Checkpoint Record",
+  "description": "The manifest-backed input checkpoint of one assessment session (M3A-2b), per `docs/assessment-methodology.md`'s \"The input checkpoint is a manifest-backed control, not a generic checkbox\": for every selected reference fact of the bound bundle's `reference_input_manifest` it records the canonical reference id, the expected SUT-native id or the mapping rule, the inspection method, the observed state (`exact` / `accepted-lossy` / `missing` / `uninspectable`), and an evidence reference. **It does not wrap a frozen M1 record, and that is a decision.** The other two M3A-2b record kinds embed `operator-checkpoint.schema.json` and `gate-observation.schema.json` whole, because both are the right shape for what they describe and lack only somewhere to hold the session bindings. This one is different: M1's `operator-checkpoint` is a pass/fail outcome *of one test case* -- `test_case_ref` and `status` are both required -- while an input checkpoint is a per-fact inventory *of a session*, about the reference-input manifest rather than about any test case, with no `test_status` of its own. Wrapping would mean fabricating a required `test_case_ref` and a required `status` that mean nothing, and a fabricated required field inside a frozen wrapper is worse than a document of its own. So this schema is authored from the deliverable's description and `$ref`s M1's frozen `input_checkpoint_state` vocabulary term for the one field M1 did define. **The manifest decides what must be answered.** `input-checkpoint-start` reads `reference_input_manifest` through the plan binding -- so the bytes are re-hashed against `plan_binding.content_hashes` before anything is read -- and seeds one `facts[]` entry per `selected_facts[].canonical_id` with that fact's `layer`, `fact_kind` and `content_digest` copied verbatim and no observed state; `input-fact` fills one entry; `input-checkpoint-close` refuses while any entry is unfilled and names every one. That is what makes this a control rather than a checkbox: the operator cannot finish by answering the facts they remember, and cannot answer a fact the manifest does not select. **Its own identifier namespace, `icp-`, deliberately not `chk-`**: a trial's `checkpoint_refs` pointing at the input checkpoint would be meaningless -- there is one per session and it is about the manifest, not about any trial -- and sharing one namespace would make that meaningless reference representable. Separate prefixes make it unrepresentable, which is the cheaper guarantee. This schema validates SHAPE ONLY. What it deliberately does not express, each for a stated reason: (1) `status`'s closed membership -- no `schemas/*.json` document in this repo may declare a JSON Schema `enum` (closed sets live in `catalog/vocabulary.yaml`), and a *workbench* lifecycle status is not a frozen assessment term, so membership is `workbench/assessment_session.py`'s `INPUT_CHECKPOINT_STATUS_VALUES`, enforced on every read, exactly as `assessment-session.schema.json` and `trial-execution-record.schema.json` both reason; (2) every `state`-conditional per-fact requirement -- that a recorded fact carries an `expected_sut_id` or a `mapping_rule`, an `inspection_method` and at least one evidence reference, and that `accepted-lossy` carries a `tolerance_claim` naming a claim pair the frozen manifest's `coverage_gaps[]` actually holds -- because a per-item conditional cannot see the manifest the record must be *complete* against, the completeness rule is therefore already in the service, and splitting one rule across two enforcement points gives it two spellings (`input-fact-invalid`, `input-fact-tolerance-invalid`); and (3) that every `evidence_refs` entry names an intake this session tracks, which the service answers from the manifest a document cannot see. What the schema *does* pin, rather than leaving to the service, is that a `closed` record carries a `closed_at` and an `in-progress` one carries none: a record read out of an archive must be tellable well-formed from malformed without the service that wrote it, which is the reason `trial-execution-record.schema.json` pins its own lifecycle conditional. **No derived consequence is storable here.** That a `missing` fact is a transfer/preparation `Fail`, and that an `uninspectable` required fact makes dependent tests `Blocked`, are computed on every read by `tools/assessment/input_checkpoint.py` and never written down -- `admissibility.py`'s rule, verbatim: a stored consequence is a second source of truth that a later rule change silently contradicts, and M3C re-derives from the same function rather than trusting a field.",
+  "type": "object",
+  "properties": {
+    "input_checkpoint_id": {
+      "$ref": "#/$defs/input_checkpoint_ref",
+      "description": "This input checkpoint's identifier, minted at `session input-checkpoint-start` (`icp-` + 32 lowercase hex). Unique, never ordered or parsed -- the same discipline every other minted identifier in this package follows."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session this checkpoint belongs to, copied from `session.yaml`. It is what binds the document to the root that tracks it: content addressing proves only that the bytes match the name they are filed under, so another session's input checkpoint -- a valid document of the wrong session -- would otherwise verify perfectly when copied in and repointed at. The service that holds both compares them on every read and refuses a mismatch, exactly as it does for a declaration, the participant register, a trial and an evidence intake."
+    },
+    "manifest_ref": {
+      "$ref": "#/$defs/manifest_ref"
+    },
+    "status": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The checkpoint's lifecycle status: `in-progress` (started, facts still being recorded by `input-fact`) or `closed` (`input-checkpoint-close` succeeded; terminal -- a further `input-fact` is refused as `input-checkpoint-closed`). A plain string here on purpose (no `enum` -- see this document's own description); its closed membership is `workbench/assessment_session.py`'s `INPUT_CHECKPOINT_STATUS_VALUES` and is enforced on every read. A re-run of the checkpoint is a new record carrying `supersedes`, never a reopening of this one."
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/fact"
+      },
+      "description": "One entry per `selected_facts[].canonical_id` of the manifest named above, seeded at `input-checkpoint-start` and filled one at a time by `input-fact`. `minItems: 1` because a manifest that selects no facts cannot be checkpointed at all -- `input-checkpoint-start` refuses it -- so an empty inventory is a record no supported command sequence can produce, and a reader who found one could not tell it from a truncated file. Entries are never added or removed after seeding: what the manifest selects is the whole of what must be answered, and an entry the manifest does not select is `input-fact-unknown`."
+    },
+    "performed_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The operator who started the checkpoint, resolved against the session's frozen participant register and held to the `operator` role. Distinct from each fact's own `recorded_by`: one operator starts the inventory, and each observation records who made it, so a checkpoint carried across a shift change stays attributable per fact."
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the checkpoint was started, from the package's one timestamp source (`commit._now_utc_iso`)."
+    },
+    "closed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When `input-checkpoint-close` succeeded. Present exactly when `status` is `closed` and absent otherwise, pinned by this document's own conditional rather than left to the service -- see the description above."
+    },
+    "supersedes": {
+      "$ref": "#/$defs/input_checkpoint_ref",
+      "description": "The `input_checkpoint_id` of an earlier input checkpoint this one re-runs. A superseding record is how the inventory is corrected, because nothing is ever deleted and a `closed` checkpoint is terminal: both records stay on disk and in the manifest, and an earlier audit entry names the one that was superseded. Chains are allowed. Existence is checked by the service, which holds the manifest this document cannot see."
+    }
+  },
+  "required": [
+    "input_checkpoint_id",
+    "session_id",
+    "manifest_ref",
+    "status",
+    "facts",
+    "performed_by",
+    "recorded_at"
+  ],
+  "allOf": [
+    {
+      "description": "A `closed` checkpoint carries the moment it was closed; an `in-progress` one carries none. Written with `const` rather than an `enum`: this names one member to select a branch, it does not restate the member set, which stays in `workbench/assessment_session.py`'s `INPUT_CHECKPOINT_STATUS_VALUES` where the `status` property's own description points. It is expressed here rather than left to the service for the reason `trial-execution-record.schema.json` gives for its own -- a record read out of an archive must be tellable well-formed from malformed without the service that wrote it. Neither branch asserts `type: object`: the top-level schema already does, and repeating it here would force each branch to carry `unevaluatedProperties: false` (this repo's rule for every object subschema), which inside an `if`/`then`/`else` would reject every property that branch does not itself name and so break the very conditional it is part of.",
+      "if": {
+        "properties": {
+          "status": {
+            "const": "closed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "closed_at"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "closed_at"
+          ]
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_checkpoint_ref": {
+      "type": "string",
+      "description": "`icp-` + 32 lowercase hex characters -- one minted input-checkpoint identifier, in the shape of the `dec-`/`tri-`/`evi-`/`chk-` family and deliberately in a namespace of its own: `chk-` names a *procedural* checkpoint, the outcome of one control point of one test case, and the two references mean different things. The leading `(?![\\s\\S]*[\\r\\n])` closes the hole `arxml-schema-validation`'s `sha256` describes: the reference implementation of `pattern` is Python's `re`, where `$` also matches *before a trailing newline*, so the anchored pattern alone accepts `icp-...\\n` -- an id that compares unequal to the very record it claims to name, in a schema frozen at Release 0.1.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])icp-[0-9a-f]{32}$"
+    },
+    "intake_ref": {
+      "type": "string",
+      "description": "`evi-` + 32 lowercase hex characters -- one minted evidence-intake identifier, the same pattern `evidence-intake-record.schema.json` fixes for its own `intake_id`, so the citation and the record it resolves to keep exactly one spelling. Shape only: nothing here asserts the intake exists, which is the service's question (`evidence-unknown`) because it holds the manifest a document cannot see. The leading `(?![\\s\\S]*[\\r\\n])` refuses a line break ahead of everything else, for the reason `input_checkpoint_ref` gives.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])evi-[0-9a-f]{32}$"
+    },
+    "sha256_digest": {
+      "type": "string",
+      "description": "`sha256:` + 64 lowercase hex characters, whole and untruncated, so a digest comparison is a real content comparison. The leading `(?![\\s\\S]*[\\r\\n])` is what makes that comparison sound: Python's `re` matches `$` before a trailing newline, so the anchored pattern alone accepts a digest with a newline glued to it -- a value that compares unequal to the digest it claims to be.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])sha256:[0-9a-f]{64}$"
+    },
+    "manifest_ref": {
+      "type": "object",
+      "description": "The bound bundle's reference-input manifest this inventory was seeded from -- what makes the control *manifest-backed* rather than a list the operator assembled. `reference_input_manifest` is one of `plan_service.GENERATED_ARTIFACT_NAMES`, therefore hashed into `session.yaml`'s `plan_binding.content_hashes` at `session init` and re-verified on every read by `bound_plan.read_bound_artifact`, so a bundle edited out of band is `plan-binding-drift` rather than a silently different inventory. Recording the hash here as well is what lets a reader of the record alone -- out of an archive, with no session root -- say which bytes the inventory answers.",
+      "properties": {
+        "artifact": {
+          "const": "reference_input_manifest",
+          "description": "The generated artifact the facts were seeded from, always this one. Written with `const` rather than an `enum`: this names one member of `plan_service.GENERATED_ARTIFACT_NAMES` to pin the field, it does not restate that set. A checkpoint seeded from any other bound artifact would be an inventory of the wrong thing, and the field exists so that is unrepresentable rather than merely unlikely."
+        },
+        "content_hash": {
+          "$ref": "#/$defs/sha256_digest",
+          "description": "The manifest's content hash, copied verbatim from `plan_binding.content_hashes` at seeding time. Copied rather than recomputed, so the record names the hash the binding was verified against rather than a second one computed later."
+        },
+        "reference_id": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The manifest's own `reference_id`, copied verbatim. Redundant with the hash for identity and not redundant for a human: a digest says which bytes, and this says which reference-input package a reader is looking at."
+        }
+      },
+      "required": [
+        "artifact",
+        "content_hash",
+        "reference_id"
+      ],
+      "unevaluatedProperties": false
+    },
+    "tolerance_claim": {
+      "type": "object",
+      "description": "The `{layer, operation}` claim pair of a `coverage_gaps[]` entry of the bound manifest -- where a limitation declared *before scope freeze* lives, which is what `accepted-lossy` requires: the methodology's rule is that the state is \"valid only when the loss and tolerance were declared before scope freeze\". The pair **is** the reference, because M2's frozen `coverage_gap` shape is `{claim: {layer, operation}, reason}` and carries no id of its own. The service verifies the pair exists among the frozen manifest's `coverage_gaps[]` and refuses when it does not (`input-fact-tolerance-invalid`): a tolerance the frozen bundle does not carry is not a tolerance declared before scope freeze. Finer granularity -- say, whole-model export and one-SWC export both landing on `architecture`/`export` -- is a limitation of that frozen shape and a pilot finding against M2/M4, not something this document invents a field to paper over. What was *lost* is carried by the fact's own `canonical_id`; this pair proves only \"declared before freeze\".",
+      "properties": {
+        "layer": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer",
+          "description": "The claim's layer, `$ref`ed from `catalog/vocabulary.yaml` rather than restated, so the member set the frozen manifest's own `coverage_gaps[].claim` is built from keeps exactly one definition."
+        },
+        "operation": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation",
+          "description": "The claim's operation, `$ref`ed for the reason `layer` is."
+        }
+      },
+      "required": [
+        "layer",
+        "operation"
+      ],
+      "unevaluatedProperties": false
+    },
+    "fact": {
+      "type": "object",
+      "description": "One selected reference fact and what the operator observed of it in the SUT. The first four fields are seeded verbatim from the manifest's `selected_facts[]` entry and are required; everything below them is written by `input-fact` and is absent while the fact is unrecorded -- which is exactly how `input-checkpoint-close` tells an unanswered fact from an answered one, and why absence rather than a null or an \"unknown\" state carries that meaning. The per-state requirements over the optional fields are the service's (`input-fact-invalid`, `input-fact-tolerance-invalid`), for the reason this document's own description gives.",
+      "properties": {
+        "canonical_id": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The fact's canonical reference id, copied verbatim from `selected_facts[].canonical_id`. The key `input-fact` addresses one entry by, and the id `input-checkpoint-close` names when it reports an unrecorded fact."
+        },
+        "layer": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer",
+          "description": "The fact's SUT layer, copied verbatim from the manifest entry and `$ref`ed from `catalog/vocabulary.yaml` rather than restated. Carried so the record is readable without the manifest, and so a reader can group the inventory by layer without resolving the plan binding."
+        },
+        "fact_kind": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/fact_kind",
+          "description": "The fact's kind, copied verbatim from the manifest entry, `$ref`ed for the reason `layer` is."
+        },
+        "content_digest": {
+          "$ref": "#/$defs/sha256_digest",
+          "description": "The fact's own content digest, copied verbatim from the manifest entry. What makes the inventory answerable against a specific reference payload rather than against a name: two bundles may select the same `canonical_id` for different content, and the digest is what tells them apart."
+        },
+        "state": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/input_checkpoint_state",
+          "description": "What the operator observed of this fact in the SUT: `exact`, `accepted-lossy`, `missing` or `uninspectable`. M1's frozen vocabulary term, `$ref`ed whole -- its `x-values` already state each state's consequence, and `tools/assessment/input_checkpoint.py` derives those on every read rather than storing them. **Absent while the fact is unrecorded**, which is the whole of what `input-checkpoint-close` checks."
+        },
+        "expected_sut_id": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The SUT-native identifier this canonical fact was expected to appear under. One of this and `mapping_rule` is required once `state` is present (a service rule): the methodology's identity policy is that exact names are required only where the test makes naming part of the oracle, and otherwise the developer provides a one-to-one canonical-to-SUT mapping at the input checkpoint -- so a record may name the id, or name the rule that produces it, and must do one of the two."
+        },
+        "mapping_rule": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The one-to-one canonical-to-SUT mapping rule this fact resolves under, where the SUT does not preserve the canonical id. The alternative to `expected_sut_id`, per the note there; both may be present, because a rule and the id it produced for this fact are different facts and recording each is not a contradiction."
+        },
+        "inspection_method": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "How the operator inspected the SUT for this fact -- the methodology lists it as an unconditional part of the record, for every state including `exact`, because \"we looked and it was there\" is not reproducible unless it says how it was looked at. Required once `state` is present (a service rule)."
+        },
+        "tolerance_claim": {
+          "$ref": "#/$defs/tolerance_claim",
+          "description": "The declared-before-freeze limitation an `accepted-lossy` observation relies on. Required for that state and refused for the others (a service rule, `input-fact-tolerance-invalid`), because a tolerance recorded against an `exact` or a `missing` fact would be a claim about nothing."
+        },
+        "tolerance_reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "description": "The `reason` text of **every** `coverage_gaps[]` entry of the frozen manifest that carries the claim pair above, copied verbatim by the service. All of them, not the first: several gaps may share one pair -- the frozen `coverage_gap` shape has no finer key -- and a record that kept only one would show a reader a precision the frozen contract cannot express. Present exactly when `tolerance_claim` is (a service rule), and never empty: a claim pair the manifest matches with no reasons at all is a pair the manifest does not carry, which is a refusal rather than an empty list."
+        },
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/intake_ref"
+          },
+          "description": "The evidence intakes supporting this observation, by `intake_id`. The methodology lists an evidence reference as an unconditional part of the record, so the array is absent while the fact is unrecorded and non-empty once it is -- an empty list would be a third state meaning neither. Nothing here restricts the *kind*: `missing` is the state where the reference may reasonably be a note rather than an artifact, and \"screenshots and developer assertions may support procedural evidence but cannot prove machine-readable semantic completeness\" is a **precedence** statement, which `tools/assessment/admissibility.py` already implements and this document must not restate. Existence is checked by the service (`evidence-unknown`)."
+        },
+        "recorded_by": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The participant who made this observation, resolved against the frozen register and held to the `operator` role. Per fact rather than per checkpoint, so an inventory carried across a shift change stays attributable to whoever actually looked."
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this fact was recorded, from the package's one timestamp source. Later than the checkpoint's own `recorded_at` and no later than its `closed_at`, which the service checks nothing about: clock ordering across a long inventory is not a fact this record can verify, and asserting it would be a check in name only."
+        },
+        "notes": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "Free text the operator added about this observation. Optional, and non-empty when present: an empty note and no note are the same fact with two spellings."
+        }
+      },
+      "required": [
+        "canonical_id",
+        "layer",
+        "fact_kind",
+        "content_digest"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

@@ -1,0 +1,1570 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:assessment-report:v1",
+  "title": "XAVET Assessment Report",
+  "description": "The assessment report of one session (M3C): the records it holds, the verdict, gate and envelope answers derived from them, and what could not be read. **Frozen at Release 0.1**: the assessment views project this document. It is a projection itself, so it carries no timestamp of its own, and two renders of one session are byte-identical; who published it and when is in `report-record.schema.json`. Committed records are `$ref`ed whole and derived answers keep the shape their producer gives them. **Every field is always present**: an answer that does not exist or could not be derived is `null`, never absent, except inside the records that are embedded whole. This schema validates SHAPE ONLY; that every id in a `basis` exists in the document is `tools/assessment/report.py`'s to establish.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "status": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/report_status",
+      "description": "`published` only in the bundle `session report --publish` writes."
+    },
+    "basis": {
+      "$ref": "#/$defs/basis"
+    },
+    "session": {
+      "$ref": "#/$defs/session"
+    },
+    "sut": {
+      "$ref": "#/$defs/sut"
+    },
+    "plan": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/plan"
+        }
+      ],
+      "description": "`null` when the bound plan could not be read."
+    },
+    "participants": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:participant:v1"
+          }
+        }
+      ],
+      "description": "The participant register's entries; `[]` when none is registered and `null` when the register could not be read."
+    },
+    "declarations": {
+      "type": "array",
+      "items": {
+        "$ref": "tag:tarandevich.org,2026:xavet:assessment:session-declaration:v1"
+      },
+      "description": "What the developer declared, whole: the configuration baseline and the instruction sets."
+    },
+    "input_checkpoint": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/input_checkpoint"
+        }
+      ],
+      "description": "`null` when there is none, or none that could be read; `issues` tells the two apart."
+    },
+    "trials": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "tag:tarandevich.org,2026:xavet:assessment:trial-execution-record:v1"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "Every trial, whole: its actions, deviations and final state are what a reviewer inspects without the interactive session. Positions and `null` mean what they do under `checkpoints`."
+    },
+    "checkpoints": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/checkpoint"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "The control-point outcomes. Current records come first, in the order the verdict rules read them, so that a reason's `checkpoints[<index>]` resolves; superseded ones, where carried, follow. A `null` entry is a record that could not be read, and a `null` list is one that could not be read at all: `issues` says why."
+    },
+    "resolutions": {
+      "type": "array",
+      "items": {
+        "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-resolution-record:v1"
+      },
+      "description": "The recorded conflict resolutions, whole, so that a checkpoint's `resolution_refs` resolve here."
+    },
+    "comparisons": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/comparison"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "The architecture oracle's runs, findings mapped. Positions and `null` mean what they do under `checkpoints`."
+    },
+    "gate_records": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "tag:tarandevich.org,2026:xavet:assessment:gate-execution-record:v1"
+              }
+            ]
+          }
+        }
+      ],
+      "description": "The gate determinations, whole. Positions and `null` mean what they do under `checkpoints`."
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/gate"
+      },
+      "description": "Every gate the scope owes or a record is about."
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/criterion"
+      },
+      "description": "The criterion table, in catalog order: every criterion, the ones not assessed included."
+    },
+    "unassessed_fails": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unassessed_fail"
+      },
+      "description": "Every checkpoint recorded `Fail` whose test case cites a criterion that is `not-assessed`. The row keeps no verdict, so the Fail is named here."
+    },
+    "envelope": {
+      "$ref": "#/$defs/envelope"
+    },
+    "procedural_findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/procedural_finding"
+      }
+    },
+    "evidence_index": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence_item"
+      },
+      "description": "Every evidence intake that could be read, the superseded ones included."
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      },
+      "description": "Every refusal met while reading the session. A damaged record is stated here beside what survived, never left out in silence."
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/non_empty_string"
+      },
+      "description": "What this report does not establish, in fixed sentences."
+    },
+    "not_derived": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/non_empty_string"
+      },
+      "description": "The sections of `docs/assessment-report-template.md` this release does not derive."
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "basis",
+    "session",
+    "sut",
+    "plan",
+    "participants",
+    "declarations",
+    "input_checkpoint",
+    "trials",
+    "checkpoints",
+    "resolutions",
+    "comparisons",
+    "gate_records",
+    "gates",
+    "criteria",
+    "unassessed_fails",
+    "envelope",
+    "procedural_findings",
+    "evidence_index",
+    "issues",
+    "limitations",
+    "not_derived"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "published"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "session": {
+            "properties": {
+              "status": {
+                "const": "closed"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])sha256:[0-9a-f]{64}$"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "A machine-readable code of the module that emitted it: `verdicts.VERDICT_REASONS`, `finding_mapping.MAPPING_ISSUES`, `admissibility.ADMISSIBILITY_REASONS` or the workbench's issue codes. The sets are closed there, not here, so a later rule can give a new reason without a new report schema."
+    },
+    "reason": {
+      "type": "object",
+      "description": "Why a derived answer is what it is, as `verdicts.Reason` states it.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "ref": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "What the reason is about: an id where there is one, else a position such as `checkpoints[2]`, which indexes this document's own list of that name."
+        }
+      },
+      "required": [
+        "code",
+        "ref"
+      ],
+      "unevaluatedProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "description": "One workbench issue, as `errors.Issue.to_json` writes it.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "message": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "location": {
+          "type": "string",
+          "description": "Empty when the issue has no narrower location than the session."
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "location"
+      ],
+      "unevaluatedProperties": false
+    },
+    "mapping_issue": {
+      "type": "object",
+      "description": "One thing the finding mapper could not read, as `finding_mapping.MappingIssue` states it.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "location": {
+          "$ref": "#/$defs/non_empty_string"
+        }
+      },
+      "required": [
+        "code",
+        "location"
+      ],
+      "unevaluatedProperties": false
+    },
+    "basis": {
+      "type": "object",
+      "description": "What the document was derived from, by content. `report-record.schema.json` copies it.",
+      "properties": {
+        "session_manifest": {
+          "$ref": "#/$defs/sha256_digest",
+          "description": "The digest of `session.yaml`'s bytes as they stood when the document was built. The manifest names every tracked record by content address, so this binds them all. Publishing changes the manifest afterwards."
+        },
+        "plan_content_hashes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/sha256_digest"
+          },
+          "description": "The plan binding's `content_hashes`: the frozen bundle, artifact by artifact."
+        },
+        "catalogs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:assessment-plan:v1#/$defs/catalog_ref"
+          },
+          "description": "Every catalog consulted, with its version and content hash."
+        }
+      },
+      "required": [
+        "session_manifest",
+        "plan_content_hashes",
+        "catalogs"
+      ],
+      "unevaluatedProperties": false
+    },
+    "session": {
+      "type": "object",
+      "description": "Which session this reports. Its root, its object table and its last operation are left out: they say where and how the session is stored, and `basis.session_manifest` covers them.",
+      "properties": {
+        "session_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "session_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The session's lifecycle status; its values are `assessment_session.STATUS_VALUES`."
+        },
+        "plan_binding": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:assessment-session:v1#/$defs/plan_binding"
+        }
+      },
+      "required": [
+        "session_id",
+        "session_version",
+        "status",
+        "plan_binding"
+      ],
+      "unevaluatedProperties": false
+    },
+    "sut": {
+      "type": "object",
+      "description": "The system under test. `name`, `version` and `vendor` come from the bound plan's `sut_identity`, and are `null` where it does not state them: a plan built before that field existed, or a profile that leaves vendor or version empty.",
+      "properties": {
+        "profile_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "name": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/non_empty_string"
+            }
+          ]
+        },
+        "version": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/non_empty_string"
+            }
+          ]
+        },
+        "vendor": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/non_empty_string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "profile_id",
+        "name",
+        "version",
+        "vendor"
+      ],
+      "unevaluatedProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "description": "The frozen plan the session is bound to.",
+      "properties": {
+        "scope_ref": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:assessment-plan:v1#/$defs/scope_ref"
+        },
+        "reference_ref": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:assessment-plan:v1#/$defs/reference_ref"
+        },
+        "test_cases": {
+          "type": "array",
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:assessment-plan:v1#/$defs/test_case_entry"
+          },
+          "description": "The bound plan's test cases, whole and in plan order."
+        },
+        "comparability": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "`{test case id: whether the architecture oracle can compare a trial of it}`. A case with no entry is one the question was not answered for, which is not the same as `false`."
+        },
+        "assessability_findings": {
+          "type": "array",
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:finding:v1"
+          },
+          "description": "The findings the planner made, before any trial."
+        },
+        "coverage_gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:assessment-plan:v1#/$defs/coverage_gap"
+          },
+          "description": "What the plan does not test, and why."
+        }
+      },
+      "required": [
+        "scope_ref",
+        "reference_ref",
+        "test_cases",
+        "comparability",
+        "assessability_findings",
+        "coverage_gaps"
+      ],
+      "unevaluatedProperties": false
+    },
+    "input_checkpoint": {
+      "type": "object",
+      "properties": {
+        "record": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:input-checkpoint-record:v1",
+          "description": "The current inventory, whole: one entry per selected reference fact."
+        },
+        "consequences": {
+          "$ref": "#/$defs/consequences"
+        }
+      },
+      "required": [
+        "record",
+        "consequences"
+      ],
+      "unevaluatedProperties": false
+    },
+    "consequences": {
+      "type": "object",
+      "description": "`input_checkpoint.Consequences`: the five groups partition `record.facts`, and a status is `null` where the methodology derives none, never an implied `Pass`.",
+      "properties": {
+        "exact": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "accepted_lossy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "uninspectable": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "unrecorded": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "preparation_status": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/test_status"
+            }
+          ]
+        },
+        "dependent_tests_status": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/test_status"
+            }
+          ]
+        }
+      },
+      "required": [
+        "exact",
+        "accepted_lossy",
+        "missing",
+        "uninspectable",
+        "unrecorded",
+        "preparation_status",
+        "dependent_tests_status"
+      ],
+      "unevaluatedProperties": false
+    },
+    "admissibility": {
+      "type": "object",
+      "properties": {
+        "admissible": {
+          "type": "boolean"
+        },
+        "authority": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/evidence_strength"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/code"
+          }
+        }
+      },
+      "required": [
+        "admissible",
+        "authority",
+        "reasons"
+      ],
+      "unevaluatedProperties": false
+    },
+    "evidence_item": {
+      "type": "object",
+      "description": "One evidence intake, as `evidence_service._intake_summary` reports it.",
+      "properties": {
+        "intake_id": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1#/$defs/intake_ref"
+        },
+        "kind": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/evidence_kind"
+        },
+        "source": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/evidence_source"
+        },
+        "completeness": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/evidence_completeness"
+            }
+          ]
+        },
+        "locator": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "hash": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "collected_by": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "collected_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "object": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The tracked object holding the evidence bytes."
+        },
+        "binding": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1#/$defs/binding"
+        },
+        "recorded_by": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "supersedes": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1#/$defs/intake_ref"
+            }
+          ]
+        },
+        "superseded_by": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1#/$defs/intake_ref"
+            }
+          ]
+        },
+        "admissibility": {
+          "$ref": "#/$defs/admissibility",
+          "description": "Derived on the read. Under a checkpoint it is derived against that checkpoint's trial, and in `evidence_index` against the item's own binding, so one item may carry two answers."
+        }
+      },
+      "required": [
+        "intake_id",
+        "kind",
+        "source",
+        "completeness",
+        "locator",
+        "hash",
+        "collected_by",
+        "collected_at",
+        "object",
+        "binding",
+        "recorded_by",
+        "recorded_at",
+        "supersedes",
+        "superseded_by",
+        "admissibility"
+      ],
+      "unevaluatedProperties": false
+    },
+    "precedence": {
+      "type": "object",
+      "description": "Which evidence the claim rests on, as `admissibility.Precedence` states it.",
+      "properties": {
+        "governing": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1#/$defs/intake_ref"
+            }
+          ]
+        },
+        "corroborating": {
+          "type": "array",
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1#/$defs/intake_ref"
+          }
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1#/$defs/intake_ref"
+          }
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/intake_pair"
+          }
+        }
+      },
+      "required": [
+        "governing",
+        "corroborating",
+        "excluded",
+        "unresolved"
+      ],
+      "unevaluatedProperties": false
+    },
+    "intake_pair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1#/$defs/intake_ref"
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "description": "One control-point outcome, as `checkpoint_view_service._checkpoint_summary` reports it, with its evidence.",
+      "properties": {
+        "checkpoint_record_id": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:checkpoint-record:v1#/$defs/checkpoint_ref"
+        },
+        "trial_ref": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "control_point_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "control_point": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "claim_type": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/claim_type"
+        },
+        "status": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/test_status"
+        },
+        "performed_by": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "review": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:operator-checkpoint:v1#/$defs/review"
+            }
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recorded_by": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1#/$defs/intake_ref"
+          }
+        },
+        "resolution_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:checkpoint-record:v1#/$defs/resolution_ref"
+          }
+        },
+        "subject_artifact_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sha256_digest"
+            }
+          ]
+        },
+        "supersedes": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:checkpoint-record:v1#/$defs/checkpoint_ref"
+            }
+          ]
+        },
+        "superseded_by": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:checkpoint-record:v1#/$defs/checkpoint_ref"
+            }
+          ]
+        },
+        "precedence": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/precedence"
+            }
+          ],
+          "description": "Over exactly the evidence the record cites; `null` when it could not be derived."
+        },
+        "current_precedence": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/precedence"
+            }
+          ],
+          "description": "Over the evidence that bears on the record now; `null` when it could not be derived."
+        },
+        "conflict_after_record": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/intake_pair"
+          },
+          "description": "The conflicts that arrived after the record was made. Empty beside a `null` precedence means not derived, not clean."
+        },
+        "status_unsupported": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          },
+          "description": "Why the recorded status no longer stands. Empty beside a `null` precedence means not derived, not supported."
+        },
+        "contradicted_after_record": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/issue"
+              }
+            }
+          ],
+          "description": "What the trial's current comparison says against this `Pass`; `[]` when nothing does, and `null` when it could not be derived, which is not clean."
+        },
+        "evidence": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/evidence_item"
+                  }
+                ]
+              }
+            }
+          ],
+          "description": "The cited items; a `null` entry is one that could not be read."
+        }
+      },
+      "required": [
+        "checkpoint_record_id",
+        "trial_ref",
+        "control_point_index",
+        "control_point",
+        "claim_type",
+        "status",
+        "performed_by",
+        "review",
+        "note",
+        "recorded_by",
+        "recorded_at",
+        "evidence_refs",
+        "resolution_refs",
+        "subject_artifact_digest",
+        "supersedes",
+        "superseded_by",
+        "precedence",
+        "current_precedence",
+        "conflict_after_record",
+        "status_unsupported",
+        "contradicted_after_record",
+        "evidence"
+      ],
+      "unevaluatedProperties": false
+    },
+    "mapped_finding": {
+      "type": "object",
+      "description": "The comparator's own entry with the criteria and gates it bears on. Both lists are always stated, and may be empty.",
+      "properties": {
+        "kind": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/architecture_finding_kind"
+        },
+        "finding": {
+          "allOf": [
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:finding:v1"
+            }
+          ],
+          "required": [
+            "criterion_refs",
+            "gate_refs"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "finding"
+      ],
+      "unevaluatedProperties": false
+    },
+    "finding_ids": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/non_empty_string"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/non_empty_string"
+        }
+      }
+    },
+    "mapped": {
+      "type": "object",
+      "description": "`finding_mapping.map_result` over the recorded result, as `comparison_service._mapped` projects it. A finding without an id is named by its position, `results[<index>]`.",
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mapped_finding"
+          },
+          "description": "Every finding of the result, in emission order."
+        },
+        "unattributed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "description": "The findings that reach no criterion of the test case."
+        },
+        "by_criterion": {
+          "$ref": "#/$defs/finding_ids",
+          "description": "`{criterion id: the findings that reach it}`."
+        },
+        "artifact_findings": {
+          "$ref": "#/$defs/finding_ids",
+          "description": "The part of `by_criterion` that counts against the artifact."
+        },
+        "assessability_findings": {
+          "$ref": "#/$defs/finding_ids",
+          "description": "The part of `by_criterion` that limits what can be concluded."
+        },
+        "validation_blocked": {
+          "type": "boolean",
+          "description": "Whether the export's official-schema validation did not run."
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mapping_issue"
+          },
+          "description": "What the mapper could not read. While this is non-empty the mapping is incomplete, and nothing follows from a finding's absence."
+        }
+      },
+      "required": [
+        "findings",
+        "unattributed",
+        "by_criterion",
+        "artifact_findings",
+        "assessability_findings",
+        "validation_blocked",
+        "issues"
+      ],
+      "unevaluatedProperties": false
+    },
+    "comparison": {
+      "type": "object",
+      "description": "One run of the architecture oracle, as `comparison_service.comparison_summaries` reports it.",
+      "properties": {
+        "comparison_id": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:comparison-record:v1#/$defs/comparison_ref"
+        },
+        "trial_ref": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "test_case_ref": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "capability_id": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:comparison-record:v1#/properties/capability_id"
+        },
+        "contract_ref": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:comparison-record:v1#/$defs/contract_ref"
+        },
+        "policy": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:comparison-record:v1#/$defs/policy"
+        },
+        "evidence_refs": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:comparison-record:v1#/$defs/evidence_refs"
+        },
+        "performed_by": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "recorded_by": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/non_empty_string"
+            }
+          ]
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "supersedes": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:comparison-record:v1#/$defs/comparison_ref"
+            }
+          ]
+        },
+        "superseded_by": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:comparison-record:v1#/$defs/comparison_ref"
+            }
+          ]
+        },
+        "inputs": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:architecture-comparison-result:v1#/$defs/inputs",
+          "description": "The digests the result states for what it consumed."
+        },
+        "mapped": {
+          "$ref": "#/$defs/mapped"
+        }
+      },
+      "required": [
+        "comparison_id",
+        "trial_ref",
+        "test_case_ref",
+        "capability_id",
+        "contract_ref",
+        "policy",
+        "evidence_refs",
+        "performed_by",
+        "recorded_by",
+        "recorded_at",
+        "supersedes",
+        "superseded_by",
+        "inputs",
+        "mapped"
+      ],
+      "unevaluatedProperties": false
+    },
+    "gate": {
+      "type": "object",
+      "description": "What the records say one gate did: `verdicts.GateStatus`, with the catalog's title.",
+      "properties": {
+        "gate_id": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/gate_id"
+        },
+        "title": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/non_empty_string"
+            }
+          ],
+          "description": "The gate catalog's title; `null` for a gate the catalog could not be read for."
+        },
+        "in_scope": {
+          "type": "boolean",
+          "description": "Whether the resolved scope owes a record of it."
+        },
+        "recorded": {
+          "type": "boolean",
+          "description": "Whether a readable, executed determination exists."
+        },
+        "triggered": {
+          "type": "boolean"
+        },
+        "unreadable": {
+          "type": "boolean",
+          "description": "Whether a record of it exists that could not be understood. True beside `recorded` when there are several."
+        },
+        "rejects": {
+          "type": "boolean"
+        },
+        "cap": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/decision_state"
+            }
+          ]
+        },
+        "criteria_links": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/non_empty_string"
+              }
+            }
+          ],
+          "description": "`null` when they could not be read."
+        },
+        "dependent_tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "description": "The test cases its records block."
+        },
+        "basis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "description": "Its gate record ids."
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reason"
+          }
+        }
+      },
+      "required": [
+        "gate_id",
+        "title",
+        "in_scope",
+        "recorded",
+        "triggered",
+        "unreadable",
+        "rejects",
+        "cap",
+        "criteria_links",
+        "dependent_tests",
+        "basis",
+        "reasons"
+      ],
+      "if": {
+        "properties": {
+          "triggered": {
+            "const": false
+          }
+        },
+        "required": [
+          "triggered"
+        ]
+      },
+      "then": {
+        "properties": {
+          "rejects": {
+            "const": false
+          },
+          "cap": {
+            "type": "null"
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "criterion": {
+      "type": "object",
+      "description": "One row of the criterion table: `verdicts.CriterionVerdict`, with what the catalog says of the criterion. The coupling rule (a verdict cannot exceed its evidence) is the `Met` condition below.",
+      "properties": {
+        "criterion_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "title": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The criteria catalog's title."
+        },
+        "hard_gate": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "The criteria catalog's flag; `null` when it states none, which the envelope reads as a hard gate."
+        },
+        "status": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/criterion_assessment_status"
+        },
+        "verdict": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/criterion_verdict"
+            }
+          ]
+        },
+        "evidence_strength": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/evidence_strength"
+            }
+          ],
+          "description": "What supports a `Met` or a `Partially met`; `null` on every other row, and on a `Partially met` nothing supports yet."
+        },
+        "basis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "description": "The ids the verdict rests on: test case, trial, checkpoint, evidence, comparison and gate record ids."
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/reason"
+          }
+        }
+      },
+      "required": [
+        "criterion_id",
+        "title",
+        "hard_gate",
+        "status",
+        "verdict",
+        "evidence_strength",
+        "basis",
+        "reasons"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not-applicable"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verdict": {
+                "const": "N/A"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not-assessed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verdict": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "assessed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verdict": {
+                "type": "string",
+                "not": {
+                  "const": "N/A"
+                }
+              },
+              "basis": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "Met"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_strength": {
+                "type": "string",
+                "not": {
+                  "const": "Asserted"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "oneOf": [
+                  {
+                    "const": "Met"
+                  },
+                  {
+                    "const": "Partially met"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "else": {
+            "properties": {
+              "evidence_strength": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "unassessed_fail": {
+      "type": "object",
+      "description": "One such checkpoint: `verdicts.UnassessedFail`.",
+      "properties": {
+        "checkpoint_ref": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "What the rows' `checkpoint-failed` reason names."
+        },
+        "test_case_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "criterion_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        }
+      },
+      "required": [
+        "checkpoint_ref",
+        "test_case_id",
+        "criterion_ids"
+      ],
+      "unevaluatedProperties": false
+    },
+    "envelope": {
+      "type": "object",
+      "description": "What the gates and the hard-gate criteria force: `verdicts.Envelope`.",
+      "properties": {
+        "value": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/assessment_envelope"
+        },
+        "cap": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/decision_state"
+            }
+          ],
+          "description": "Stated whatever the value, because a gate may reject and cap."
+        },
+        "basis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reason"
+          }
+        }
+      },
+      "required": [
+        "value",
+        "cap",
+        "basis",
+        "reasons"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "value": {
+                "const": "capped"
+              }
+            },
+            "required": [
+              "value"
+            ]
+          },
+          "then": {
+            "properties": {
+              "cap": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "value": {
+                "const": "no-gate-effect"
+              }
+            },
+            "required": [
+              "value"
+            ]
+          },
+          "then": {
+            "properties": {
+              "cap": {
+                "type": "null"
+              },
+              "reasons": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "procedural_finding": {
+      "type": "object",
+      "description": "One input-checkpoint consequence: `verdicts.ProceduralFinding`.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/code"
+        },
+        "fact": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/non_empty_string"
+            }
+          ],
+          "description": "The reference fact; `null` when the inventory itself could not be read."
+        },
+        "status": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/test_status"
+            }
+          ],
+          "description": "What the methodology derives for the fact; `null` where it derives nothing."
+        },
+        "test_case_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "description": "The test cases that reference the fact."
+        }
+      },
+      "required": [
+        "code",
+        "fact",
+        "status",
+        "test_case_ids"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

@@ -1,0 +1,181 @@
+[project]
+name = "xavet"
+version = "0.1.0"
+description = "XAVET: X-as-Code Assessment and Verification of Engineering Toolchains; an independently owned, assurance-driven framework for assessing AI-enabled X-as-Code systems engineering toolchains, with the golden-reference EPB harness"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = [
+    "PyYAML>=6.0,<7",
+    "jsonschema>=4.18,<5",
+    "referencing>=0.36,<1",
+    "rfc3339-validator>=0.1,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4,<9",
+    "pytest-xdist>=3.8,<4",
+    "ruff>=0.17.8,<0.18",
+    "mypy>=1.19,<1.20",
+    "types-PyYAML>=6.0.12,<7",
+    "types-jsonschema>=4.26,<5",
+]
+
+# The XSD validator (M3B-1a). An **optional** extra, never a core dependency, and the choice is
+# load-bearing rather than cautious.
+#
+# The Python standard library cannot validate against XSD, so something has to be installed to do
+# it. Putting `xmlschema` in `dependencies` above would change the default install, the wheel
+# contract and CI for every user of this distribution -- including the ones who never validate an
+# ARXML -- and would remove the one environment in which the required `blocked` outcome
+# ("blocked", never a silent skip) is actually exercised. As an extra, CI has neither the schema nor
+# the validator and therefore takes the `blocked` path on every run, which is the only way that path
+# stays honest.
+#
+# `tools.assessment.arxml` must stay importable without it: `schema_source.py` resolves the import
+# closure through this project's own hardened loader rather than through the library, so the digests
+# the record pins are computed identically whether or not the extra is installed. Only task 4's
+# `schema_validation.py` imports it, and only inside the function that needs it.
+#
+# The floor is 3.3 and it is measured, not conventional: on 2.5.1 and 3.2.0 the operator's real
+# AUTOSAR R22-11 closure exceeds the library's own model-depth check, so *every* document comes back
+# `blocked` / `schema-incomplete` and the milestone's whole `valid`/`invalid` capability is silently
+# absent; on 3.3.0 and every release since, both reference documents reproduce the committed record
+# exactly. `schema_validation.MINIMUM_XMLSCHEMA_VERSION` states the same floor for the running
+# process (an older installed library is refused with a message naming it), and `test_packaging.py`
+# pins the two together so they cannot drift.
+xsd = [
+    "xmlschema>=3.3,<5",
+]
+
+[project.urls]
+Homepage = "https://xavet.tarandevich.org/"
+Repository = "https://github.com/xavet-dev/xavet"
+Issues = "https://github.com/xavet-dev/xavet/issues"
+
+# The assessor workbench CLI, installed as the `xavet` console script (M2Da). `main`
+# returns the process exit code (0 success / 1 result issue or caught
+# WorkbenchError / 2 usage error / 3 unexpected exception); the console-script
+# wrapper setuptools generates is what turns that into sys.exit(...).
+#
+# The stdio protocol server, installed as the `xavet-service` console script
+# (M2Db-1). A second *command*, not a second front end to the same one: the CLI answers one
+# invocation and exits, the service holds a session and speaks NDJSON frames of
+# the xavet/1 contract on stdin/stdout. It returns its exit code the same way
+# (0 clean EOF / 2 usage / 3 unrecoverable fault / 128 + signum), so the
+# generated wrapper is all that stands between it and the shell. Registered
+# here rather than left to `python -m` because the client that spawns it
+# (M2Db-2) resolves an executable on PATH, not an interpreter plus a module
+# path that would pin it to one checkout.
+[project.scripts]
+xavet = "tools.assessment.workbench.cli.main:main"
+xavet-service = "tools.assessment.workbench.protocol.server:main"
+
+[tool.pytest.ini_options]
+# Test command: pytest tools/harness/tests tools/assessment/tests
+testpaths = ["tools/harness/tests", "tools/assessment/tests"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+include = ["tools/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "W", "F", "I", "B", "BLE", "C4", "PIE", "PLE", "PLW1510", "RUF", "UP"]
+ignore = [
+    "C408",                        # dict(a=1) is a readable literal in test builders
+    "RUF001", "RUF002", "RUF003",  # typographic characters in text are intentional
+    "RUF005", "RUF015",            # list building style; RUF015 changes the exception on empty input
+    "UP007", "UP045",              # Optional[X] stays while Python 3.9 is supported
+    "UP035",                       # collections.abc is outside the import roots two guards allow
+]
+
+[tool.mypy]
+python_version = "3.9"
+files = ["tools/harness", "tools/assessment"]
+exclude = ['/tests/']
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+strict_equality = true
+
+# An optional extra: the answer must not depend on whether it is installed.
+[[tool.mypy.overrides]]
+module = ["xmlschema", "xmlschema.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[build-system]
+# The first version that reads a licence expression in `[project]`.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = [
+    "tools",
+    "tools.harness",
+    "tools.harness.tests",
+    "tools.assessment",
+    "tools.assessment.arxml",
+    "tools.assessment.catalog",
+    "tools.assessment.compare",
+    "tools.assessment.tests",
+    "tools.assessment.workbench",
+    "tools.assessment.workbench.cli",
+    "tools.assessment.workbench.protocol",
+]
+
+# tools.assessment loads its catalog YAML and schema JSON at runtime via
+# package-relative paths (catalog_loader.py, resolver.py), so those data
+# files must ship inside the wheel/sdist alongside the .py files, not just
+# live in the source tree. `tools.assessment.schemas` has no __init__.py
+# (it is a plain data directory, not an importable subpackage), so its
+# contents are declared here rather than added to `packages` above.
+# Fixture YAML under tools/assessment/fixtures/ is test-only (loaded by tests
+# via source-tree-relative paths), but is shipped in the wheel anyway (Part
+# C, Task 2) so that an installed, non-editable tree still carries the
+# conformance fixtures the packaging test validates against; the exact
+# wheel-content inventory (`test_packaging.py`) is what actually catches a
+# misconfigured glob here. One file is excluded below.
+#
+# tools.assessment.workbench.protocol ships its own schemas and conformance
+# fixtures under the *protocol* $id namespace (M2Db-1). They are
+# declared here, separately from `tools.assessment`'s, on purpose: the protocol
+# is a normative *interface* contract, never a normative *assessment* artifact,
+# so it never enters `tools/assessment/schemas/` (the offline schema registry
+# `resolver.build_registry()` auto-loads) nor the assessment fixture inventory.
+# The globs are registered in the same task that adds the first protocol file,
+# not later: `test_packaging.py`'s wheel-contents check fails for any module
+# whose package is unregistered, and package-data globs are silently wrong for a
+# non-editable install until something actually reads a resource from the wheel.
+#
+# tools.assessment.arxml (M3B-1a) is registered in `packages` above in the same task that creates
+# it, not later: an unregistered package is simply absent from every
+# wheel however many modules the source tree holds, and the source-tree scan in
+# `test_m2da_acceptance_inventory.py` cannot see the difference. It declares **no package-data entry
+# of its own**, deliberately. Unlike the protocol package, its fixtures are assessment fixtures and
+# live in `tools/assessment/fixtures/arxml/`, already governed by the recursive `fixtures/**` glob
+# below; a second, narrower glob pointing at the same files would be a second statement of the same
+# rule, free to drift from it. `test_packaging.py`'s exact wheel inventory is what proves the
+# existing glob really does carry them.
+#
+# tools.assessment.compare (M3B-2a) -- the comparator core -- is registered above under the same
+# convention, in the task that creates the package rather than in a later one. It declares no
+# package-data entry of its own either: its schemas are assessment documents in
+# `tools/assessment/schemas/` and its fixtures assessment fixtures in `tools/assessment/fixtures/`,
+# both already governed by the globs below, and the reference-specific join configuration it reads
+# is *reference* material under `reference/epb/`, which is deliberately not distribution content at
+# all. `test_packaging.py` asserts the built wheel's `compare/` members are **exactly** the declared
+# ones -- an exact per-package assertion rather than the subset the required-module check performs,
+# since a subset check cannot tell a shipped package from an unregistered one whose modules simply
+# never appear.
+[tool.setuptools.package-data]
+"tools.assessment.catalog" = ["*.yaml"]
+"tools.assessment" = ["schemas/*.json", "fixtures/**"]
+"tools.assessment.workbench.protocol" = ["schemas/*.json", "fixtures/**"]
+
+# Made from AUTOSAR material, so no package hands it out; only tests read it. A user builds it with
+# `python -m tools.harness.source --build`.
+[tool.setuptools.exclude-package-data]
+"tools.assessment" = ["fixtures/arxml/epb/known-good-export.arxml*"]

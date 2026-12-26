@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored candidate fixture (M3B-1b task 4). Not an AUTOSAR artifact and not
+  derived from one: every byte of it was written for this repository, against the element names
+  and content models AUTOSAR R22-11 publishes, and checked against that schema before it was
+  committed.
+
+  The **port and connector shapes the reference never writes**, which is exactly why they need a
+  fixture: a reader tested only against documents this project authored would model them by
+  accident or not at all, and nothing would say which.
+
+    * a `PR-PORT-PROTOTYPE` naming its interface with `PROVIDED-REQUIRED-INTERFACE-TREF`. AUTOSAR
+      gives one relationship four element names, and a reader that knew only the two the reference
+      uses would read this port as a port with no interface at all. Its direction is `PR`, which is
+      the document's own word for "both".
+    * a `PORT-PROTOTYPE-BLUEPRINT` naming its interface with `INTERFACE-REF` - a class *beside*
+      `PortPrototype` rather than a subtype of it, which is why the collection rule names it on its
+      own. It says nothing about direction, so its `direction` is `null` rather than a guess: an
+      invented `P` here would be this reader stating something the document does not.
+    * an `ASSEMBLY-SW-CONNECTOR` carrying a `MAPPING-REF` beside its two `*-IREF` ends. R22-11
+      declares it on `SwConnector` itself, so every connector may carry one - and it is **not** an
+      endpoint. A reader that read every `*-REF` child as an end would invent a third end this
+      connector does not have, which is why `ENDPOINT_SUFFIXES` is `-IREF`/`-PORT-REF` rather than
+      "every reference".
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Variants</SHORT-NAME>
+      <ELEMENTS>
+        <COMPOSITION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Rig</SHORT-NAME>
+          <PORTS>
+            <PR-PORT-PROTOTYPE>
+              <SHORT-NAME>Duplex</SHORT-NAME>
+              <PROVIDED-REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Variants/Duplexed</PROVIDED-REQUIRED-INTERFACE-TREF>
+            </PR-PORT-PROTOTYPE>
+          </PORTS>
+          <COMPONENTS>
+            <SW-COMPONENT-PROTOTYPE>
+              <SHORT-NAME>Instance</SHORT-NAME>
+              <TYPE-TREF DEST="APPLICATION-SW-COMPONENT-TYPE">/Variants/Unit</TYPE-TREF>
+            </SW-COMPONENT-PROTOTYPE>
+          </COMPONENTS>
+          <CONNECTORS>
+            <ASSEMBLY-SW-CONNECTOR>
+              <SHORT-NAME>Loopback</SHORT-NAME>
+              <MAPPING-REF DEST="PORT-INTERFACE-MAPPING">/Variants/DuplexMapping</MAPPING-REF>
+              <PROVIDER-IREF>
+                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Variants/Rig/Instance</CONTEXT-COMPONENT-REF>
+                <TARGET-P-PORT-REF DEST="P-PORT-PROTOTYPE">/Variants/Unit/Out</TARGET-P-PORT-REF>
+              </PROVIDER-IREF>
+              <REQUESTER-IREF>
+                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/Variants/Rig/Instance</CONTEXT-COMPONENT-REF>
+                <TARGET-R-PORT-REF DEST="R-PORT-PROTOTYPE">/Variants/Unit/In</TARGET-R-PORT-REF>
+              </REQUESTER-IREF>
+            </ASSEMBLY-SW-CONNECTOR>
+          </CONNECTORS>
+        </COMPOSITION-SW-COMPONENT-TYPE>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Unit</SHORT-NAME>
+          <PORTS>
+            <P-PORT-PROTOTYPE>
+              <SHORT-NAME>Out</SHORT-NAME>
+              <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Variants/Duplexed</PROVIDED-INTERFACE-TREF>
+            </P-PORT-PROTOTYPE>
+            <R-PORT-PROTOTYPE>
+              <SHORT-NAME>In</SHORT-NAME>
+              <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Variants/Duplexed</REQUIRED-INTERFACE-TREF>
+            </R-PORT-PROTOTYPE>
+          </PORTS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <PORT-PROTOTYPE-BLUEPRINT>
+          <SHORT-NAME>DuplexBlueprint</SHORT-NAME>
+          <INTERFACE-REF DEST="SENDER-RECEIVER-INTERFACE">/Variants/Duplexed</INTERFACE-REF>
+        </PORT-PROTOTYPE-BLUEPRINT>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>Duplexed</SHORT-NAME>
+          <IS-SERVICE>false</IS-SERVICE>
+          <DATA-ELEMENTS>
+            <VARIABLE-DATA-PROTOTYPE>
+              <SHORT-NAME>Word</SHORT-NAME>
+              <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Variants/WordType</TYPE-TREF>
+            </VARIABLE-DATA-PROTOTYPE>
+          </DATA-ELEMENTS>
+        </SENDER-RECEIVER-INTERFACE>
+        <APPLICATION-PRIMITIVE-DATA-TYPE>
+          <SHORT-NAME>WordType</SHORT-NAME>
+          <CATEGORY>VALUE</CATEGORY>
+        </APPLICATION-PRIMITIVE-DATA-TYPE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

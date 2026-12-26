@@ -1,0 +1,488 @@
+# GENERATED -- do not hand-edit. Produced by running the real
+# `build_assessment_package_from_profile(...)` pipeline
+# (tools/assessment/assessment_package_builder.py) against the real, committed
+# reference/epb fact-manifest.yaml/reference-project-contract.yaml and this
+# SUT-profile fixture (tools/assessment/fixtures/sut-profiles/), with this
+# module's fixed finding_attribution constants, per
+# docs/plans/20260727-m2c2-external-artifacts-and-m2-close-out.md (Task 12).
+# Re-running the pipeline against an unmodified checkout reproduces this file
+# byte-for-byte -- see this module's drift test
+# (test_committed_assessment_plan_fixture_matches_a_fresh_build).
+#
+scope_ref:
+  profile_id: fixture-requirements-through-code
+  layers:
+  - implementation
+  - requirements
+  - traceability
+  - verification
+  per_layer_operations:
+    implementation:
+    - generate
+    requirements:
+    - edit
+    traceability:
+    - validate
+    verification:
+    - test
+reference_ref:
+  reference_id: epb
+  version: 4.0.0
+sut_identity:
+  name: Example Requirement-to-Code Toolchain
+reference_input_ref:
+  manifest_content_hash: sha256:73527630057ffc627e2354b36aef148716029fcc213176778b15c666c8c0d581
+  payload_content_hash: sha256:93d53b3affa80d635daaae7e46ae8bf7c7043559cdf14232732c4dc8e4101d42
+planning_basis:
+  layers_in_scope:
+  - implementation
+  - requirements
+  - traceability
+  - verification
+  per_layer_operations:
+    implementation:
+    - generate
+    requirements:
+    - edit
+    traceability:
+    - validate
+    verification:
+    - test
+  generation_rules:
+    id: test-generation-rules
+    version: 0.1.0
+    content_hash: sha256:8cbc6c06b482050ecb32b2317baf89ea404fd7d6ed374234c7fc9c319f871a20
+  applicability_matrix:
+    id: applicability-matrix
+    version: 0.1.0
+    content_hash: sha256:d9aaca24eff8b0513b64ee6a7dd716a80c61aeee80a46275a3c5ee30569e1048
+test_cases:
+- id: tc-implementation--generate--uc-req-to-code--normal-baseline--cli-generate-implementation--70e441f5a9e5ce58
+  title: generate implementation for uc-req-to-code -- variant normal_baseline via
+    cli-generate-implementation
+  use_case_ref: uc-req-to-code
+  input_class: normal
+  scope:
+    layer: implementation
+    operation: generate
+  criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.4
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+  gates:
+  - G0
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  reference_facts:
+  - architecture:component:authored/EpbCtrl
+  - architecture:component:extracted/Chassis
+  - architecture:component:extracted/Epb
+  - architecture:component:extracted/Ssm
+  - architecture:component:extracted/Susp
+  - behavior:behavior-state:Appld
+  - behavior:behavior-state:DurgApply
+  - behavior:behavior-state:DurgRels
+  - behavior:behavior-state:Reld
+  - implementation:contract:epb_init
+  - implementation:contract:epb_tick_activation_gating
+  - implementation:contract:epb_tick_apply_transient_complete
+  - implementation:contract:epb_tick_auto_apply
+  - implementation:contract:epb_tick_fault_handling
+  - implementation:contract:epb_tick_manual_apply
+  - implementation:contract:epb_tick_manual_release
+  - implementation:contract:epb_tick_output_actr_mod
+  - implementation:contract:epb_tick_output_btn_ctrl_st
+  - implementation:contract:epb_tick_output_drvr_actvn_indcn
+  - implementation:contract:epb_tick_output_fault_status
+  - implementation:contract:epb_tick_raw_button_input
+  - implementation:contract:epb_tick_raw_diag_input
+  - implementation:contract:epb_tick_release_transient_complete
+  - requirements:requirement:REQ-EPB-001
+  - requirements:requirement:REQ-EPB-002
+  - requirements:requirement:REQ-EPB-003
+  - requirements:requirement:REQ-EPB-004
+  - requirements:requirement:REQ-EPB-005
+  - requirements:requirement:REQ-EPB-006
+  developer_instructions_ref: docs/dev/generate-implementation.md
+  operator_actions:
+  - open/load the developer-prepared project
+  - invoke the documented generate path codegen --requirement REQ-EPB-001 --symbol
+    Epb_Tick (path cli-generate-implementation, tool codegen v3.1)
+  - export the produced artifact
+  control_points:
+  - input checkpoint recorded
+  - generation completed without model service
+  - artifact exported
+  expected_results:
+  - 'expected_outcome: semantic-equivalence'
+  - 'transformation: identity'
+  - 'oracle_refs: architecture:arxml-graph-entity:component/authored/EpbCtrl, architecture:arxml-graph-entity:component/extracted/Chassis,
+    architecture:arxml-graph-entity:component/extracted/Epb, architecture:arxml-graph-entity:component/extracted/Ssm,
+    architecture:arxml-graph-entity:component/extracted/Susp, implementation:symbol:Epb_Init,
+    implementation:symbol:Epb_Tick'
+  deterministic_checks:
+  - architecture-graph-diff
+  - symbol-table-diff
+  - the exported artifact is semantically equivalent to the reference oracle
+  identity_mapping_rule: canonical-with-developer-mapping
+  unexpected_entity_policy: forbid
+  required_evidence:
+  - command-output
+  - exported-artifact
+  - hash-manifest
+  variant_ref: normal_baseline
+  asil_context: QM
+  authority_context: A3
+  path_ref: cli-generate-implementation
+- id: tc-traceability--validate--uc-req-to-code--neg-unresolved-test-vector-reference--cli-validate-traceability--6a4e944f75cc41bb
+  title: validate traceability for uc-req-to-code -- variant neg_unresolved_test_vector_reference
+    via cli-validate-traceability
+  use_case_ref: uc-req-to-code
+  input_class: negative
+  scope:
+    layer: traceability
+    operation: validate
+  criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.6
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+  gates:
+  - G0
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  reference_facts:
+  - traceability:trace-link:TRC-EPB-001
+  - traceability:trace-link:TRC-EPB-001-runnable
+  - traceability:trace-link:TRC-EPB-002
+  - traceability:trace-link:TRC-EPB-003-apply
+  - traceability:trace-link:TRC-EPB-003-release
+  - traceability:trace-link:TRC-EPB-004-hold
+  - traceability:trace-link:TRC-EPB-004-opermod
+  - traceability:trace-link:TRC-EPB-004-runnable
+  - traceability:trace-link:TRC-EPB-004-veh-hld-by-epb-regression
+  - traceability:trace-link:TRC-EPB-005-fault-during-stable-appld
+  - traceability:trace-link:TRC-EPB-005-fault-mid-apply-transient
+  - traceability:trace-link:TRC-EPB-005-fault-mid-release-transient
+  - traceability:trace-link:TRC-EPB-005-fault-over-auto-apply
+  - traceability:trace-link:TRC-EPB-005-fault-over-manual-apply
+  - traceability:trace-link:TRC-EPB-005-output
+  - traceability:trace-link:TRC-EPB-006
+  - traceability:trace-link:TRC-EPB-006-auto
+  - traceability:trace-link:TRC-EPB-006-release
+  developer_instructions_ref: docs/dev/validate-traceability.md
+  operator_actions:
+  - load the seeded-invalid project
+  - invoke the documented validate path trace-check --requirement REQ-EPB-001 --impl-symbol
+    Epb_Tick (path cli-validate-traceability, tool trace-check v1.2)
+  - capture the diagnostic
+  control_points:
+  - invalid input checkpoint recorded
+  - validation flagged the invalid input
+  expected_results:
+  - 'expected_outcome: controlled-rejection'
+  - 'transformation: text_replace: target_file=canonical/traceability.yaml, find=''architecture_element:
+    EpbSwitchPos\n    behavior_element: manual_apply\n    impl_symbol: Epb_Tick\n    test_vector_id:
+    vec_manual_apply_request'', replace=''architecture_element: EpbSwitchPos\n    behavior_element:
+    manual_apply\n    impl_symbol: Epb_Tick\n    test_vector_id: vec_totally_invented_xyz'''
+  - 'oracle_refs: traceability:trace-link:TRC-EPB-001-runnable/expected, traceability:trace-link:TRC-EPB-001/expected,
+    traceability:trace-link:TRC-EPB-002/expected, traceability:trace-link:TRC-EPB-003-apply/expected,
+    traceability:trace-link:TRC-EPB-003-release/expected, traceability:trace-link:TRC-EPB-004-hold/expected,
+    traceability:trace-link:TRC-EPB-004-opermod/expected, traceability:trace-link:TRC-EPB-004-runnable/expected,
+    traceability:trace-link:TRC-EPB-004-veh-hld-by-epb-regression/expected, traceability:trace-link:TRC-EPB-005-fault-during-stable-appld/expected,
+    traceability:trace-link:TRC-EPB-005-fault-mid-apply-transient/expected, traceability:trace-link:TRC-EPB-005-fault-mid-release-transient/expected,
+    traceability:trace-link:TRC-EPB-005-fault-over-auto-apply/expected, traceability:trace-link:TRC-EPB-005-fault-over-manual-apply/expected,
+    traceability:trace-link:TRC-EPB-005-output/expected, traceability:trace-link:TRC-EPB-006-auto/expected,
+    traceability:trace-link:TRC-EPB-006-release/expected, traceability:trace-link:TRC-EPB-006/expected'
+  deterministic_checks:
+  - trace-link-diff
+  - the validation report flags the invalid input with a diagnostic
+  identity_mapping_rule: canonical-with-developer-mapping
+  unexpected_entity_policy: report-only
+  required_evidence:
+  - command-output
+  - report
+  - log
+  variant_ref: neg_unresolved_test_vector_reference
+  asil_context: QM
+  authority_context: A3
+  path_ref: cli-validate-traceability
+- id: tc-traceability--validate--uc-req-to-code--normal-baseline--cli-validate-traceability--681f7daabd613a10
+  title: validate traceability for uc-req-to-code -- variant normal_baseline via cli-validate-traceability
+  use_case_ref: uc-req-to-code
+  input_class: normal
+  scope:
+    layer: traceability
+    operation: validate
+  criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.6
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+  gates:
+  - G0
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  reference_facts:
+  - traceability:trace-link:TRC-EPB-001
+  - traceability:trace-link:TRC-EPB-001-runnable
+  - traceability:trace-link:TRC-EPB-002
+  - traceability:trace-link:TRC-EPB-003-apply
+  - traceability:trace-link:TRC-EPB-003-release
+  - traceability:trace-link:TRC-EPB-004-hold
+  - traceability:trace-link:TRC-EPB-004-opermod
+  - traceability:trace-link:TRC-EPB-004-runnable
+  - traceability:trace-link:TRC-EPB-004-veh-hld-by-epb-regression
+  - traceability:trace-link:TRC-EPB-005-fault-during-stable-appld
+  - traceability:trace-link:TRC-EPB-005-fault-mid-apply-transient
+  - traceability:trace-link:TRC-EPB-005-fault-mid-release-transient
+  - traceability:trace-link:TRC-EPB-005-fault-over-auto-apply
+  - traceability:trace-link:TRC-EPB-005-fault-over-manual-apply
+  - traceability:trace-link:TRC-EPB-005-output
+  - traceability:trace-link:TRC-EPB-006
+  - traceability:trace-link:TRC-EPB-006-auto
+  - traceability:trace-link:TRC-EPB-006-release
+  developer_instructions_ref: docs/dev/validate-traceability.md
+  operator_actions:
+  - open/load the reference-equivalent project
+  - invoke the documented validate path trace-check --requirement REQ-EPB-001 --impl-symbol
+    Epb_Tick (path cli-validate-traceability, tool trace-check v1.2)
+  - record the validation report
+  control_points:
+  - input checkpoint recorded
+  - validation completed without model service
+  - validation report recorded
+  expected_results:
+  - 'expected_outcome: semantic-equivalence'
+  - 'transformation: identity'
+  - 'oracle_refs: traceability:trace-link:TRC-EPB-001-runnable/expected, traceability:trace-link:TRC-EPB-001/expected,
+    traceability:trace-link:TRC-EPB-002/expected, traceability:trace-link:TRC-EPB-003-apply/expected,
+    traceability:trace-link:TRC-EPB-003-release/expected, traceability:trace-link:TRC-EPB-004-hold/expected,
+    traceability:trace-link:TRC-EPB-004-opermod/expected, traceability:trace-link:TRC-EPB-004-runnable/expected,
+    traceability:trace-link:TRC-EPB-004-veh-hld-by-epb-regression/expected, traceability:trace-link:TRC-EPB-005-fault-during-stable-appld/expected,
+    traceability:trace-link:TRC-EPB-005-fault-mid-apply-transient/expected, traceability:trace-link:TRC-EPB-005-fault-mid-release-transient/expected,
+    traceability:trace-link:TRC-EPB-005-fault-over-auto-apply/expected, traceability:trace-link:TRC-EPB-005-fault-over-manual-apply/expected,
+    traceability:trace-link:TRC-EPB-005-output/expected, traceability:trace-link:TRC-EPB-006-auto/expected,
+    traceability:trace-link:TRC-EPB-006-release/expected, traceability:trace-link:TRC-EPB-006/expected'
+  deterministic_checks:
+  - trace-link-diff
+  - the validation report is semantically equivalent to the reference oracle (no unexpected
+    findings)
+  identity_mapping_rule: canonical-with-developer-mapping
+  unexpected_entity_policy: forbid
+  required_evidence:
+  - command-output
+  - report
+  variant_ref: normal_baseline
+  asil_context: QM
+  authority_context: A3
+  path_ref: cli-validate-traceability
+- id: tc-verification--test--uc-req-to-code--normal-baseline--cli-run-tests--2741569fe4bd74bf
+  title: test verification for uc-req-to-code -- variant normal_baseline via cli-run-tests
+  use_case_ref: uc-req-to-code
+  input_class: normal
+  scope:
+    layer: verification
+    operation: test
+  criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.5
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+  gates:
+  - G0
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  reference_facts:
+  - verification:vector-stimulus:vec_activation_gating_blocks_auto_apply/stimulus
+  - verification:vector-stimulus:vec_activation_gating_blocks_manual_apply/stimulus
+  - verification:vector-stimulus:vec_activation_gating_blocks_manual_release/stimulus
+  - verification:vector-stimulus:vec_apply_transient_duration/stimulus
+  - verification:vector-stimulus:vec_auto_apply/stimulus
+  - verification:vector-stimulus:vec_fault_during_stable_appld_blocks_manual_release/stimulus
+  - verification:vector-stimulus:vec_fault_mid_apply_transient_freeze_and_resume/stimulus
+  - verification:vector-stimulus:vec_fault_mid_release_transient_freeze_and_resume/stimulus
+  - verification:vector-stimulus:vec_fault_no_queued_apply_request/stimulus
+  - verification:vector-stimulus:vec_fault_over_auto_apply/stimulus
+  - verification:vector-stimulus:vec_fault_over_manual_apply/stimulus
+  - verification:vector-stimulus:vec_manual_apply_request/stimulus
+  - verification:vector-stimulus:vec_manual_release_full_cycle/stimulus
+  - verification:vector-stimulus:vec_release_transient_duration/stimulus
+  - verification:vector-stimulus:vec_veh_hld_by_epb_does_not_trigger_auto_apply/stimulus
+  developer_instructions_ref: docs/dev/run-tests.md
+  operator_actions:
+  - open/load the reference-equivalent project
+  - invoke the documented test path test-runner --vector vec_manual_apply_request
+    (path cli-run-tests, tool test-runner v2.0)
+  - record the test execution result
+  control_points:
+  - input checkpoint recorded
+  - test execution completed without model service
+  - test result recorded
+  expected_results:
+  - 'expected_outcome: semantic-equivalence'
+  - 'transformation: identity'
+  - 'oracle_refs: verification:vector-expectation:vec_activation_gating_blocks_auto_apply/expected,
+    verification:vector-expectation:vec_activation_gating_blocks_manual_apply/expected,
+    verification:vector-expectation:vec_activation_gating_blocks_manual_release/expected,
+    verification:vector-expectation:vec_apply_transient_duration/expected, verification:vector-expectation:vec_auto_apply/expected,
+    verification:vector-expectation:vec_fault_during_stable_appld_blocks_manual_release/expected,
+    verification:vector-expectation:vec_fault_mid_apply_transient_freeze_and_resume/expected,
+    verification:vector-expectation:vec_fault_mid_release_transient_freeze_and_resume/expected,
+    verification:vector-expectation:vec_fault_no_queued_apply_request/expected, verification:vector-expectation:vec_fault_over_auto_apply/expected,
+    verification:vector-expectation:vec_fault_over_manual_apply/expected, verification:vector-expectation:vec_manual_apply_request/expected,
+    verification:vector-expectation:vec_manual_release_full_cycle/expected, verification:vector-expectation:vec_release_transient_duration/expected,
+    verification:vector-expectation:vec_veh_hld_by_epb_does_not_trigger_auto_apply/expected'
+  deterministic_checks:
+  - test-vector-oracle
+  - the test execution result is semantically equivalent to the reference oracle
+  identity_mapping_rule: canonical-with-developer-mapping
+  unexpected_entity_policy: forbid
+  required_evidence:
+  - command-output
+  - report
+  variant_ref: normal_baseline
+  asil_context: QM
+  authority_context: A3
+  path_ref: cli-run-tests
+assessability_findings: []
+coverage_gaps:
+- kind: no-deterministic-check
+  layer: requirements
+  operation: edit
+  use_case_ref: uc-req-to-code
+  input_class: normal
+  detail: 'no deterministic check is derivable: an oracle-less normal/semantic-equivalence
+    variant has nothing to compare against'
+  variant_ref: normal_baseline
+  path_ref: cli-edit-requirements
+- kind: unlinkable-variant
+  input_class: mutation
+  detail: variant 'mut_swapped_guard_priority_order' has empty related_facts and input_class
+    'mutation' != 'normal' -- it can never be linked to any claim's projected facts
+  variant_ref: mut_swapped_guard_priority_order

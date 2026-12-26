@@ -1,0 +1,72 @@
+{
+  "schema_version": "1",
+  "entities": {
+    "components": {
+      "/Pkg/A%2FB": {
+        "short_name": "A/B",
+        "kind": "APPLICATION-SW-COMPONENT-TYPE",
+        "ports": []
+      }
+    },
+    "ports": {},
+    "interfaces": {},
+    "data_types": {
+      "/Pkg/Preserved": {
+        "short_name": "Preserved",
+        "category": "line one\nline two",
+        "compu_method_key": "/Pkg/%00/Scale",
+        "unit_key": null
+      }
+    },
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [],
+  "defects": [
+    {
+      "defect": "line-break-in-value",
+      "key": "/Pkg/Preserved",
+      "field": "category",
+      "raw": "line one\nline two"
+    },
+    {
+      "defect": "mixed-content-flattened",
+      "key": "/Pkg/A%2FB",
+      "field": "short_name",
+      "raw": "A/B"
+    },
+    {
+      "defect": "qualified-tag-escaped",
+      "key": null,
+      "field": "tag",
+      "raw": "urn:vendor|weird|MARKER"
+    },
+    {
+      "defect": "reference-escaped",
+      "key": "/Pkg/Preserved",
+      "field": "compu_method_key",
+      "raw": "/Pkg//Scale"
+    },
+    {
+      "defect": "short-name-dropped",
+      "key": "/Pkg/A%2FB",
+      "field": "short_name",
+      "raw": "Second"
+    },
+    {
+      "defect": "short-name-escaped",
+      "key": "/Pkg/A%2FB",
+      "field": "short_name",
+      "raw": "A/B"
+    },
+    {
+      "defect": "value-dropped",
+      "key": "/Pkg/Preserved",
+      "field": "compu_method_key",
+      "raw": "/Pkg/Other"
+    }
+  ]
+}

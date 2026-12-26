@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:method-workspace-validate-params:v1",
+  "title": "XAVET stdio protocol params for `workspace.validate`",
+  "description": "Diagnose the workspace. **Never** writes, not even to repair what it finds -- repair is a separate, confirmed, mutating operation that arrives in M2Dc. Dispatches onto exactly one M2Da application service, `workspace.validate_workspace`, with no protocol-side reshaping.",
+  "type": "object",
+  "required": [
+    "root"
+  ],
+  "properties": {
+    "root": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The workspace root, as an absolute filesystem path. Maps one-to-one onto the service function's `root` argument and onto the CLI's `-w/--workspace`. The server resolves nothing on the client's behalf and never defaults it to a working directory, because a long-lived service process has no meaningful one."
+    }
+  },
+  "unevaluatedProperties": false
+}

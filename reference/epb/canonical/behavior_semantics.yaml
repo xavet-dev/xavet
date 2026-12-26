@@ -1,0 +1,393 @@
+# reference/epb/canonical/behavior_semantics.yaml
+#
+# v1 EPB execution semantics (Task 6 of
+# docs/plans/completed/20260718-golden-reference-epb-v1.md, reworked per
+# reference/epb/REMEDIATION_SPEC_2026-07-18.md Resolutions 2, 3, 5 --
+# remediation step 3/7 -- and further reworked per
+# reference/epb/REMEDIATION_SPEC_2026-07-19.md Corrections 1 and 4 --
+# round-2 remediation step 2/7: `fault_recovery.target_state` removed
+# entirely, and the `tick_model`/`transient_states` prose rewritten to state
+# the precise per-tick `ticks_in_state` timer rule explicitly), paired with
+# reference/epb/canonical/behavior.yaml. Structural shape is fixed by
+# reference/epb/schema/behavior_semantics.schema.json (Task 3; updated in
+# round-2 remediation step 1/7 to drop `target_state`); the semantic claims
+# here (totality, determinism, freeze-on-fault) are checked mechanically by
+# tools/harness/behavior.py.
+
+tick_model:
+  unit: "tick"
+  description: >
+    Discrete ticks (see the authored Epb_Tick runnable / Epb_Tick_TimingEvent
+    in reference/epb/arch/Epb_ConfigI_authored.arxml, period 0.01s). On each
+    tick, Epb_Tick: (1) reads the required inputs for this tick (EpbSwitchPos,
+    EpbActrDiagRaw, EpbActvn, VehHldSt, OperMod); (2) evaluates the guard
+    categories in `guard_priority` order, highest first, against the current
+    state's declared outgoing transitions; (3) performs AT MOST ONE
+    transition (the highest-priority category whose guard is true, among
+    those declared from the current state -- see `guard_priority` below for
+    the full disambiguation rule). If no declared transition's guard is true
+    this tick, the machine performs no transition, holds its current state,
+    and re-emits that state's current outputs (subject to the fault-output
+    override below) -- this is the universal, always-available fallback
+    action that makes the per-tick action total over every input combination
+    (see `guard_priority_notes.totality_note`).
+
+    Freeze-on-fault (Resolution 2) is this same universal fallback, not a
+    distinct mechanism: behavior.yaml no longer declares any `fault`-category
+    transition (see its header comment); instead, EVERY declared transition's
+    guard is required to include "EpbActrDiagRaw == Nominal" (mechanically
+    checked by tools/harness/behavior.py's check_fault_freeze_invariant).
+    Because EpbActrDiagRaw is a binary abstraction ({Nominal, Fault} -- see
+    the note under `fault_recovery` below on this not being a realistic
+    production fault-classification policy), Fault and Nominal are mutually
+    exclusive, so on any tick where EpbActrDiagRaw == Fault, EVERY
+    transition's guard is false, and the tick-model fallback above always
+    fires: the machine holds its current state -- exactly the "freeze
+    current state and transient progress" behavior Resolution 2 requires,
+    with no separate fault state, no separate fault transition, and no new
+    apply/release motion commanded.
+
+    REMEDIATION_SPEC_2026-07-19.md Correction 4 -- the precise, state-local
+    `ticks_in_state` timer rule (a prior wording of this section said
+    ticks_in_state "only" changes "at entry" and "at completion", which
+    reads as if nothing happens in between; that is imprecise -- the
+    counter is live and updates on EVERY nominal tick spent inside a
+    transient state, not just at those two moments). The exact rule:
+      1. On entering DurgApply or DurgRels: ticks_in_state = 1 (the entry
+         tick itself is tick 1, not tick 0 -- see `transient_states` below).
+      2. On EVERY SUBSEQUENT tick while the machine remains in that same
+         transient state, AND EpbActrDiagRaw == Nominal, AND
+         ticks_in_state < 3: ticks_in_state increments by 1. This is the
+         rule that actually fires on ticks 2 and 3 of a normal 4-tick
+         apply/release cycle (and would fire again on any further nominal
+         tick if the transient were ever extended past 3) -- it is not a
+         one-time or edge-triggered event, it is evaluated every tick.
+      3. While EpbActrDiagRaw == Fault: ticks_in_state does NOT increment.
+         It is frozen at whatever value it had already reached -- neither
+         advancing nor resetting -- for as long as the fault persists (see
+         `fault_recovery.policy` / the `fault_freeze` policy element in
+         behavior.yaml `policy_elements`).
+      4. At the start of the tick where ticks_in_state >= 3 is satisfied,
+         the matching transient-completion transition
+         (`apply_transient_complete` / `release_transient_complete`) fires
+         and the machine completes to its target state; that tick's
+         outputs reflect the completed target state, not the transient
+         state.
+    So ticks_in_state has a well-defined value and a well-defined per-tick
+    update rule on every single tick spent inside a transient state -- entry
+    and completion are merely the first and last ticks of that sequence, not
+    the only two ticks anything happens on.
+
+    The one thing this hold-fallback does NOT do on its own is force the
+    fault to be observable: while EpbActrDiagRaw == Fault, the emitted
+    EpbActrFltSt output is overridden to Flt regardless of which state is
+    being held, while every OTHER output (EpbActrMod, EpbBtnCtrlSt,
+    EpbDrvrActvnIndcn) continues to reflect that held state's normal
+    `state_outputs` values, unchanged -- see `state_outputs.description` and
+    `fault_recovery` below for the precise merge rule. On the tick after
+    EpbActrDiagRaw returns to Nominal, the mutual-exclusion argument above no
+    longer forces every guard false, so normal guard evaluation (auto-apply,
+    manual-request, transient-completion) resumes exactly from whatever
+    state and ticks_in_state value were frozen -- no distinct "recovery
+    transition" exists or is needed.
+
+    Test vectors (Task 10) assert the full per-tick state + output sequence,
+    not only the end state.
+
+guard_priority:
+  - fault
+  - auto-apply
+  - manual-request
+
+# Notes on `guard_priority` above (kept as a separate top-level key because
+# the schema constrains `guard_priority` itself to be exactly the 3-item
+# ordered array of category names -- see
+# reference/epb/schema/behavior_semantics.schema.json, unmodified by this
+# remediation pass). This 3-item shape is schema-mandated and is retained
+# verbatim even though, per Resolution 2, no transition in behavior.yaml uses
+# category "fault" any more (see below) -- "fault" stays in this table as the
+# documented, conceptually-highest priority tier, its priority now expressed
+# structurally as an inhibitor (see `tick_model` above) rather than as a
+# competing transition edge.
+guard_priority_notes:
+  totality_note: >
+    This ordering (fault > auto-apply > manual-request) is a total,
+    schema-mandated permutation of the 3 category names; tools/harness/
+    behavior.py's guard-totality check verifies (a) this table has exactly
+    the 3 required categories in this order; (b) every `category` referenced
+    by any transition in behavior.yaml is one of {auto-apply, manual-request,
+    transient} and, for the two that are priority tiers (auto-apply,
+    manual-request), appears in this table (a transition using a category
+    this table omits would be an undefined/unresolved priority tier -- a
+    genuine gap, detected as a failure); (c) every one of the 12 OperModSt1
+    literals is classified in `oper_mod.literals` below (an unclassified
+    literal would leave the `auto-apply` guard's truth value undefined for
+    that input value -- also a gap, detected as a failure). A separate,
+    dedicated check (check_fault_freeze_invariant, see `tick_model` above and
+    behavior.yaml's header comment) verifies the "fault" tier's totality
+    directly: no transition may declare category "fault" (it is retired as a
+    transition-edge category in v1), and every declared transition's guard
+    must textually require "EpbActrDiagRaw == Nominal", which is what makes
+    the fault tier total (it forces every other category's guard false
+    whenever EpbActrDiagRaw == Fault) without needing its own transition
+    edges. Given all of the above hold, the guard evaluation is total for
+    any reachable combination of EpbSwitchPos / EpbActrDiagRaw / EpbActvn /
+    VehHldSt / OperMod values at any state: either exactly one transition's
+    guard is true, or none is true and the tick-model's "hold current state,
+    re-emit current outputs (with the fault-output override applied if
+    EpbActrDiagRaw == Fault)" fallback applies. No input combination is left
+    with an undefined action.
+  determinism_note: >
+    In v1's concrete guards, the `auto-apply` and `manual-request` categories
+    never actually compete for the same tick from the same state: the only
+    state that declares both (Reld: `auto_apply` and `manual_apply`) guards
+    them on mutually exclusive EpbSwitchPos values (Neutral vs. ApplyPull),
+    so at most one of the two can ever be true at once -- the priority
+    ordering above is declared for schema completeness and defensive
+    documentation, not because a live tie currently exists. `transient`
+    likewise never competes with `auto-apply`/`manual-request`, because the
+    only two states that declare a `transient` transition (DurgApply,
+    DurgRels) declare no `auto-apply`/`manual-request` transition from that
+    same state (see behavior.yaml). tools/harness/behavior.py's determinism
+    check verifies mechanically, for every state, that no two of its
+    outgoing transitions share a `category` -- same-category siblings from
+    one state would be a priority-table-unresolvable ambiguity (the table
+    only orders categories, not individual transitions within a category),
+    so this is treated as a determinism defect, not merely a style issue.
+    Separately, `check_fault_freeze_invariant` verifies that the required
+    "EpbActrDiagRaw == Nominal" clause is present on every transition's
+    guard, which is what keeps the (retired-as-an-edge) `fault` tier from
+    ever competing with a real transition in the first place.
+
+transient_states:
+  - state: DurgApply
+    completion:
+      type: duration
+      ticks: 3
+      condition: "EpbActrDiagRaw == Nominal"
+    description: >
+      Resolution 5 (tick-semantics fix): on entering DurgApply,
+      ticks_in_state is set to 1 -- the entry tick itself counts as tick 1 of
+      the transient, NOT 0. REMEDIATION_SPEC_2026-07-19.md Correction 4 --
+      precise state-local timer rule (this is a live, per-tick counter, not
+      a value that only changes "at entry" and "at completion" with nothing
+      happening in between): on every subsequent tick while the machine
+      remains in DurgApply, AND EpbActrDiagRaw == Nominal, AND
+      ticks_in_state < 3, ticks_in_state increments by 1 -- concretely, this
+      is what carries the counter from 1 to 2 on tick 2, and from 2 to 3 on
+      tick 3, of a normal 4-tick apply cycle. Ticks 1, 2, and 3 (three
+      consecutive ticks total, including entry) report the transient state
+      (DurgApply) on EpbActrMod. At the START of evaluation on tick 4 --
+      i.e. once ticks_in_state >= 3 has been satisfied -- `apply_transient_
+      complete` fires and the machine completes the transition to Appld;
+      tick 4's outputs reflect the completed target state (Appld), not
+      DurgApply. `ticks: 3` here is the exact threshold
+      `apply_transient_complete`'s guard compares ticks_in_state against
+      (`ticks_in_state(DurgApply) >= transient_states.DurgApply.completion.
+      ticks`).
+      Duration = 3 ticks is a deliberately ABSTRACTED ORACLE VALUE for v1: 3
+      ticks x the 10ms Epb_Tick runnable period = 30ms is explicitly NOT a
+      claim about real EPB actuator apply-travel time (which is typically
+      much longer -- commonly several hundred milliseconds to a few seconds
+      in production EPB systems); this constant exists only to give the test
+      oracle (test_vectors.yaml, Task 10) a small, exactly-specifiable
+      number of ticks to assert against, not a physically-modeled duration.
+      Resolution 2 (freeze-on-fault): if EpbActrDiagRaw becomes Fault at any
+      point before ticks_in_state reaches 3, `apply_transient_complete`'s
+      guard is false that tick (it requires "EpbActrDiagRaw == Nominal"), so
+      the tick-model fallback holds DurgApply and FREEZES ticks_in_state at
+      exactly whatever value it had reached -- it does not reset to 1, and
+      does not continue incrementing while faulted. Once EpbActrDiagRaw
+      returns to Nominal, ticks_in_state resumes counting from that same
+      frozen value (not restarted) until it reaches 3 and the transition
+      completes as normal.
+  - state: DurgRels
+    completion:
+      type: duration
+      ticks: 3
+      condition: "EpbActrDiagRaw == Nominal"
+    description: >
+      Symmetric to DurgApply: on entering DurgRels, ticks_in_state is set to
+      1 (entry = tick 1, not 0); on every subsequent tick while the machine
+      remains in DurgRels, AND EpbActrDiagRaw == Nominal, AND
+      ticks_in_state < 3, ticks_in_state increments by 1 (this is what
+      carries the counter from 1 to 2 on tick 2, and from 2 to 3 on tick 3,
+      of a normal 4-tick release cycle -- it is a live per-tick rule, not a
+      value that only changes at entry and completion); ticks 1-3 report
+      DurgRels on EpbActrMod; at the start of tick 4 (ticks_in_state >= 3),
+      `release_transient_
+      complete` fires and the machine completes to Reld, with tick 4's
+      outputs reflecting Reld. The same 3-tick / 30ms deliberately-abstracted
+      oracle value applies (see the DurgApply description above for the
+      full rationale) -- this is NOT a claim about real EPB actuator
+      release-travel time. A fault before ticks_in_state reaches 3 holds
+      DurgRels and FREEZES ticks_in_state at its current value exactly as
+      described for DurgApply above (via `release_transient_complete`'s
+      guard requiring "EpbActrDiagRaw == Nominal") -- it does not reset to
+      1, and does not continue incrementing while faulted; it resumes
+      counting from that frozen value, not from 1, once the fault clears.
+
+oper_mod:
+  literals:
+    # "ignition-off-eligible": the concrete OperModSt1 literals that satisfy
+    # the OperMod clause of the narrowed, ESC-to-EPB hold-handoff auto-apply
+    # guard in REQ-EPB-004 (behavior.yaml `auto_apply`). A deliberately
+    # narrow choice (only the two unambiguous idle/off modes) rather than
+    # "everything that is not IgnOn/EngRunng/Crk/CrkPre" -- v1 is
+    # conservative and does not auto-apply during accessory/approval/invalid
+    # transitional modes. This wording matches REQ-EPB-004's statement in
+    # requirements.yaml verbatim ("OperMod is ignition-off-eligible (the
+    # OperModSt1 literals PrepIdle or Idle ...)").
+    PrepIdle: ignition-off-eligible
+    Idle: ignition-off-eligible
+    # "ignition-on": active-driving / running / cranking literals. REQ-EPB-004
+    # explicitly excludes these from the auto-apply condition.
+    IgnOn: ignition-on
+    EngRunng: ignition-on
+    CrkPre: ignition-on
+    Crk: ignition-on
+    # "other": transitional/accessory/invalid modes that are neither a clear
+    # ignition-off condition nor active driving; auto-apply does not fire in
+    # these (only the narrow ignition-off-eligible set above triggers it),
+    # and they are not treated as active driving either.
+    PrepIdn: other
+    IdAprvd: other
+    AcsyPost: other
+    Acsy: other
+    IgnOnPost: other
+    Invld: other
+  description: >
+    All 12 literals of the extracted OperModSt1 compu-method (see
+    reference/epb/arch/Epb_ConfigI.arxml, port OperMod) are classified above
+    -- this completeness is checked by tools/harness/behavior.py (see
+    `guard_priority_notes.totality_note`). Only "ignition-off-eligible"
+    literals satisfy the auto-apply guard in behavior.yaml
+    (`oper_mod.literals[OperMod] == "ignition-off-eligible"`); "ignition-on"
+    and "other" both fail it (they differ only for documentation clarity /
+    potential v2 use, e.g. distinguishing active driving from transitional
+    accessory modes). This classification is unchanged by Resolution 3 (the
+    resolution narrows the *other* auto-apply conditions -- switch position,
+    VehHldSt -- not this OperMod mapping); the requirement text this
+    classification must stay worded consistently with is REQ-EPB-004 in
+    requirements.yaml, which was reworded alongside this remediation pass
+    to describe the same "ESC-to-EPB hold handoff at the ignition-off
+    transition" concept using the same PrepIdle/Idle literals.
+
+fault_recovery:
+  # REMEDIATION_SPEC_2026-07-19.md Correction 1: the pre-Round-2 `target_state`
+  # field (a single BrkActrMod1 enum literal, `Appld`) has been removed
+  # entirely -- not set to `null`, which would still preserve the obsolete
+  # concept structurally. That field was a machine-readable leftover from
+  # the pre-Round-1 "any fault forces Appld" (fail-LOCKED) policy; it
+  # directly contradicted the actual v1 freeze policy below (`policy`) and
+  # gave a downstream consumer of this YAML no reason to trust the
+  # surrounding prose/comments over a structural field that said otherwise.
+  # Resolution 2's fail-FROZEN policy holds whatever state the machine was
+  # ALREADY in (Reld, DurgApply, Appld, or DurgRels) -- there is no single
+  # fixed target state common to every source state, so no field of this
+  # shape can ever be authoritative for v1. behavior_semantics.schema.json
+  # no longer requires or defines `target_state` under `fault_recovery`
+  # (Task 1 of this remediation pass); this whole `fault_recovery` block --
+  # its `outputs` sub-key (the EpbActrFltSt: Flt override) together with its
+  # `policy` sub-key (the structured freeze/resume rules) below -- is now the
+  # sole machine-readable source of fault semantics; neither sub-key alone
+  # is "sole". The actual, authoritative v1 fault-freeze behavior is fully
+  # specified by `outputs` and `policy` below, by the `tick_model`
+  # description above, and by behavior.yaml's header comment + the
+  # mechanically-checked check_fault_freeze_invariant in
+  # tools/harness/behavior.py.
+  condition: >
+    Fault entry: EpbActrDiagRaw == Fault. Per Resolution 2, this is no longer
+    modeled as its own highest-priority transition category with explicit
+    fault_from_* edges (contrast the pre-remediation version of this file);
+    it is instead a cross-cutting inhibitor embedded in every other
+    transition's guard (the required "EpbActrDiagRaw == Nominal" clause --
+    see behavior.yaml and `tick_model` above). While EpbActrDiagRaw == Fault:
+    the current BrkActrMod1 state does NOT change, whatever it was; the
+    transient tick counter (ticks_in_state) does NOT advance, including
+    mid-transient, and is not reset; no new manual_apply / manual_release /
+    auto_apply / transient-completion transition may fire from any state
+    (all of their guards are false because none can satisfy
+    "EpbActrDiagRaw == Nominal" while EpbActrDiagRaw == Fault); new
+    apply/release/auto-apply requests arriving while faulted are ignored (no
+    new transitions are initiated, and none are queued for later). This
+    deliberately does NOT attempt any emergency-apply motion and does NOT
+    assume the actuator remains commandable during a fault -- it is the most
+    conservative, most honest option: it never claims a physical position
+    that was not actually confirmed (REQ-EPB-005).
+    Recovery: when EpbActrDiagRaw transitions back to Nominal, the
+    "EpbActrDiagRaw == Nominal" clause in every guard is no longer
+    unconditionally false, so normal guard evaluation (auto-apply,
+    manual-request, transient-completion) resumes on the very next tick --
+    exactly from the state and ticks_in_state value that were frozen (a
+    paused mid-transient tick count resumes counting from where it left off,
+    it does not restart at 1) -- with no separate recovery transition of any
+    kind (REQ-EPB-005's "the EPB shall resume normal guard evaluation ... on
+    the next tick").
+    Note (unchanged by Resolution 2, kept from the pre-remediation version):
+    a binary EpbActrDiagRaw {Nominal, Fault} is an acceptable v1 test
+    abstraction but is not a realistic production fault-classification
+    policy (real actuator diagnostics typically distinguish multiple fault
+    classes/severities); this simplification is unaffected by, and
+    orthogonal to, Resolution 2's freeze policy.
+  outputs:
+    # Only EpbActrFltSt is a fixed override while faulted -- per Resolution
+    # 2 ("EpbActrFltSt = Flt is the only signal communicating trouble -- no
+    # other output implies a position was reached or lost that wasn't
+    # genuinely confirmed"), EpbActrMod / EpbBtnCtrlSt / EpbDrvrActvnIndcn
+    # are deliberately NOT listed here: while frozen, they continue to
+    # report whichever `state_outputs` entry matches the CURRENTLY HELD
+    # state (see `state_outputs.description` below for the exact per-tick
+    # merge rule: state_outputs[held_state] overridden only by
+    # EpbActrFltSt: Flt from this map).
+    EpbActrFltSt: Flt
+  policy:
+    # Structured, mechanically-checkable restatement of `condition` above,
+    # for tests/tooling that want concrete keys rather than parsing prose.
+    on_fault: freeze
+    state_change: none
+    ticks_in_state_change: none
+    new_transitions_initiated: none
+    resume_on_clear: from_frozen_state_and_tick_count
+    resets_tick_counter_on_clear: false
+
+state_outputs:
+  description: >
+    Per-tick output rules for the 4 PROVIDED/output ports, keyed by the
+    resulting BrkActrMod1 state. These values apply UNCONDITIONALLY for
+    EpbActrFltSt/EpbBtnCtrlSt/EpbDrvrActvnIndcn/EpbActrMod's non-fault-status
+    fields; the ONLY per-tick override is: when EpbActrDiagRaw == Fault this
+    tick, EpbActrFltSt is forced to Flt (overriding this table's NoFlt value
+    for whichever state is currently held/frozen), while EpbActrMod,
+    EpbBtnCtrlSt, and EpbDrvrActvnIndcn are read from this table UNCHANGED
+    for that same held state (see `fault_recovery.outputs`, which contains
+    only the EpbActrFltSt override, and `fault_recovery.policy` above). This
+    replaces the pre-remediation rule (which forced ALL 4 outputs to the
+    fault_recovery.outputs fail-locked-Appld set) per Resolution 2: no
+    output may claim a position/progress that was not actually confirmed.
+  Reld:
+    EpbActrMod: Reld
+    EpbActrFltSt: NoFlt
+    EpbBtnCtrlSt: NoReq
+    # Quoted: YAML 1.1's implicit typing resolves bare On/Off to booleans
+    # (see test_vectors.yaml, which quotes "On" for the same reason) --
+    # unquoted here, this value silently parsed as Python False rather than
+    # the DevSt4 literal string "Off", passing every check that existed
+    # before tools/harness/resolver.py's ARXML-derived enum-membership check
+    # (Task 13) started reading this field as a strict string.
+    EpbDrvrActvnIndcn: "Off"
+  DurgApply:
+    EpbActrMod: DurgApply
+    EpbActrFltSt: NoFlt
+    EpbBtnCtrlSt: ApplyReq
+    EpbDrvrActvnIndcn: "On"
+  Appld:
+    EpbActrMod: Appld
+    EpbActrFltSt: NoFlt
+    EpbBtnCtrlSt: Actvd
+    EpbDrvrActvnIndcn: "On"
+  DurgRels:
+    EpbActrMod: DurgRels
+    EpbActrFltSt: NoFlt
+    EpbBtnCtrlSt: RelsReq
+    EpbDrvrActvnIndcn: "On"

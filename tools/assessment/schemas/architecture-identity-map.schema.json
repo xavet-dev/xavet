@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:architecture-identity-map:v1",
+  "title": "XAVET Architecture Identity Map",
+  "description": "**The authored binding between a reference fact and one candidate entity** (M3B-2a). Three identifier spaces meet in a comparison and only two of them are stable: the *candidate key* comes from the SUT's own document and moves whenever that document is re-exported, the *expected key* comes from a reference document read by the same reader and moves whenever the reference is re-derived, and the `canonical_id` comes from the fact manifest and is a property of the reference **contract**. This map therefore anchors on `canonical_id` -- that is the identity a finding must cite to reach a criterion or a gate -- and binds it to a candidate key. The expected-key side is *derived* rather than authored, from the manifest and the reader, so nothing here has to be re-authored when a reference file is re-read. `entries` is an **object keyed by `canonical_id`** rather than an array of `{canonical_id, candidate_key}` items, for the reason `arxml-schema-validation-record`'s `documents` is keyed and this milestone's graph collections are: `uniqueItems` compares whole items, so two entries binding one `canonical_id` to two different candidate keys are \"unique\" by its definition and would leave a comparator silently comparing against whichever the loader happened to see last. Keyed, that ambiguity is not representable at all. The converse ambiguity -- two `canonical_id`s bound to **one** candidate key -- is not expressible in JSON Schema in any shape, since no keyword compares one member's value against another's; it is asserted procedurally by the map loader, exactly as the graph schema leaves `entities`/`duplicate_entities` disjointness to the reader's own suite. The map is **not required to be total**: an unmatched expected entity is *missing* and an unmatched candidate entity is *unexpected*, and reporting those is what the comparator exists for -- so an incomplete map is a legitimate input, never a validation failure. `reference_id`, `reference_version` and `capability_id` bind an instance to **one** contract and **one** declared oracle capability, so a map authored for one reference cannot be run against another by mistake; that the three name a contract that exists, and that every `canonical_id` here is a fact that contract's manifest carries, are cross-document checks JSON Schema cannot make and the loader does.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/schema_version" },
+    "reference_id": {
+      "description": "The `reference_id` of the reference project contract this map is authored against, matched against that contract's own field by the loader.",
+      "$ref": "#/$defs/non_empty_string"
+    },
+    "reference_version": {
+      "description": "The contract `version` this map is authored against. A map is a statement about one frozen reference: a re-versioned contract may rename, add or drop a fact, so a map carried across versions unchecked would bind identities that no longer exist.",
+      "$ref": "#/$defs/non_empty_string"
+    },
+    "capability_id": {
+      "description": "The declared oracle capability this map serves -- `architecture-graph-diff` for the comparison M3B-2a implements. Stated rather than assumed because a contract may declare several capabilities over different fact kinds, and a map is only meaningful for the one whose comparison consumes it; the loader refuses a map whose `capability_id` is not the capability being run.",
+      "$ref": "#/$defs/non_empty_string"
+    },
+    "entries": {
+      "description": "Each bound fact's `canonical_id`, mapping to the candidate key that fact's entity is expected to carry in the SUT's document. May be empty, and may bind only some of the contract's facts: unlike a validation record naming no document, which establishes nothing at all, a map binding nothing is a complete and legitimate statement -- every selected fact is then unmatched, and the comparator reports each one as missing rather than refusing to run.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/canonical_id" },
+      "additionalProperties": { "$ref": "#/$defs/candidate_key" }
+    }
+  },
+  "required": ["schema_version", "reference_id", "reference_version", "capability_id", "entries"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "schema_version": {
+      "description": "This document's own version, `const` rather than an enumeration in the vocabulary catalog: it is a property of the *schema*, not an assessment-facing term, and a second version would be a second schema file with its own `$id`.",
+      "const": "1"
+    },
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "canonical_id": {
+      "description": "A reference fact's identity, in the normative `<layer>:<fact_kind>:<local_key>` grammar (charset `[A-Za-z0-9_./>-]`, `:` forbidden inside `local_key`) that `reference-fact-manifest` states in prose and `manifest_conformance.py` enforces. Constrained here by *shape* only, and deliberately not narrowed to `architecture:arxml-graph-entity:...`: which fact kinds a map may bind follows from its `capability_id` and the contract that declares it, and a schema restating that would be this repository's knowledge of one capability written into a document meant to outlive it. The cross-field half of the grammar -- that the `<layer>` and `<fact_kind>` segments agree with the fact's own fields -- is unavailable to any schema and stays where it already lives, in `manifest_conformance.check`. A line break is refused ahead of everything else, for the reason `normalized-architecture-graph`'s `key` refuses one: Python's `re` -- the engine `jsonschema` uses -- matches `$` before a trailing newline, so an anchored pattern alone would accept an id that compares unequal to the very fact it claims to name.",
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])[A-Za-z0-9_./>-]+:[A-Za-z0-9_./>-]+:[A-Za-z0-9_./>-]+$"
+    },
+    "candidate_key": {
+      "description": "The canonical identity the bound entity carries in the candidate's normalized graph. Referenced from `normalized-architecture-graph` rather than restated: a key written here has to be the *same* string a reader produces, down to the escaping of a short name that carried a `/`, and two spellings of one identity shape would be free to drift while both remained committed.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/key"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# What a VSIX must not carry. M2Db-1 packages nothing -- `vsce` is M2Dc, and a tracked `.vsix` is
+# banned repository-wide by `tools/assessment/tests/test_m2da_acceptance_inventory.py`. The file is
+# written now, with the scaffolding it belongs to, so the packaging task inherits a considered list
+# rather than an empty default that ships the whole source tree.
+
+# Sources and build inputs: the extension runs from `out/`.
+src/**
+tsconfig.json
+.vscodeignore
+
+# Tests and their build output never reach a published extension. `out/test/**` covers the
+# Extension Host harness (`out/test/integration/`) along with everything else compiled from
+# `src/test/`; the downloaded editor beside it is excluded on its own, being neither source nor
+# build output.
+out/test/**
+out/**/*.map
+.vscode-test/**
+
+# Development-only tooling and its lockfile. Every dependency of this package is a `devDependency`
+# -- there is deliberately no runtime dependency to carry -- so the whole tree is excluded with no
+# negation to maintain.
+package-lock.json
+node_modules/**

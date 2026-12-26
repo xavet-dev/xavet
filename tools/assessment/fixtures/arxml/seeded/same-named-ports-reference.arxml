@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored seeded-comparison fixture (owner-qualified entity identity, task 5). Not
+  an AUTOSAR artifact and not derived from one: every byte of it was written for this repository,
+  against the element names and content models AUTOSAR R22-11 publishes.
+
+  The **expected side** of the second seeded family: the reference document whose contract facts
+  are declared against it, and the one the reader is run over to derive the expected projection.
+  Seven entities, one per fact:
+
+    * `Left` and `Right`, two application software components, **each** carrying
+    * a `P-PORT-PROTOTYPE` named `Out` and an `R-PORT-PROTOTYPE` named `In` - four ports under two
+      names, which is the point of this file. In AUTOSAR a `SHORT-NAME` is unique only within its
+      parent, so two components owning same-named ports is ordinary; a reference stated this way
+      is what the owner-qualified `canonical_id` (`port/authored/Left/In`, `port/authored/Right/In`)
+      and the `(collection, source, owner, short name)` join exist for;
+    * `SigIf`, the one sender-receiver interface every port binds.
+
+  Like `reference.arxml` beside it, it is deliberately **not** shaped like its candidates: its keys
+  live under `/Ref` and its packages are named and ordered differently, so a comparison that agreed
+  only because both sides spell their keys the same way would fail rather than pass.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Ref</SHORT-NAME>
+      <AR-PACKAGES>
+        <AR-PACKAGE>
+          <SHORT-NAME>Comp</SHORT-NAME>
+          <ELEMENTS>
+            <APPLICATION-SW-COMPONENT-TYPE>
+              <SHORT-NAME>Left</SHORT-NAME>
+              <PORTS>
+                <P-PORT-PROTOTYPE>
+                  <SHORT-NAME>Out</SHORT-NAME>
+                  <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Ref/Ifaces/SigIf</PROVIDED-INTERFACE-TREF>
+                </P-PORT-PROTOTYPE>
+                <R-PORT-PROTOTYPE>
+                  <SHORT-NAME>In</SHORT-NAME>
+                  <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Ref/Ifaces/SigIf</REQUIRED-INTERFACE-TREF>
+                </R-PORT-PROTOTYPE>
+              </PORTS>
+            </APPLICATION-SW-COMPONENT-TYPE>
+            <APPLICATION-SW-COMPONENT-TYPE>
+              <SHORT-NAME>Right</SHORT-NAME>
+              <PORTS>
+                <P-PORT-PROTOTYPE>
+                  <SHORT-NAME>Out</SHORT-NAME>
+                  <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Ref/Ifaces/SigIf</PROVIDED-INTERFACE-TREF>
+                </P-PORT-PROTOTYPE>
+                <R-PORT-PROTOTYPE>
+                  <SHORT-NAME>In</SHORT-NAME>
+                  <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Ref/Ifaces/SigIf</REQUIRED-INTERFACE-TREF>
+                </R-PORT-PROTOTYPE>
+              </PORTS>
+            </APPLICATION-SW-COMPONENT-TYPE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+        <AR-PACKAGE>
+          <SHORT-NAME>Ifaces</SHORT-NAME>
+          <ELEMENTS>
+            <SENDER-RECEIVER-INTERFACE>
+              <SHORT-NAME>SigIf</SHORT-NAME>
+              <IS-SERVICE>false</IS-SERVICE>
+            </SENDER-RECEIVER-INTERFACE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

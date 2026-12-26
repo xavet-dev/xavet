@@ -1,0 +1,95 @@
+{
+  "schema_version": "1",
+  "entities": {
+    "components": {
+      "/Sut/Components/EpbController": {
+        "short_name": "EpbController",
+        "kind": "APPLICATION-SW-COMPONENT-TYPE",
+        "ports": [
+          "/Sut/Components/EpbController/SwitchPos"
+        ]
+      }
+    },
+    "ports": {
+      "/Sut/Components/EpbController/SwitchPos": {
+        "short_name": "SwitchPos",
+        "direction": "R",
+        "interface_key": "/Sut/Interfaces/EpbSwitchPos",
+        "owner_key": "/Sut/Components/EpbController"
+      }
+    },
+    "interfaces": {
+      "/Sut/Interfaces/EpbSwitchPos": {
+        "short_name": "EpbSwitchPos",
+        "kind": "SENDER-RECEIVER-INTERFACE",
+        "is_service": false,
+        "data_elements": [
+          {
+            "short_name": "Value",
+            "type_key": "/Sut/DataTypes/EpbSwitchPosType"
+          }
+        ]
+      }
+    },
+    "data_types": {
+      "/Sut/DataTypes/EpbSwitchPosType": {
+        "short_name": "EpbSwitchPosType",
+        "category": "VALUE",
+        "compu_method_key": "/Sut/CompuMethods/EpbSwitchPosCompu",
+        "unit_key": null
+      }
+    },
+    "compu_methods": {
+      "/Sut/CompuMethods/EpbSwitchPosCompu": {
+        "short_name": "EpbSwitchPosCompu",
+        "category": "TEXTTABLE",
+        "enum_literals": [
+          "EPB_SWITCH_APPLY",
+          "EPB_SWITCH_NEUTRAL"
+        ]
+      }
+    },
+    "connectors": {
+      "/Sut/Compositions/EpbSystem/SwitchPosAssembly": {
+        "short_name": "SwitchPosAssembly",
+        "kind": "ASSEMBLY-SW-CONNECTOR",
+        "endpoints": [
+          {
+            "role": "PROVIDER-IREF",
+            "component_key": "/Sut/Components/EpbSensor",
+            "port_key": "/Sut/Components/EpbSensor/SwitchPosOut"
+          },
+          {
+            "role": "REQUESTER-IREF",
+            "component_key": "/Sut/Components/EpbController",
+            "port_key": "/Sut/Components/EpbController/SwitchPos"
+          }
+        ]
+      }
+    },
+    "runnables": {
+      "/Sut/Components/EpbController/InternalBehavior/EpbController_Step": {
+        "short_name": "EpbController_Step",
+        "symbol": "EpbController_Step",
+        "owner_key": "/Sut/Components/EpbController"
+      }
+    },
+    "events": {
+      "/Sut/Components/EpbController/InternalBehavior/EpbController_StepTiming": {
+        "short_name": "EpbController_StepTiming",
+        "kind": "TIMING-EVENT",
+        "runnable_key": "/Sut/Components/EpbController/InternalBehavior/EpbController_Step",
+        "period": "0.01",
+        "owner_key": "/Sut/Components/EpbController"
+      }
+    }
+  },
+  "unknown_entities": {
+    "/Sut/Interfaces/EpbSwitchPos/Value": {
+      "short_name": "Value",
+      "tag": "http://autosar.org/schema/r4.0|VARIABLE-DATA-PROTOTYPE"
+    }
+  },
+  "duplicate_entities": [],
+  "defects": []
+}

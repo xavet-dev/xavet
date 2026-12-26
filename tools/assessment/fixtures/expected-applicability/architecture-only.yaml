@@ -1,0 +1,7 @@
+# tools/assessment/fixtures/expected-applicability/architecture-only.yaml
+#
+# Expected output of `applicability.find_missing_mandatory_fields(...)` on
+# fixtures/sut-profiles/architecture-only.yaml: both claims are complete, so zero assessability
+# drafts are expected. See tests/test_sut_profile_fixtures.py for the comparison.
+
+findings: []

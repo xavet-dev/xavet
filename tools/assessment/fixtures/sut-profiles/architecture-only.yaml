@@ -1,0 +1,107 @@
+# tools/assessment/fixtures/sut-profiles/architecture-only.yaml
+#
+# Conformance fixture (Task 7): a complete, single-layer (`architecture`) profile with one use
+# case and two claimed operations, each with a single `mandatory-no-llm` path and a matching
+# `authority_map` entry. Every applicable claim is complete -- schema-valid, invariant-clean, and
+# zero assessability findings (see fixtures/expected-applicability/architecture-only.yaml). This
+# fixture is deliberately *not* G0-failing: every mandatory operation has a `mandatory-no-llm` path.
+
+profile_id: fixture-architecture-only
+
+sut_identity:
+  name: Example ARXML Architecture Tool
+
+configuration_baseline:
+  summary: Single frozen configuration baseline for this fixture; no variant handling claimed.
+
+system_boundary:
+  summary: >-
+    The tool's architecture-layer editing surface: SWCs, compositions, ports, interfaces,
+    connectors, and their ARXML serialization. No requirements/behavior/implementation/verification/
+    traceability/configuration layer is claimed by this fixture.
+
+use_cases:
+  - use_case_id: uc-arch-edit
+    title: Edit and create architecture artifacts
+    lifecycle_stage: production
+    users:
+      - architect
+    inputs:
+      - ARXML
+    outputs:
+      - ARXML
+    consequence_of_error: Incorrect composition shipped downstream to code generation.
+    target_asil: QM
+    prohibited_uses:
+      - Do not use to approve a release without independent review.
+
+authority_map:
+  - use_case_ref: uc-arch-edit
+    layer: architecture
+    operation: create
+    authority_level: A3
+  - use_case_ref: uc-arch-edit
+    layer: architecture
+    operation: edit
+    authority_level: A3
+
+ownership_map:
+  summary: SUT vendor owns the architecture layer's authoritative source; no shared ownership claimed.
+
+authoritative_sources:
+  summary: The checked-in ARXML tree is the sole authoritative source for the architecture layer.
+
+ai_model_agent_boundary:
+  summary: >-
+    No generative-model or agent service is involved in either claimed operation's mandatory-no-llm
+    path; both are deterministic CLI tools.
+
+deterministic_validators:
+  summary: The vendor's ARXML schema validator runs on every create/edit before acceptance.
+
+failure_behavior_notes:
+  summary: Both CLI tools exit non-zero and leave the working tree unchanged on any failure.
+
+evidence_log_accessibility:
+  summary: Command output and generated ARXML are retained under a per-run evidence directory.
+
+recovery_and_reproducibility:
+  summary: Every run is reproducible from the frozen configuration baseline and its inputs.
+
+identity_conventions:
+  summary: Architecture element identity is the ARXML short-name path; stable across regeneration.
+
+licenses_and_dependencies:
+  summary: Vendor-proprietary toolchain; no third-party dependency claims made by this fixture.
+
+layers:
+  - layer: architecture
+    operations:
+      - operation: create
+        applicable: true
+        mandatory: true
+        use_case_refs:
+          - uc-arch-edit
+        instructions_ref: docs/dev/create-arxml.md
+        import_export_formats:
+          - ARXML
+        unsupported_or_lossy_transformations: []
+        paths:
+          - path_id: cli-create
+            path_class: mandatory-no-llm
+            entrypoint: "arxml-gen --create --config ..."
+            tool_ref: "arxml-gen v2.3"
+      - operation: edit
+        applicable: true
+        mandatory: true
+        use_case_refs:
+          - uc-arch-edit
+        instructions_ref: docs/dev/edit-arxml.md
+        import_export_formats:
+          - ARXML
+        unsupported_or_lossy_transformations: []
+        paths:
+          - path_id: cli-edit
+            path_class: mandatory-no-llm
+            entrypoint: "arxml-edit --config ..."
+            tool_ref: "arxml-edit v1.0"

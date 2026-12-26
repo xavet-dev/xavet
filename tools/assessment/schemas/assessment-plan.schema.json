@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:assessment-plan:v1",
+  "title": "XAVET Assessment Plan",
+  "description": "The one normative, frozen external artifact contract for M2's generated assessment plan. Produced by `assessment_package_builder.build_assessment_plan`/`build_assessment_package`/`build_assessment_package_from_profile` from an internal `PlanningResult` (`assessment_planner.plan_assessment`) plus its bound developer package (M2b2's reference-input manifest/payload) -- never recomputed here. `scope_ref` mirrors `reference-input-manifest.schema.json`'s `scope_ref` shape; `reference_ref` mirrors its `rpc_ref`. `reference_input_ref` binds this plan to the exact developer-package manifest/payload it was built alongside (`manifest_content_hash`/`payload_content_hash`, both the whole-dict canonical-JSON digest, never a raw-bytes hash). `planning_basis` echoes the generation-rules/applicability-matrix catalog basis and resolved scope the internal `PlanningResult` was computed with. `test_cases[]` layers a stricter local shape onto `test-case.schema.json` requiring `variant_ref`/`path_ref` (every M2-generated test case must carry the linkage back to its generating variant/path -- M2c2 Decision #2); `assessability_findings[]` are `finding.schema.json`-shaped; `coverage_gaps[]` is a `oneOf` over the five documented gap kinds, using the same `variant_ref`/`path_ref` external naming (never `variant_id`/`path_id`, and never recovered by parsing an `id`/slug string). Deliberately carries NO plan-level wall-clock/timestamp field (byte-stability discipline) -- this restriction does not extend to `assessability_findings[].detected_at`, which is a caller-frozen attribution value, not a wall-clock read (`finding.schema.json` already requires it). This schema validates SHAPE ONLY -- the manifest/payload binding, the semantic cross-document integrity checks (id existence, catalog-hash agreement, criteria existence), and the fail-closed build behavior are `assessment_package_builder.py` invariants, never schema-level.",
+  "type": "object",
+  "properties": {
+    "scope_ref": { "$ref": "#/$defs/scope_ref" },
+    "reference_ref": { "$ref": "#/$defs/reference_ref" },
+    "sut_identity": { "$ref": "#/$defs/sut_identity" },
+    "reference_input_ref": { "$ref": "#/$defs/reference_input_ref" },
+    "planning_basis": { "$ref": "#/$defs/planning_basis" },
+    "test_cases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/test_case_entry" }
+    },
+    "assessability_findings": {
+      "type": "array",
+      "items": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:finding:v1" }
+    },
+    "coverage_gaps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/coverage_gap" }
+    }
+  },
+  "required": [
+    "scope_ref",
+    "reference_ref",
+    "reference_input_ref",
+    "planning_basis",
+    "test_cases",
+    "assessability_findings",
+    "coverage_gaps"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "scope_ref": {
+      "type": "object",
+      "description": "The resolved scope this plan was generated for -- mirrors `reference-input-manifest.schema.json`'s `scope_ref` shape exactly. Assembled directly from the already-verified `planning_basis` (never independently re-derived), so its consistency with `planning_basis.layers_in_scope`/`per_layer_operations` follows by construction.",
+      "properties": {
+        "profile_id": { "$ref": "#/$defs/non_empty_string" },
+        "layers": {
+          "type": "array",
+          "items": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" }
+        },
+        "per_layer_operations": {
+          "type": "object",
+          "propertyNames": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" }
+          },
+          "unevaluatedProperties": false
+        }
+      },
+      "required": ["profile_id", "layers", "per_layer_operations"],
+      "unevaluatedProperties": false
+    },
+    "reference_ref": {
+      "type": "object",
+      "description": "The verified identity of the Reference Project Contract this plan was generated against -- mirrors `reference-input-manifest.schema.json`'s `rpc_ref` shape.",
+      "properties": {
+        "reference_id": { "$ref": "#/$defs/non_empty_string" },
+        "version": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "required": ["reference_id", "version"],
+      "unevaluatedProperties": false
+    },
+    "sut_identity": {
+      "type": "object",
+      "description": "The SUT profile's `sut_identity` name, version and vendor, copied when the plan is built so a report can name the system from a record bound by digest. A key the profile leaves empty is omitted. Absent from a plan built before this field existed; `validate_assessment_plan_integrity` checks it against the profile when present.",
+      "properties": {
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "version": { "$ref": "#/$defs/non_empty_string" },
+        "vendor": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "required": ["name"],
+      "unevaluatedProperties": false
+    },
+    "reference_input_ref": {
+      "type": "object",
+      "description": "Binds this plan to the exact developer-package manifest/payload it was built alongside: the whole-dict canonical-JSON digest of each (never a raw-file-bytes hash), verified against the actually-supplied manifest/payload by `_verify_developer_package_binding` at build time and re-checked by `validate_assessment_plan_integrity` on standalone re-validation.",
+      "properties": {
+        "manifest_content_hash": { "$ref": "#/$defs/content_hash" },
+        "payload_content_hash": { "$ref": "#/$defs/content_hash" }
+      },
+      "required": ["manifest_content_hash", "payload_content_hash"],
+      "unevaluatedProperties": false
+    },
+    "catalog_ref": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/non_empty_string" },
+        "version": { "$ref": "#/$defs/non_empty_string" },
+        "content_hash": { "$ref": "#/$defs/content_hash" }
+      },
+      "required": ["id", "version", "content_hash"],
+      "unevaluatedProperties": false
+    },
+    "planning_basis": {
+      "type": "object",
+      "description": "Echoes the generation-rules/applicability-matrix catalog basis and resolved scope the internal `PlanningResult` was computed with (mirrors `assessment_planner.py`'s own `planning_basis` shape exactly -- verified against the freshly recomputed `resolve_scope(profile)` by `_verify_planning_result_binding` before this document is ever assembled).",
+      "properties": {
+        "layers_in_scope": {
+          "type": "array",
+          "items": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" }
+        },
+        "per_layer_operations": {
+          "type": "object",
+          "propertyNames": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" }
+          },
+          "unevaluatedProperties": false
+        },
+        "generation_rules": { "$ref": "#/$defs/catalog_ref" },
+        "applicability_matrix": { "$ref": "#/$defs/catalog_ref" }
+      },
+      "required": [
+        "layers_in_scope",
+        "per_layer_operations",
+        "generation_rules",
+        "applicability_matrix"
+      ],
+      "unevaluatedProperties": false
+    },
+    "test_case_entry": {
+      "description": "Every M2-generated test case must carry the linkage back to its generating variant/path -- `variant_ref`/`path_ref` are optional on the base `test-case.schema.json` but required here (M2c2 Decision #2). Never recovered by parsing `id`.",
+      "allOf": [{ "$ref": "tag:tarandevich.org,2026:xavet:assessment:test-case:v1" }],
+      "required": ["variant_ref", "path_ref"]
+    },
+    "coverage_gap": {
+      "description": "One of the five documented coverage-gap kinds `assessment_planner.py` produces (Context, verified exactly), using external `variant_ref`/`path_ref` naming -- never `variant_id`/`path_id`, and never recovered by parsing an `id`/slug string.",
+      "oneOf": [
+        { "$ref": "#/$defs/coverage_gap_no_reference_facts" },
+        { "$ref": "#/$defs/coverage_gap_unlinkable_variant" },
+        { "$ref": "#/$defs/coverage_gap_unsupported_input_class" },
+        { "$ref": "#/$defs/coverage_gap_unsupported_operation_class" },
+        { "$ref": "#/$defs/coverage_gap_no_deterministic_check" }
+      ]
+    },
+    "coverage_gap_no_reference_facts": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "no-reference-facts" },
+        "detail": { "$ref": "#/$defs/non_empty_string" },
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "operation": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" }
+      },
+      "required": ["kind", "detail", "layer", "operation"],
+      "unevaluatedProperties": false
+    },
+    "coverage_gap_unlinkable_variant": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "unlinkable-variant" },
+        "detail": { "$ref": "#/$defs/non_empty_string" },
+        "variant_ref": { "$ref": "#/$defs/non_empty_string" },
+        "input_class": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/input_class" }
+      },
+      "required": ["kind", "detail", "variant_ref", "input_class"],
+      "unevaluatedProperties": false
+    },
+    "coverage_gap_unsupported_input_class": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "unsupported-input-class" },
+        "detail": { "$ref": "#/$defs/non_empty_string" },
+        "variant_ref": { "$ref": "#/$defs/non_empty_string" },
+        "input_class": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/input_class" }
+      },
+      "required": ["kind", "detail", "variant_ref", "input_class"],
+      "unevaluatedProperties": false
+    },
+    "coverage_gap_unsupported_operation_class": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "unsupported-operation-class" },
+        "detail": { "$ref": "#/$defs/non_empty_string" },
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "operation": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" },
+        "use_case_ref": { "$ref": "#/$defs/non_empty_string" },
+        "variant_ref": { "$ref": "#/$defs/non_empty_string" },
+        "input_class": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/input_class" },
+        "path_ref": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "required": [
+        "kind",
+        "detail",
+        "layer",
+        "operation",
+        "use_case_ref",
+        "variant_ref",
+        "input_class",
+        "path_ref"
+      ],
+      "unevaluatedProperties": false
+    },
+    "coverage_gap_no_deterministic_check": {
+      "type": "object",
+      "properties": {
+        "kind": { "const": "no-deterministic-check" },
+        "detail": { "$ref": "#/$defs/non_empty_string" },
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "operation": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/operation" },
+        "use_case_ref": { "$ref": "#/$defs/non_empty_string" },
+        "variant_ref": { "$ref": "#/$defs/non_empty_string" },
+        "input_class": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/input_class" },
+        "path_ref": { "$ref": "#/$defs/non_empty_string" }
+      },
+      "required": [
+        "kind",
+        "detail",
+        "layer",
+        "operation",
+        "use_case_ref",
+        "variant_ref",
+        "input_class",
+        "path_ref"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

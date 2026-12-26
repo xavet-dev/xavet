@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored equivalence fixture (M3B-1b task 5). Not an AUTOSAR artifact and not
+  derived from one: every byte of it was written for this repository, against the element names
+  and content models AUTOSAR R22-11 publishes, and checked against that schema before it was
+  committed.
+
+  This is the **baseline** of the equivalence set: the one model every other document in this
+  directory expresses. Four siblings sit beside it, each differing from these bytes in exactly one
+  dimension and, its own header comment aside, in nothing else:
+
+    * `reordered.arxml`, the same elements written in a different order;
+    * `prefixed.arxml`, the same elements under `ar:` rather than under the default namespace;
+    * `respaced.arxml`, the same elements under different insignificant whitespace;
+    * `renamed-port.arxml`, the control: one port carries a different `SHORT-NAME`, which is a
+      difference in the *model*, and whose projection must therefore differ.
+
+  The first three are what "two documents differing only in element order, namespace prefix or
+  insignificant whitespace produce byte-identical semantic projections" is asserted over. The
+  fourth is what stops that assertion from being satisfiable by a projection that throws away too
+  much: an invariance proof with no counterexample beside it proves only that the function is
+  constant.
+
+  The content is chosen so that reordering has somewhere to happen at every level a document
+  nests: two packages, two elements in one of them and four in the other, two ports on the one
+  component, and two `DATA-ELEMENTS` on the one interface. A data element is identified by its
+  `SHORT-NAME` within the aggregation, exactly as a port is within a component, so permuting the
+  two is a change of layout and the reader sorts them. What is deliberately *not* permuted is the
+  one list whose order really is model: a compu method's `COMPU-SCALES` is a sequence, and which
+  literal comes first is part of what a texttable means.
+
+  Nothing here is a deliberate departure from the schema.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Sut</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Controller</SHORT-NAME>
+          <PORTS>
+            <R-PORT-PROTOTYPE>
+              <SHORT-NAME>SwitchIn</SHORT-NAME>
+              <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Common/SwitchSignal</REQUIRED-INTERFACE-TREF>
+            </R-PORT-PROTOTYPE>
+            <P-PORT-PROTOTYPE>
+              <SHORT-NAME>ClampOut</SHORT-NAME>
+              <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Common/ClampSignal</PROVIDED-INTERFACE-TREF>
+            </P-PORT-PROTOTYPE>
+          </PORTS>
+          <INTERNAL-BEHAVIORS>
+            <SWC-INTERNAL-BEHAVIOR>
+              <SHORT-NAME>ControllerBehaviour</SHORT-NAME>
+              <EVENTS>
+                <TIMING-EVENT>
+                  <SHORT-NAME>ControllerTick</SHORT-NAME>
+                  <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/Sut/Controller/ControllerBehaviour/Controller_Step</START-ON-EVENT-REF>
+                  <PERIOD>0.01</PERIOD>
+                </TIMING-EVENT>
+              </EVENTS>
+              <RUNNABLES>
+                <RUNNABLE-ENTITY>
+                  <SHORT-NAME>Controller_Step</SHORT-NAME>
+                  <SYMBOL>Controller_Step</SYMBOL>
+                </RUNNABLE-ENTITY>
+              </RUNNABLES>
+            </SWC-INTERNAL-BEHAVIOR>
+          </INTERNAL-BEHAVIORS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Monitor</SHORT-NAME>
+          <CATEGORY>APPLICATION</CATEGORY>
+        </APPLICATION-SW-COMPONENT-TYPE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+    <AR-PACKAGE>
+      <SHORT-NAME>Common</SHORT-NAME>
+      <ELEMENTS>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>SwitchSignal</SHORT-NAME>
+          <IS-SERVICE>false</IS-SERVICE>
+          <DATA-ELEMENTS>
+            <VARIABLE-DATA-PROTOTYPE>
+              <SHORT-NAME>Position</SHORT-NAME>
+              <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Common/SwitchPosType</TYPE-TREF>
+            </VARIABLE-DATA-PROTOTYPE>
+            <VARIABLE-DATA-PROTOTYPE>
+              <SHORT-NAME>Level</SHORT-NAME>
+              <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Common/SwitchPosType</TYPE-TREF>
+            </VARIABLE-DATA-PROTOTYPE>
+          </DATA-ELEMENTS>
+        </SENDER-RECEIVER-INTERFACE>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>ClampSignal</SHORT-NAME>
+          <IS-SERVICE>false</IS-SERVICE>
+          <DATA-ELEMENTS>
+            <VARIABLE-DATA-PROTOTYPE>
+              <SHORT-NAME>Torque</SHORT-NAME>
+              <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Common/SwitchPosType</TYPE-TREF>
+            </VARIABLE-DATA-PROTOTYPE>
+          </DATA-ELEMENTS>
+        </SENDER-RECEIVER-INTERFACE>
+        <APPLICATION-PRIMITIVE-DATA-TYPE>
+          <SHORT-NAME>SwitchPosType</SHORT-NAME>
+          <CATEGORY>VALUE</CATEGORY>
+          <SW-DATA-DEF-PROPS>
+            <SW-DATA-DEF-PROPS-VARIANTS>
+              <SW-DATA-DEF-PROPS-CONDITIONAL>
+                <COMPU-METHOD-REF DEST="COMPU-METHOD">/Common/SwitchPosScale</COMPU-METHOD-REF>
+              </SW-DATA-DEF-PROPS-CONDITIONAL>
+            </SW-DATA-DEF-PROPS-VARIANTS>
+          </SW-DATA-DEF-PROPS>
+        </APPLICATION-PRIMITIVE-DATA-TYPE>
+        <COMPU-METHOD>
+          <SHORT-NAME>SwitchPosScale</SHORT-NAME>
+          <CATEGORY>TEXTTABLE</CATEGORY>
+          <COMPU-INTERNAL-TO-PHYS>
+            <COMPU-SCALES>
+              <COMPU-SCALE>
+                <COMPU-CONST>
+                  <VT>Released</VT>
+                </COMPU-CONST>
+              </COMPU-SCALE>
+              <COMPU-SCALE>
+                <COMPU-CONST>
+                  <VT>Pressed</VT>
+                </COMPU-CONST>
+              </COMPU-SCALE>
+            </COMPU-SCALES>
+          </COMPU-INTERNAL-TO-PHYS>
+        </COMPU-METHOD>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

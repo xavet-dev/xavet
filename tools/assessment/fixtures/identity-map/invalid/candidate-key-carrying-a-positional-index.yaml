@@ -1,0 +1,11 @@
+# Project-authored conformance fixture (M3B-2a task 1): a candidate key written as a *structural
+# address* rather than an identity. `/Sut/Pkg[1]/EpbSwitchPos` is what `path` looks like in the
+# normalized graph, and it names no key any reader ever emits -- so the binding would silently never
+# match. Refused by the very pattern the graph schema constrains a key with, referenced rather than
+# restated, which is what keeps the two from drifting.
+schema_version: '1'
+reference_id: epb
+reference_version: 4.0.0
+capability_id: architecture-graph-diff
+entries:
+  architecture:arxml-graph-entity:port/authored/EpbCtrl/EpbSwitchPos: /Sut/Pkg[1]/EpbSwitchPos

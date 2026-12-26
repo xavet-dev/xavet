@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:participant-register:v1",
+  "title": "XAVET Participant Register",
+  "description": "The register of every participant in one assessment session (M3A-1). The participant register has to be *frozen*, and this document is the frozen thing: `session open --confirm` is the transition that freezes it, and from that point every record M3A-2 writes must attribute its `performed_by` -- and the `reviewed_by` inside its optional `review` -- to an entry here. It is built up while the session's status is `new` or `declaring`, one content-addressed object per addition, each carrying the whole register rather than a delta, so any version of it can be read and verified on its own. This schema validates SHAPE ONLY. Two properties it deliberately does not express, each for a stated reason: (1) that `participants[].id` is unique across the register -- JSON Schema's `uniqueItems` compares whole items, so two participants differing only in `name` would satisfy it while colliding on the identity every attribution resolves through, and no lexical keyword can express uniqueness of one field across an array of `$ref`ed objects; that invariant is `workbench/participant_register.py`'s `load_participant_register`, applied on every read and not merely on the write that produced the object; and (2) that the register's `session_id` is the one in `session.yaml` -- a document cannot see the manifest that tracks it, so the binding is checked by the service that loads them together. Participants themselves are `$ref`ed, never restated: `participant.schema.json` was frozen by M1 and a second spelling of a participant here would be a second place for the report template's `declared_independence` requirements to drift.",
+  "type": "object",
+  "properties": {
+    "register_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "This register's identifier, minted once when the first participant is added (prefix `reg-`) and carried forward unchanged by every later addition. It identifies the register, not the object: appending a participant writes a new content-addressed object under the same `register_id`, so the identifier a record cites stays stable while the register grows and its content hash does not."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session this register belongs to, copied from `session.yaml` when the register is minted. Recorded so a register object read on its own -- out of an archive, say -- still names what it is a register of."
+    },
+    "declared_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this version of the register was written. Each addition mints a new object with its own timestamp; the register as a whole has no single creation instant, and pretending otherwise would put a false claim in the audit trail."
+    },
+    "participants": {
+      "type": "array",
+      "description": "Every participant declared so far, in the order they were added. At least one: a register that can attribute nothing is not a register, which is also why `session open --confirm` refuses an empty one.",
+      "minItems": 1,
+      "items": {
+        "$ref": "tag:tarandevich.org,2026:xavet:assessment:participant:v1"
+      }
+    }
+  },
+  "required": [
+    "register_id",
+    "session_id",
+    "declared_at",
+    "participants"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

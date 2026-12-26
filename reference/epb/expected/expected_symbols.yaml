@@ -1,0 +1,16 @@
+# reference/epb/expected/expected_symbols.yaml
+#
+# GENERATED (Task 12) -- do not hand-edit. Produced by
+# `python -m tools.harness.expected` as a thin projection of
+# reference/epb/canonical/contracts.yaml (Task 8): the distinct set of
+# `symbol` values declared there, each with its `signature`. The expected
+# reference C symbol set is exactly {Epb_Init, Epb_Tick}, with matching
+# signatures. A SUT assessment decides separately whether exact names are
+# required or mapped through its frozen identity manifest.
+#
+symbols:
+- symbol: Epb_Init
+  signature: void Epb_Init(Epb_State *state)
+- symbol: Epb_Tick
+  signature: void Epb_Tick(Epb_State *state, const Epb_TickInputs *inputs, Epb_TickOutputs
+    *outputs)

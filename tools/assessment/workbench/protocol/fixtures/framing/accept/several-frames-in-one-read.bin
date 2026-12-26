@@ -1,0 +1,3 @@
+{"protocol":"xavet/1","id":"1","method":"session.initialize","params":{"client":"headless","client_version":"0.1.0"}}
+{"protocol":"xavet/1","id":"1","result":{"server_version":"0.1.0","protocol_version":"1.0","methods":["workspace.show","workspace.validate","intake.show","scope.show","plan.show"]}}
+{"protocol":"xavet/1","id":"2","method":"scope.show","params":{"root":"/srv/assessments/ws-0001"}}

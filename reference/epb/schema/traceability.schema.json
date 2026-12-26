@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:reference:epb:traceability:v1",
+  "title": "EPB canonical traceability chains (structural)",
+  "description": "Structural schema for reference/epb/canonical/traceability.yaml. Each chain links requirement -> architecture element -> behavior element -> (later) impl symbol -> (later) test vector id. Task 7 authors partial/placeholder chains (impl_symbol/test_vector_id absent or null, status 'placeholder'/'partial'); Task 11 resolves them to 'complete'. This schema allows both -- dangling-ref and full-chain-completeness checks are semantic and live in tools/harness/trace.py, not here.",
+  "type": "object",
+  "required": ["chains"],
+  "properties": {
+    "chains": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/chain" }
+    }
+  },
+  "$defs": {
+    "chain": {
+      "type": "object",
+      "required": ["id", "requirement_id", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "requirement_id": {
+          "type": "string",
+          "pattern": "^REQ-EPB-[0-9]{3}$"
+        },
+        "architecture_element": { "type": ["string", "null"] },
+        "behavior_element": { "type": ["string", "null"] },
+        "impl_symbol": { "type": ["string", "null"] },
+        "test_vector_id": { "type": ["string", "null"] },
+        "status": {
+          "enum": ["placeholder", "partial", "complete"],
+          "description": "placeholder/partial: some links declared-but-unresolved (Task 7); complete: full chain resolved (Task 11)."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

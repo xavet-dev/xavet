@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored equivalence fixture (M3B-1b task 5). Not an AUTOSAR artifact and not
+  derived from one, and checked against the official AUTOSAR R22-11 schema before it was
+  committed.
+
+  `baseline.arxml` under a **different namespace prefix**, and under nothing else. The AUTOSAR
+  namespace is declared here as `xmlns:ar=` and every element wears the `ar:` prefix, where the
+  baseline declares the same URI as the default namespace and every element wears none. Beyond this
+  header, not one other byte differs: same elements, same order, same values, same indentation. The
+  header is not part of the model and reaches no graph, since the loader builds no node for a
+  comment. It does shift every line number below it, though, which is why the two documents'
+  *graphs* differ in `location` as well as in `content_hash`.
+
+  A prefix is a spelling of a namespace, not a namespace, so this document and the baseline are
+  the same AUTOSAR model. That is the whole claim, and `test_arxml_canonical.py` proves it twice
+  over: mechanically, by asserting these bytes *are* the baseline's with the prefix applied, and
+  semantically, by asserting the two projections are byte-identical.
+-->
+<ar:AUTOSAR xmlns:ar="http://autosar.org/schema/r4.0">
+  <ar:AR-PACKAGES>
+    <ar:AR-PACKAGE>
+      <ar:SHORT-NAME>Sut</ar:SHORT-NAME>
+      <ar:ELEMENTS>
+        <ar:APPLICATION-SW-COMPONENT-TYPE>
+          <ar:SHORT-NAME>Controller</ar:SHORT-NAME>
+          <ar:PORTS>
+            <ar:R-PORT-PROTOTYPE>
+              <ar:SHORT-NAME>SwitchIn</ar:SHORT-NAME>
+              <ar:REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Common/SwitchSignal</ar:REQUIRED-INTERFACE-TREF>
+            </ar:R-PORT-PROTOTYPE>
+            <ar:P-PORT-PROTOTYPE>
+              <ar:SHORT-NAME>ClampOut</ar:SHORT-NAME>
+              <ar:PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Common/ClampSignal</ar:PROVIDED-INTERFACE-TREF>
+            </ar:P-PORT-PROTOTYPE>
+          </ar:PORTS>
+          <ar:INTERNAL-BEHAVIORS>
+            <ar:SWC-INTERNAL-BEHAVIOR>
+              <ar:SHORT-NAME>ControllerBehaviour</ar:SHORT-NAME>
+              <ar:EVENTS>
+                <ar:TIMING-EVENT>
+                  <ar:SHORT-NAME>ControllerTick</ar:SHORT-NAME>
+                  <ar:START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/Sut/Controller/ControllerBehaviour/Controller_Step</ar:START-ON-EVENT-REF>
+                  <ar:PERIOD>0.01</ar:PERIOD>
+                </ar:TIMING-EVENT>
+              </ar:EVENTS>
+              <ar:RUNNABLES>
+                <ar:RUNNABLE-ENTITY>
+                  <ar:SHORT-NAME>Controller_Step</ar:SHORT-NAME>
+                  <ar:SYMBOL>Controller_Step</ar:SYMBOL>
+                </ar:RUNNABLE-ENTITY>
+              </ar:RUNNABLES>
+            </ar:SWC-INTERNAL-BEHAVIOR>
+          </ar:INTERNAL-BEHAVIORS>
+        </ar:APPLICATION-SW-COMPONENT-TYPE>
+        <ar:APPLICATION-SW-COMPONENT-TYPE>
+          <ar:SHORT-NAME>Monitor</ar:SHORT-NAME>
+          <ar:CATEGORY>APPLICATION</ar:CATEGORY>
+        </ar:APPLICATION-SW-COMPONENT-TYPE>
+      </ar:ELEMENTS>
+    </ar:AR-PACKAGE>
+    <ar:AR-PACKAGE>
+      <ar:SHORT-NAME>Common</ar:SHORT-NAME>
+      <ar:ELEMENTS>
+        <ar:SENDER-RECEIVER-INTERFACE>
+          <ar:SHORT-NAME>SwitchSignal</ar:SHORT-NAME>
+          <ar:IS-SERVICE>false</ar:IS-SERVICE>
+          <ar:DATA-ELEMENTS>
+            <ar:VARIABLE-DATA-PROTOTYPE>
+              <ar:SHORT-NAME>Position</ar:SHORT-NAME>
+              <ar:TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Common/SwitchPosType</ar:TYPE-TREF>
+            </ar:VARIABLE-DATA-PROTOTYPE>
+            <ar:VARIABLE-DATA-PROTOTYPE>
+              <ar:SHORT-NAME>Level</ar:SHORT-NAME>
+              <ar:TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Common/SwitchPosType</ar:TYPE-TREF>
+            </ar:VARIABLE-DATA-PROTOTYPE>
+          </ar:DATA-ELEMENTS>
+        </ar:SENDER-RECEIVER-INTERFACE>
+        <ar:SENDER-RECEIVER-INTERFACE>
+          <ar:SHORT-NAME>ClampSignal</ar:SHORT-NAME>
+          <ar:IS-SERVICE>false</ar:IS-SERVICE>
+          <ar:DATA-ELEMENTS>
+            <ar:VARIABLE-DATA-PROTOTYPE>
+              <ar:SHORT-NAME>Torque</ar:SHORT-NAME>
+              <ar:TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/Common/SwitchPosType</ar:TYPE-TREF>
+            </ar:VARIABLE-DATA-PROTOTYPE>
+          </ar:DATA-ELEMENTS>
+        </ar:SENDER-RECEIVER-INTERFACE>
+        <ar:APPLICATION-PRIMITIVE-DATA-TYPE>
+          <ar:SHORT-NAME>SwitchPosType</ar:SHORT-NAME>
+          <ar:CATEGORY>VALUE</ar:CATEGORY>
+          <ar:SW-DATA-DEF-PROPS>
+            <ar:SW-DATA-DEF-PROPS-VARIANTS>
+              <ar:SW-DATA-DEF-PROPS-CONDITIONAL>
+                <ar:COMPU-METHOD-REF DEST="COMPU-METHOD">/Common/SwitchPosScale</ar:COMPU-METHOD-REF>
+              </ar:SW-DATA-DEF-PROPS-CONDITIONAL>
+            </ar:SW-DATA-DEF-PROPS-VARIANTS>
+          </ar:SW-DATA-DEF-PROPS>
+        </ar:APPLICATION-PRIMITIVE-DATA-TYPE>
+        <ar:COMPU-METHOD>
+          <ar:SHORT-NAME>SwitchPosScale</ar:SHORT-NAME>
+          <ar:CATEGORY>TEXTTABLE</ar:CATEGORY>
+          <ar:COMPU-INTERNAL-TO-PHYS>
+            <ar:COMPU-SCALES>
+              <ar:COMPU-SCALE>
+                <ar:COMPU-CONST>
+                  <ar:VT>Released</ar:VT>
+                </ar:COMPU-CONST>
+              </ar:COMPU-SCALE>
+              <ar:COMPU-SCALE>
+                <ar:COMPU-CONST>
+                  <ar:VT>Pressed</ar:VT>
+                </ar:COMPU-CONST>
+              </ar:COMPU-SCALE>
+            </ar:COMPU-SCALES>
+          </ar:COMPU-INTERNAL-TO-PHYS>
+        </ar:COMPU-METHOD>
+      </ar:ELEMENTS>
+    </ar:AR-PACKAGE>
+  </ar:AR-PACKAGES>
+</ar:AUTOSAR>

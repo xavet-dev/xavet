@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:reference-fact-manifest:v1",
+  "title": "XAVET Reference-Fact Manifest",
+  "description": "A universal (SUT-neutral, reference-neutral) manifest of a golden reference's engineering facts. `reference_id`/`version` identify the reference and manifest revision. Each `facts[]` entry carries a structured `source` (path + a non-empty ordered list of RFC 6901 JSON Pointers, for YAML/JSON sources, or builder-documented ARXML entity locators -- one fact uses one scheme) and a `content_digest` (`sha256:<64 hex>` over the canonical-JSON serialization of the fact's resolved content), so stimulus and oracle content can be split below source-record level and any content change breaks the frozen chain (fact content -> content_digest -> manifest bytes -> RPC `fact_manifest_ref.content_hash`). `suite_variants[]` entries carry the methodology's per-input-class oracle (`expected_outcome`, a `variant_expected_outcome` vocabulary enum) and the facts they relate to. This schema validates SHAPE ONLY: canonical-id grammar, cross-reference resolution (`dependencies`/`related_facts`), strict selector resolution, digest correctness, deterministic sort order, and fact/id uniqueness are builder (`tools/harness/epb_manifest_builder.py`) and conformance (`manifest_conformance.py`) checks, never schema-level. No SUT-native identity-mapping field exists here -- per `docs/assessment-methodology.md`'s rule that such mapping is developer-owned at the M2/M3 input checkpoint, never in the reference-fact manifest -- so any such field is rejected the same as any other unknown property.",
+  "type": "object",
+  "properties": {
+    "reference_id": { "$ref": "#/$defs/non_empty_string" },
+    "version": { "$ref": "#/$defs/non_empty_string" },
+    "facts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fact" }
+    },
+    "suite_variants": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/suite_variant" }
+    }
+  },
+  "required": ["reference_id", "version", "facts", "suite_variants"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "description": "A structured pointer to where a fact's (or suite variant's) content lives: `path` names the source file (relative to the reference project root); `selectors` is a non-empty ordered list of scheme-consistent locators -- RFC 6901 JSON Pointers for YAML/JSON sources (no wildcards or extensions; a pointer that does not resolve strictly is a build/conformance error), or builder-documented ARXML entity locators (`<ENTITY-KIND>/<short-name-path>`) for ARXML sources. One fact/variant uses one scheme throughout its `selectors`.",
+      "properties": {
+        "path": { "$ref": "#/$defs/non_empty_string" },
+        "selectors": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        }
+      },
+      "required": ["path", "selectors"],
+      "unevaluatedProperties": false
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "fact": {
+      "type": "object",
+      "description": "One reference-fact manifest entry. `canonical_id` follows the normative grammar `<layer>:<fact_kind>:<local_key>` (charset `[A-Za-z0-9_./>-]`, `:` forbidden inside `local_key`) -- enforced by the builder/conformance layer, not this schema. `fact_role` is `input` (may reach the SUT developer) or `expected-output` (oracle, held back). `dependencies` names other facts' `canonical_id`s this fact depends on (e.g. a vector-expectation fact depends on its paired vector-stimulus fact); `selectable` marks whether M2 may select this fact independently; `tags` are free reference-specific grouping strings.",
+      "properties": {
+        "canonical_id": { "$ref": "#/$defs/non_empty_string" },
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "fact_kind": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/fact_kind" },
+        "fact_role": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/fact_role" },
+        "source": { "$ref": "#/$defs/source" },
+        "content_digest": { "$ref": "#/$defs/content_digest" },
+        "dependencies": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "selectable": { "type": "boolean" },
+        "tags": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        }
+      },
+      "required": [
+        "canonical_id",
+        "layer",
+        "fact_kind",
+        "fact_role",
+        "source",
+        "content_digest",
+        "selectable"
+      ],
+      "unevaluatedProperties": false
+    },
+    "suite_variant": {
+      "type": "object",
+      "description": "One planner-usable suite variant entry, mirroring `suite/{normal,negative,mutation}/manifest.yaml`'s `variants[]`. `expected_outcome` carries the methodology's per-input-class oracle; every `related_facts` entry must resolve to a real fact's `canonical_id` (builder/conformance check, not schema-level).",
+      "properties": {
+        "variant_id": { "$ref": "#/$defs/non_empty_string" },
+        "input_class": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/input_class" },
+        "source": { "$ref": "#/$defs/source" },
+        "transformation": { "$ref": "#/$defs/non_empty_string" },
+        "expected_outcome": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/variant_expected_outcome"
+        },
+        "related_facts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        }
+      },
+      "required": [
+        "variant_id",
+        "input_class",
+        "source",
+        "transformation",
+        "expected_outcome",
+        "related_facts"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

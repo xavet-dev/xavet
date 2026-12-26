@@ -1,0 +1,16 @@
+<!-- XAVET project-authored fixture; not an AUTOSAR schema and not licensed content. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:a="urn:xavet:fixture:types:a"
+           xmlns:b="urn:xavet:fixture:types:b"
+           elementFormDefault="qualified">
+  <xs:import namespace="urn:xavet:fixture:types:a" schemaLocation="a/types.xsd"/>
+  <xs:import namespace="urn:xavet:fixture:types:b" schemaLocation="b/types.xsd"/>
+  <xs:element name="CONFIGURATION">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ALPHA" type="a:AlphaType"/>
+        <xs:element name="BETA" type="b:BetaType"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

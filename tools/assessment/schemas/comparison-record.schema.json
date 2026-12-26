@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:comparison-record:v1",
+  "title": "XAVET Comparison Record",
+  "description": "One run of the architecture oracle inside an assessment session (M3C): which trial and test case it compared for, the contract binding it verified, the policy it derived, the three evidence intakes it made, and the comparator's result **whole**. The result is embedded so a reader has the findings without re-reading evidence bytes; the `evidence_refs.result` intake holds the bytes that prove the embedded copy is what the tool said. **Nothing here is a mapping or a verdict.** Which criteria a finding reaches is derived on every read by `tools/assessment/finding_mapping.py` and stored nowhere, and there is no `status`, because a comparison has no lifecycle: a re-run is a new record carrying `supersedes`. This schema validates SHAPE ONLY. The readers in `session_comparisons.py` check what a document can be checked for against itself and its session: that it is filed under its own id, that it belongs to this session, that the policy text hashes to both digests recorded for it, and that one trial's records form one supersession chain. That the trial, the participants and the intakes exist is the recording service's question.",
+  "type": "object",
+  "properties": {
+    "comparison_id": {
+      "$ref": "#/$defs/comparison_ref",
+      "description": "This record's identifier, minted at `session compare`. Unique, never ordered or parsed."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session this comparison was recorded in, copied from `session.yaml` and compared against it on every read: content addressing alone would accept another session's record copied in whole."
+    },
+    "trial_ref": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The `trial_id` of the trial whose export was compared. Not pattern-constrained, as in `checkpoint-record.schema.json`: it is resolved against the session's tracked trials, and `trial_id` itself carries no pattern."
+    },
+    "test_case_ref": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The bound test case, copied from the trial so the record is readable without it. The policy is derived from this case."
+    },
+    "capability_id": {
+      "const": "architecture-graph-diff",
+      "description": "The oracle capability that ran, the comparator's own `CAPABILITY_ID`. A `const`: a second oracle would produce a different result document and so a different record."
+    },
+    "contract_ref": {
+      "$ref": "#/$defs/contract_ref"
+    },
+    "policy": {
+      "$ref": "#/$defs/policy"
+    },
+    "evidence_refs": {
+      "$ref": "#/$defs/evidence_refs"
+    },
+    "result": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:architecture-comparison-result:v1",
+      "description": "The comparator's result document, whole and unmodified. `$ref`ed rather than restated, so its closed kinds and the frozen `finding` shape keep one definition."
+    },
+    "performed_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The participant who ran the comparison, held to the `operator` role by the service."
+    },
+    "recorded_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The participant who recorded it, when that is somebody else. Optional: absent says only that no second participant was named."
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the comparison was recorded, from the package's one timestamp source."
+    },
+    "supersedes": {
+      "$ref": "#/$defs/comparison_ref",
+      "description": "The earlier comparison of the **same trial** this one replaces. Both stay tracked; the current record of a trial is the one nothing supersedes."
+    }
+  },
+  "required": [
+    "comparison_id",
+    "session_id",
+    "trial_ref",
+    "test_case_ref",
+    "capability_id",
+    "contract_ref",
+    "policy",
+    "evidence_refs",
+    "result",
+    "performed_by",
+    "recorded_at"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "comparison_ref": {
+      "type": "string",
+      "description": "`cmp-` + 32 lowercase hex characters -- one minted comparison identifier, in its own namespace so no citation of another record kind can name one. The leading `(?![\\s\\S]*[\\r\\n])` is there because Python's `re` matches `$` before a trailing newline, so the anchored pattern alone accepts `cmp-...\\n`, an id unequal to the record it claims to name.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])cmp-[0-9a-f]{32}$"
+    },
+    "intake_ref": {
+      "type": "string",
+      "description": "`evi-` + 32 lowercase hex characters -- the pattern `evidence-intake-record.schema.json` fixes for `intake_id`. Shape only.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])evi-[0-9a-f]{32}$"
+    },
+    "sha256_digest": {
+      "type": "string",
+      "description": "`sha256:` + 64 lowercase hex characters, the same spelling every session record uses. The line-break guard is there for the reason `comparison_ref` gives.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])sha256:[0-9a-f]{64}$"
+    },
+    "contract_ref": {
+      "type": "object",
+      "description": "The reference project contract the comparison ran against, as the three facts the service verified against the frozen bundle's `reference_input_manifest`. The contract file's own digest is `result.inputs.contract`.",
+      "properties": {
+        "reference_id": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "Equal to the bound `rpc_ref.reference_id`."
+        },
+        "version": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "Equal to the bound `rpc_ref.version`."
+        },
+        "fact_manifest_content_hash": {
+          "$ref": "#/$defs/sha256_digest",
+          "description": "The digest of the fact manifest's **raw file bytes**, equal to the bound `source_manifest_ref.content_hash`."
+        }
+      },
+      "required": [
+        "reference_id",
+        "version",
+        "fact_manifest_content_hash"
+      ],
+      "unevaluatedProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "description": "The comparison policy, derived from the bound test case and never supplied.",
+      "properties": {
+        "unexpected_entity_policy": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/unexpected_entity_policy",
+          "description": "The bound test case's own value. Under `allow-listed` no list is derived, so nothing is suppressed."
+        },
+        "derived_from": {
+          "const": "bound-test-case",
+          "description": "Where the policy came from. One value, because there is no other route: it is stated so a reader need not infer it."
+        },
+        "document": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The canonical JSON text handed to the comparator, verbatim, so that `result.inputs.policy` resolves to something the session holds."
+        },
+        "content_hash": {
+          "$ref": "#/$defs/sha256_digest",
+          "description": "The digest of `document`'s UTF-8 bytes: `sha256:` followed by `result.inputs.policy`, which the comparator states as bare hex. Both equalities are checked on every read."
+        }
+      },
+      "required": [
+        "unexpected_entity_policy",
+        "derived_from",
+        "document",
+        "content_hash"
+      ],
+      "unevaluatedProperties": false
+    },
+    "evidence_refs": {
+      "type": "object",
+      "description": "The three evidence intakes made in the same commit as this record. Named rather than listed, because each is cited for a different thing.",
+      "properties": {
+        "candidate": {
+          "$ref": "#/$defs/intake_ref",
+          "description": "The candidate export's bytes, from the SUT."
+        },
+        "validation_record": {
+          "$ref": "#/$defs/intake_ref",
+          "description": "The official-schema validation record for that candidate."
+        },
+        "result": {
+          "$ref": "#/$defs/intake_ref",
+          "description": "The comparison result's canonical bytes: the intake a checkpoint cites."
+        }
+      },
+      "required": [
+        "candidate",
+        "validation_record",
+        "result"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

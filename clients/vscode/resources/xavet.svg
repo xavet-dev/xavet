@@ -1,0 +1,17 @@
+<!--
+  The XAVET Activity Bar icon.
+
+  Monochrome and stroke-only, drawn in `currentColor`, because VS Code tints an Activity Bar icon
+  with the active theme's foreground: any colour baked in here would be wrong in half the themes
+  and unreadable in some. 24x24 is the size the Activity Bar renders at, so the geometry is authored
+  at its final scale rather than scaled down from a larger mark.
+
+  A shield with a check: an assessment that has been confirmed. Nothing in this file is normative --
+  it is the only non-code asset this package ships, and it exists because VS Code refuses to
+  register a view container that has no icon.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none"
+     stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 2.5 19.5 5.5v6.2c0 4.4-3.1 8-7.5 9.8-4.4-1.8-7.5-5.4-7.5-9.8V5.5z"/>
+  <path d="m8.4 11.9 2.7 2.7 4.5-5"/>
+</svg>

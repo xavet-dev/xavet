@@ -1,0 +1,91 @@
+# tools/assessment/fixtures/sut-profiles/g0-chat-only.yaml
+#
+# Conformance fixture (Task 7): a fully *complete* profile -- schema-valid, invariant-clean, and
+# zero assessability findings (see fixtures/expected-applicability/g0-chat-only.yaml) -- whose one
+# mandatory operation claim's *only* path is `optional-ai-assisted`. Per the plan's Decision #3,
+# this is deliberately NOT missing information: the claim has paths, an instructions_ref,
+# use_case_refs, and a matching authority entry. It is a complete claim that fails G0 (Task 11's
+# `evaluate_g0_declared`, not built yet in this task) -- the boundary between "missing information"
+# (applicability.py) and "complete but gate-failing" (gates.py) is exactly what this fixture, next
+# to incomplete-profile.yaml, keeps executable.
+
+profile_id: fixture-g0-chat-only
+
+sut_identity:
+  name: Example Chat-Only Behavior Tool
+
+configuration_baseline:
+  summary: Single frozen configuration baseline for this fixture; no variant handling claimed.
+
+system_boundary:
+  summary: >-
+    A single mandatory behavior-layer operation whose only invocable path is a chat/agent
+    interaction -- no deterministic, no-LLM path is declared for it at all.
+
+use_cases:
+  - use_case_id: uc-chat-only
+    title: Generate behavior specification via chat
+    lifecycle_stage: production
+    users:
+      - engineer
+    inputs:
+      - natural-language description
+    outputs:
+      - behavior specification document
+    consequence_of_error: An incorrect behavior specification could be accepted without a no-LLM check.
+    target_asil: QM
+    prohibited_uses:
+      - Do not use to approve a release without independent review.
+
+authority_map:
+  - use_case_ref: uc-chat-only
+    layer: behavior
+    operation: generate
+    authority_level: A2
+
+ownership_map:
+  summary: SUT vendor owns the behavior layer's authoritative source; no shared ownership claimed.
+
+authoritative_sources:
+  summary: The checked-in behavior specification document is authoritative once accepted.
+
+ai_model_agent_boundary:
+  summary: >-
+    The claimed operation's only path invokes a generative-model chat assistant; no deterministic
+    equivalent is declared.
+
+deterministic_validators:
+  summary: No deterministic validator is declared for this operation's output.
+
+failure_behavior_notes:
+  summary: A failed chat interaction produces no output document; nothing is silently accepted.
+
+evidence_log_accessibility:
+  summary: The chat transcript is retained as evidence for each invocation.
+
+recovery_and_reproducibility:
+  summary: Chat-generated output is not guaranteed byte-reproducible across runs.
+
+identity_conventions:
+  summary: The behavior specification's identity is its document title; no regeneration stability claimed.
+
+licenses_and_dependencies:
+  summary: Vendor-proprietary chat assistant integration; no third-party dependency claims made here.
+
+layers:
+  - layer: behavior
+    operations:
+      - operation: generate
+        applicable: true
+        mandatory: true
+        use_case_refs:
+          - uc-chat-only
+        instructions_ref: docs/dev/chat-generate-behavior.md
+        import_export_formats: []
+        unsupported_or_lossy_transformations: []
+        paths:
+          # Deliberately the ONLY path: optional-ai-assisted, no mandatory-no-llm alternative.
+          - path_id: chat-generate
+            path_class: optional-ai-assisted
+            entrypoint: "chat: 'generate behavior specification for ...'"
+            tool_ref: assistant

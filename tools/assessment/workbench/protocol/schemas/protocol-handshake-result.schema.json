@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:protocol:protocol-handshake-result:v1",
+  "title": "XAVET stdio protocol handshake result",
+  "description": "What `session.initialize` returns. `methods` is an **extensible capability list**: this schema constrains the shape of an element and never its membership (extensibility rule 3). An old client ignores a capability it does not recognize (rule 4); a new client checks for a capability before calling it (rule 5) and never infers a method's existence from `server_version`, which is informational only.",
+  "type": "object",
+  "required": [
+    "server_version",
+    "protocol_version",
+    "methods"
+  ],
+  "properties": {
+    "server_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The distribution version of the server process. Informational: a client that used it to decide whether a method exists would break the moment a method was backported or a build was renumbered. Use `methods` instead."
+    },
+    "protocol_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The full contract version the server implements, e.g. `1.0`. The major component always agrees with the `xavet/1` on every frame; the minor component moves when methods are added additively."
+    },
+    "methods": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One method name the server will accept."
+      },
+      "description": "Every method this server accepts. Membership is deliberately unconstrained -- no `enum`, no `contains`, no length pin -- so a server that grew a method still satisfies this schema unchanged."
+    }
+  },
+  "unevaluatedProperties": false
+}

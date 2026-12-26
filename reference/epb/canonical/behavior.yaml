@@ -1,0 +1,262 @@
+# reference/epb/canonical/behavior.yaml
+#
+# v1 EPB behavior state machine (Task 6 of
+# docs/plans/completed/20260718-golden-reference-epb-v1.md; reworked per
+# reference/epb/REMEDIATION_SPEC_2026-07-18.md Resolutions 1, 2, 3, 5 --
+# remediation step 3/7 -- and further reworked per
+# reference/epb/REMEDIATION_SPEC_2026-07-19.md Correction 2 -- round-2
+# remediation step 2/7: adds the `policy_elements` section below, giving the
+# fault-freeze cross-cutting inhibitor a stable, referenceable id
+# (`fault_freeze`) for other canonical layers to point at).
+#
+# States: the v1-used subset of the AUTOSAR type BrkActrMod1 =
+# {Reld, DurgRels, DurgApply, Appld, BrkgCtrlDyn}. BrkgCtrlDyn (dynamic-apply /
+# rolling-prevention coordinated with Ssm/ESC) is deferred to v2 per the
+# plan's Solution Overview and is therefore NOT in `states` below (it remains
+# a valid BrkActrMod1 literal structurally -- see behavior.schema.json -- but
+# is unused in v1).
+#
+# Guard inputs are raw/required STIMULI only, never the interpreted/observed
+# outputs they feed (plan Technical Details, "Button input, not output" /
+# "Fault input, not output"):
+#   - EpbSwitchPos   (authored R-port, EpbSwitchPosSt1
+#     {Neutral, ApplyPull, ReleasePush}) -- decoded logical position of a
+#     3-position spring-return rocker switch (spring-returns to Neutral when
+#     not actuated). Renamed from the pre-remediation EpbSwitchRaw/
+#     EpbSwitchRawSt1 {Released, Pressed} level-check per Resolution 1: the
+#     old two-position level model could not express "no request pending"
+#     independently of "released", which is exactly what let the removed
+#     any-fault-forces-Appld policy (Resolution 2) get away with silently
+#     re-arming a manual release the instant a fault cleared. Raw electrical
+#     contact levels and debounce upstream of this decoded logical position
+#     are explicitly out of v1 scope wherever this port is referenced (see
+#     Epb_ConfigI_authored.arxml, REQ-EPB-001/002 in requirements.yaml).
+#   - EpbActrDiagRaw (authored R-port, EpbActrDiagRawSt1 {Nominal, Fault})
+#     -- raw actuator diagnostic telemetry. Resolves the plan's
+#     BrkActrOvrheatd hedge: that port has zero connector evidence tying it
+#     to Epb (see PROVENANCE.md, "Scope correction vs. the earlier manual
+#     research doc"), so this authored port stands in for the fault-path
+#     stimulus, exactly analogous to how EpbSwitchPos stands in for the raw
+#     button input.
+#   - EpbActvn       (extracted R-port, DevSt4 {Off, On, Err})
+#   - VehHldSt       (extracted R-port, VehHldSt1 {NoVehHld, VehHldByEsc,
+#     VehHldByEpb}) -- replaces the plan's originally assumed VehMtnSt, which
+#     Task 2's mechanical extraction found has zero connector evidence tying
+#     it to Epb (see PROVENANCE.md / COVERAGE.md).
+#     Resolution 3 narrows how this port may be used: the auto-apply guard
+#     below requires the specific value VehHldSt == VehHldByEsc (a genuine,
+#     coordinated ESC-to-EPB hold handoff), never the old
+#     `VehHldSt != NoVehHld` catch-all. VehHldSt == VehHldByEpb must NEVER be
+#     used as a trigger condition anywhere in this file: it describes a hold
+#     EPB itself already owns, which would be a circular/contradictory input
+#     trigger. General parked/standstill auto-apply (any other
+#     motion/standstill stimulus, not this specific ESC handoff) is
+#     explicitly deferred to v2 -- see requirements.yaml REQ-EPB-004.
+#   - OperMod        (extracted R-port, OperModSt1, 12 literals -- see
+#     behavior_semantics.yaml `oper_mod.literals` for the concrete mapping)
+#
+# EpbBtnCtrlSt, EpbDrvrActvnIndcn, EpbActrFltSt are PROVIDED/output ports
+# (interpreted results) and never appear as a `guard` here.
+#
+# --- Resolution 2 (freeze-on-fault): fault is NOT a transition edge -------
+#
+# The pre-remediation version of this file modeled "any fault" as its own
+# `fault` category with one `fault_from_*` transition per state, each
+# targeting the single common state Appld (fail-LOCKED). Per
+# REMEDIATION_SPEC_2026-07-18.md Resolution 2, this was wrong: it silently
+# claimed a physical position ("the brake is applied") that was never
+# actually confirmed while the actuator's own diagnostic telemetry was
+# reporting Fault. The corrected policy is fail-FROZEN, not fail-LOCKED: on
+# EpbActrDiagRaw == Fault, the machine takes NO transition at all, from
+# whichever state it is currently in -- it holds its current BrkActrMod1
+# state and its current transient tick count exactly as-is (see
+# behavior_semantics.yaml `tick_model` / `fault_recovery` for the full
+# per-tick output and resume rule).
+#
+# There is deliberately no natural way to express a cross-cutting
+# "precondition that inhibits every other transition" as its own construct
+# in behavior.schema.json (transitions only have from/to/trigger/guard; there
+# is no document-level inhibitor list) -- and this remediation step does not
+# modify that schema. Instead, the freeze is expressed as a structural
+# invariant over the existing per-transition `guard` strings: EVERY
+# transition declared below (every `manual-request`, `auto-apply`, and
+# `transient` transition) requires "EpbActrDiagRaw == Nominal" as one of its
+# ANDed guard conditions. Because EpbActrDiagRaw is modeled as a binary
+# abstraction ({Nominal, Fault} -- see behavior_semantics.yaml's note on this
+# not being a realistic production fault-classification policy), Fault and
+# Nominal are mutually exclusive: whenever EpbActrDiagRaw == Fault, every
+# transition's guard below is therefore false, unconditionally, regardless
+# of switch position / VehHldSt / OperMod / tick count. With no transition's
+# guard true, the tick model's universal fallback applies (see
+# behavior_semantics.yaml `tick_model`): the machine performs no transition,
+# holds its current state, and -- critically -- does NOT advance
+# ticks_in_state (only a completed transition's entry/consume logic touches
+# that counter). This *is* the freeze: no separate "fault state" or "fault
+# transition" is needed, because the universal hold-fallback plus the
+# Nominal/Fault mutual exclusion already produce exactly the required
+# behavior. tools/harness/behavior.py's check_fault_freeze_invariant
+# mechanically verifies both (a) that no transition declares category
+# "fault" any more, and (b) that every declared transition's guard contains
+# the literal substring "EpbActrDiagRaw == Nominal".
+#
+# The one thing this guard-level invariant cannot express on its own is the
+# *output* override: while frozen, EpbActrFltSt must report Flt (the fault
+# must still be observable) even though every other output continues to
+# reflect the frozen state's normal values unchanged. That per-tick output
+# merge rule is specified in behavior_semantics.yaml (`state_outputs`
+# description + `fault_recovery`), not here -- `guard`/`trigger` strings in
+# this file are pre-condition/transition facts, not output-emission rules.
+#
+# --- REMEDIATION_SPEC_2026-07-19.md Correction 2: `policy_elements` --------
+#
+# The fault-freeze mechanism described above is real and load-bearing, but
+# until now it had no stable id of its own -- other canonical layers
+# (contracts.yaml's `behavior_ref`, traceability.yaml's `behavior_element`)
+# could only point at a transition the freeze *blocks* (misleading: that
+# transition is not itself the freeze policy) or at `null` (which cannot
+# pair sensibly with `status: complete`). `policy_elements` below is a new,
+# minimal element kind, alongside (not replacing) `states` and `transitions`,
+# that gives this cross-cutting inhibitor a stable, referenceable id
+# (`fault_freeze`). It is a declaration only: the full, authoritative effects
+# remain defined exactly once, in behavior_semantics.yaml's whole
+# `fault_recovery` block -- both its `outputs` sub-key (the EpbActrFltSt
+# override) and its `policy` sub-key (the structured state/tick-freeze rules)
+# (`semantics_ref` below points at the whole block, not just `.policy`, so
+# the two files stay linked, not duplicated). tools/harness/behavior.py enforces
+# that this id (and every policy_elements id) does not collide with any
+# `states` or `transitions` id.
+#
+# Every transition declares an explicit `trigger` and `guard` (required by
+# behavior.schema.json), plus an additional `category` field (one of
+# "auto-apply", "manual-request", "transient" -- "fault" remains a legal
+# category label structurally, see behavior_semantics.yaml `guard_priority`,
+# but per Resolution 2 above no transition below may use it) that
+# tools/harness/behavior.py uses, together with the `guard_priority` table in
+# behavior_semantics.yaml, to mechanically check determinism and totality.
+# `category` is not part of the structural schema's required set
+# (behavior.schema.json's transition allows `additionalProperties: true`) --
+# it is this canonical file's own, load-bearing disambiguation metadata.
+
+states:
+  - Reld
+  - DurgApply
+  - Appld
+  - DurgRels
+
+initial_state: Reld
+
+transitions:
+  # -- Manual apply/release cycle (REQ-EPB-001 / REQ-EPB-002) -----------
+  - id: manual_apply
+    from: Reld
+    to: DurgApply
+    trigger: manual_apply_request
+    category: manual-request
+    guard: >
+      EpbSwitchPos == ApplyPull AND EpbActvn == On AND
+      EpbActrDiagRaw == Nominal
+    description: >
+      Driver moves the 3-position spring-return switch to ApplyPull while
+      the EPB is activated and no actuator fault is present (REQ-EPB-001,
+      REQ-EPB-006). Resolution 1: ApplyPull unambiguously encodes apply
+      intent on its own -- no toggle logic or previous-value/edge detection
+      is needed (contrast the retired EpbSwitchRaw == Pressed level-check,
+      which could not distinguish "requesting apply" from "already applied,
+      button still held").
+
+  - id: apply_transient_complete
+    from: DurgApply
+    to: Appld
+    trigger: transient_apply_complete
+    category: transient
+    guard: >
+      ticks_in_state(DurgApply) >= transient_states.DurgApply.completion.ticks
+      AND EpbActrDiagRaw == Nominal
+    description: >
+      The apply motion completes once the defined transient duration (see
+      behavior_semantics.yaml `transient_states` and its Resolution-5 tick
+      semantics: entry tick counts as tick 1, ticks 1-3 report DurgApply,
+      completion happens at the start of tick 4) has elapsed with no fault
+      intervening (REQ-EPB-003). Resolution 1: once DurgApply has been
+      entered, EpbSwitchPos is deliberately NOT referenced in this guard --
+      switch position only gates *entry* into a transient, never its
+      completion, which is purely tick-count driven.
+
+  - id: manual_release
+    from: Appld
+    to: DurgRels
+    trigger: manual_release_request
+    category: manual-request
+    guard: >
+      EpbSwitchPos == ReleasePush AND EpbActvn == On AND
+      EpbActrDiagRaw == Nominal
+    description: >
+      Driver moves the switch to ReleasePush while the actuator is Appld,
+      the EPB is activated, and no actuator fault is present (REQ-EPB-002,
+      REQ-EPB-006). This manual release path implements none of the
+      brake-pedal / ignition-mode / seatbelt / door / incline /
+      vehicle-motion interlocks a production release path would need --
+      explicitly out of v1 scope (see REQ-EPB-002); this is not a claim of
+      production-complete release safety logic.
+
+  - id: release_transient_complete
+    from: DurgRels
+    to: Reld
+    trigger: transient_release_complete
+    category: transient
+    guard: >
+      ticks_in_state(DurgRels) >= transient_states.DurgRels.completion.ticks
+      AND EpbActrDiagRaw == Nominal
+    description: >
+      The release motion completes once the defined transient duration (see
+      behavior_semantics.yaml `transient_states`, Resolution-5 tick
+      semantics) has elapsed with no fault intervening (REQ-EPB-003).
+      Resolution 1: EpbSwitchPos is deliberately NOT referenced here either
+      -- only `manual_release`'s entry guard above gates the release; once
+      started, completion is purely tick-count driven.
+
+  # -- Auto-apply: narrowed ESC-to-EPB hold handoff (REQ-EPB-004) --------
+  - id: auto_apply
+    from: Reld
+    to: DurgApply
+    trigger: auto_apply_condition
+    category: auto-apply
+    guard: >
+      EpbSwitchPos == Neutral AND EpbActvn == On AND
+      EpbActrDiagRaw == Nominal AND VehHldSt == VehHldByEsc AND
+      oper_mod.literals[OperMod] == "ignition-off-eligible"
+    description: >
+      Resolution 3 (narrowed auto-apply): a genuine, coordinated
+      ESC-to-EPB hold handoff at the ignition-off transition -- the switch is
+      at rest (Neutral, no manual request pending), the EPB is activated, no
+      actuator fault is present, VehHldSt reports the specific value
+      VehHldByEsc (ESC currently owns the vehicle hold -- NOT the old
+      `VehHldSt != NoVehHld` catch-all, and NEVER VehHldByEpb, which would be
+      circular since EPB would be triggering off a hold it already owns),
+      and OperMod is one of the two concrete ignition-off-eligible literals
+      defined in behavior_semantics.yaml (PrepIdle, Idle). The EPB
+      auto-transitions toward Appld without a manual EpbSwitchPos actuation
+      (REQ-EPB-004). Goes through the same DurgApply transient as a manual
+      apply (no separate fast-path to Appld is modeled in v1). General
+      parked/standstill auto-apply from any other motion/standstill stimulus
+      is explicitly deferred to v2 (REQ-EPB-004).
+
+  # -- Fault path (REQ-EPB-005): NOT modeled as transitions --------------
+  # Resolution 2 retires the pre-remediation fault_from_* transition set
+  # (Reld/DurgApply/Appld/DurgRels -> Appld, fail-LOCKED) entirely. Fault is
+  # now a cross-cutting inhibitor, not a transition: see the header comment
+  # above ("Resolution 2 (freeze-on-fault): fault is NOT a transition edge")
+  # for the full mechanism, and behavior_semantics.yaml `fault_recovery` /
+  # `tick_model` for the complete freeze + resume + output-override
+  # semantics. There is intentionally no `fault`-category transition
+  # declared anywhere in this file; tools/harness/behavior.py's
+  # check_fault_freeze_invariant fails the build if one is ever
+  # (re-)introduced, or if any transition's guard omits the required
+  # "EpbActrDiagRaw == Nominal" clause.
+
+policy_elements:
+  - id: fault_freeze
+    kind: cross-cutting-inhibitor
+    condition: "EpbActrDiagRaw == Fault"
+    applies_to: all_states
+    semantics_ref: fault_recovery

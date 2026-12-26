@@ -1,0 +1,136 @@
+# tools/assessment/fixtures/expected-scope/architecture-only.yaml
+#
+# HAND-DERIVED oracle for `scope_resolver.resolve_scope(...)` on
+# fixtures/sut-profiles/architecture-only.yaml -- traced by hand through
+# `applicability-matrix.yaml`'s four `applies_to` shapes (Decision #2/#3) and
+# `gate_applicability`'s two-bucket rule (Decision #4), NOT produced by running the resolver.
+# See tests/test_sut_profile_scope_fixtures.py for the comparison.
+#
+# Source profile: layer `architecture`, operations `create`(applicable: true, mandatory: true)
+# and `edit`(applicable: true, mandatory: true), both with a single `mandatory-no-llm` path.
+#
+# Derivation:
+# - layers_in_scope: {architecture} has >=1 applicable operation -> ["architecture"].
+# - per_layer_operations: both create/edit are applicable:true -> {"architecture": [create, edit]}
+#   (sorted).
+# - criterion_applicability:
+#   - all 31 "global" criteria apply unconditionally (D0.1-D0.6, D2.1-D2.4/D2.6, D3.1-D3.4,
+#     D4.1-D4.4, DQ-01-DQ-12).
+#   - D1.1(requirements)/D1.3(behavior)/D1.5(verification)/D1.6(traceability)/D1.7(configuration):
+#     none of their required layers are claimed -> absent.
+#   - D1.2(architecture): architecture is claimed with >=1 applicable operation -> present.
+#   - D1.4(architecture/behavior/implementation + generate/open-load): architecture is claimed,
+#     but its only operations are create/edit -- neither is generate/open-load -> absent.
+#   - D2.5(ai-assisted-path-present): both claims' only paths are `mandatory-no-llm` -> absent.
+#   -> applicable_criteria = 31 global + D1.2 = 32 ids.
+# - gate_applicability (Decision #4 two-bucket split):
+#   - mandatory-basis operations (applicable:true AND mandatory:true): both create and edit
+#     qualify -> non-empty -> G0/G3 present.
+#   - applicable-basis operations (applicable:true, any mandatory value): same two operations
+#     (both happen to also be mandatory) -> non-empty -> G1/G2/G4/G5 present.
+#   - every gate's operations_in_scope is therefore the same two-entry list, in the profile's own
+#     declaration order (create, then edit); criteria_links copied verbatim from gates.yaml.
+
+layers_in_scope:
+  - architecture
+
+per_layer_operations:
+  architecture:
+    - create
+    - edit
+
+applicable_criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.2
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+
+applicable_gates:
+  - gate_id: G0
+    criteria_links: [D0.1, D3.1]
+    scope_basis: mandatory
+    operations_in_scope:
+      - layer: architecture
+        operation: create
+        use_case_refs: [uc-arch-edit]
+      - layer: architecture
+        operation: edit
+        use_case_refs: [uc-arch-edit]
+  - gate_id: G1
+    criteria_links: [D0.1, D0.2]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: architecture
+        operation: create
+        use_case_refs: [uc-arch-edit]
+      - layer: architecture
+        operation: edit
+        use_case_refs: [uc-arch-edit]
+  - gate_id: G2
+    criteria_links: [D0.1, D1.4, D2.3]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: architecture
+        operation: create
+        use_case_refs: [uc-arch-edit]
+      - layer: architecture
+        operation: edit
+        use_case_refs: [uc-arch-edit]
+  - gate_id: G3
+    criteria_links: [D0.1, D3.2, D3.3]
+    scope_basis: mandatory
+    operations_in_scope:
+      - layer: architecture
+        operation: create
+        use_case_refs: [uc-arch-edit]
+      - layer: architecture
+        operation: edit
+        use_case_refs: [uc-arch-edit]
+  - gate_id: G4
+    criteria_links: [D0.2, D1.5, D2.1, D3.2]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: architecture
+        operation: create
+        use_case_refs: [uc-arch-edit]
+      - layer: architecture
+        operation: edit
+        use_case_refs: [uc-arch-edit]
+  - gate_id: G5
+    criteria_links: [D2.4]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: architecture
+        operation: create
+        use_case_refs: [uc-arch-edit]
+      - layer: architecture
+        operation: edit
+        use_case_refs: [uc-arch-edit]

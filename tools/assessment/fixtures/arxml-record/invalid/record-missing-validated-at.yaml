@@ -1,0 +1,19 @@
+# Project-authored conformance fixture (M3B-1a, review round 1): the record's own `required` list,
+# driven at the top level. An undated record cannot be told from one whose date was lost.
+schema_version: '1'
+schema:
+  entry: root.xsd
+  release: XAVET fixture release 1
+  source_label: project-authored fixture schema, not licensed content
+  closure_digests:
+    common/types.xsd: d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7
+    root.xsd: c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6
+validator:
+  name: xmlschema
+  version: 4.2.0
+documents:
+  documents/architecture.arxml:
+    document_digest: a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4
+    outcome: valid
+    reason: null
+    violations: []

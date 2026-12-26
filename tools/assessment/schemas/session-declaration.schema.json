@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:session-declaration:v1",
+  "title": "XAVET Session Declaration",
+  "description": "One developer-supplied document an assessment session was conducted under (M3A-1): the instruction set the operator followed, or the configuration baseline the trials ran against. Both are recorded the same way and differ only in `kind`, so they share this document rather than getting one schema each. The bytes are **copied into the session store**, content-addressed, and `hash` is the digest of the stored bytes: a hash recorded beside a `locator` pointing at a file on a machine the assessor does not control can only ever be asserted, and this project does not record assertions where it can record checks. `locator` keeps the original path, filename included, because that is where provenance belongs -- the stored object's own name carries only what `storage.write_file_object` guarantees about it. **`developer-instructions` declarations are keyed by `ref`, and a session carries one per `ref` rather than one in total**: a scope-resolved plan names a distinct instruction set per operation claim it produced a test case for (the shipped `requirements-through-code` profile claims four operations and its plan's test cases name three of those instruction sets, because the fourth claim resolved to a coverage gap rather than to a test case -- the completeness check reads the plan, never the profile), so a single declaration could not hold them and a session that allowed only one could not be conducted against that plan at all. `configuration-baseline` carries no `ref` and there is exactly one: the trials of one session run against one baseline, and a second would make it ambiguous which one an observation was recorded under. That asymmetry is expressed here as a conditional rather than left to the service, because it is a property of the document and a reader of one, out of an archive, must be able to tell a well-formed declaration from a malformed one without the service that wrote it.",
+  "type": "object",
+  "properties": {
+    "declaration_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "This declaration's identifier, minted when it is recorded (prefix `dec-`). A replacement supersedes a declaration by *key* (`kind`, plus `ref` for `developer-instructions`) and mints a new id, so the id identifies one recorded act rather than the slot it occupies."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session this declaration was recorded in, copied from `session.yaml`. It is what binds the document to the root that tracks it: content addressing proves only that the bytes match the name they are filed under, so another session's declaration -- a valid document of the wrong session -- would otherwise verify perfectly when copied in and repointed at. The service that loads them together compares the two and refuses a mismatch, exactly as it does for the participant register."
+    },
+    "kind": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/session_declaration_kind",
+      "description": "Which developer-supplied document this is. The member set lives in `catalog/vocabulary.yaml` and is `$ref`ed, never restated here."
+    },
+    "ref": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "For `developer-instructions` only: the reference this instruction set answers -- a test case's `developer_instructions_ref`, copied verbatim. It is the declaration's key, which is what lets a session carry one instruction set per operation claim. Required for `developer-instructions` and forbidden for `configuration-baseline`, which has no per-claim dimension to key on."
+    },
+    "locator": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "Where the bytes came from, with their original filename -- the developer's `Makefile`, `baseline.tar.gz` or `create-arxml.md`. Provenance, never an authority: the stored object is what is read, and `hash` is what proves it."
+    },
+    "hash": {
+      "$ref": "#/$defs/content_hash",
+      "description": "`sha256:` over the **bytes** of the stored object, not over a canonical serialization of a parsed tree. A developer's document is not required to be JSON, and what has to be reproducible about it is the byte sequence the assessor was handed, whitespace included."
+    },
+    "object": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The name under which the stored bytes are tracked in `session.yaml.objects`, so a reader can resolve them through the one escape-guarded lookup (`ManifestLayout.path_for`) rather than by composing a path."
+    },
+    "declared_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The assessor who recorded this declaration. Not necessarily a registered participant: a declaration is an act of the assessor conducting the session, recorded before the register is frozen, and requiring it to resolve into a register that may still be empty would order the two verbs for no reason."
+    },
+    "declared_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was recorded."
+    }
+  },
+  "required": [
+    "declaration_id",
+    "session_id",
+    "kind",
+    "locator",
+    "hash",
+    "object",
+    "declared_by",
+    "declared_at"
+  ],
+  "allOf": [
+    {
+      "description": "`ref` is required for `developer-instructions` and forbidden otherwise. Written with `const` rather than an `enum`: this names one member to select a branch, it does not restate the member set, which stays in `catalog/vocabulary.yaml` where the `kind` property `$ref`s it. None of the three branches asserts `type: object` -- the top-level schema already does, so repeating it here would add nothing while forcing each branch to carry `unevaluatedProperties: false` (this repo's rule for every object subschema), which inside an `if`/`then`/`else` would reject every property that branch does not itself name and so break the very conditional it is part of.",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "developer-instructions"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "ref"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "ref"
+          ]
+        }
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_hash": {
+      "type": "string",
+      "description": "`sha256:` + 64 lowercase hex characters, whole and untruncated, so a hash comparison is a real content comparison.",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

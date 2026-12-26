@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Project-authored hostile fixture (XAVET, M3B-1a task 2). Not an AUTOSAR artifact and not
+  derived from one: every byte of it was written for this repository.
+
+  Exponential entity expansion, the "billion laughs" pattern. Six levels rather than the
+  classic nine, deliberately: tools/assessment/arxml/loading.py refuses at the first entity
+  declaration, strictly before any reference could be expanded, so the depth here is never
+  actually reached. Six keeps the blast radius at a few megabytes rather than gigabytes if
+  that guard ever regresses, while still being unmistakably this attack.
+
+  Expected refusal: entity-declaration-refused.
+-->
+<!DOCTYPE AUTOSAR [
+  <!ENTITY laugh "ha">
+  <!ENTITY laugh1 "&laugh;&laugh;&laugh;&laugh;&laugh;&laugh;&laugh;&laugh;&laugh;&laugh;">
+  <!ENTITY laugh2 "&laugh1;&laugh1;&laugh1;&laugh1;&laugh1;&laugh1;&laugh1;&laugh1;&laugh1;&laugh1;">
+  <!ENTITY laugh3 "&laugh2;&laugh2;&laugh2;&laugh2;&laugh2;&laugh2;&laugh2;&laugh2;&laugh2;&laugh2;">
+  <!ENTITY laugh4 "&laugh3;&laugh3;&laugh3;&laugh3;&laugh3;&laugh3;&laugh3;&laugh3;&laugh3;&laugh3;">
+  <!ENTITY laugh5 "&laugh4;&laugh4;&laugh4;&laugh4;&laugh4;&laugh4;&laugh4;&laugh4;&laugh4;&laugh4;">
+  <!ENTITY laugh6 "&laugh5;&laugh5;&laugh5;&laugh5;&laugh5;&laugh5;&laugh5;&laugh5;&laugh5;&laugh5;">
+]>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>&laugh6;</SHORT-NAME>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

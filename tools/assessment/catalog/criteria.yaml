@@ -1,0 +1,226 @@
+# GENERATED-SOURCE NOTICE: this file is the normative, hand-maintained source. It is not itself
+# generated; `docs/assessment-criteria-index.md` is the generated *view* rendered from it.
+#
+# Machine-readable index of `docs/assessment-criteria-catalog.md`'s D0.1-D4.4 criteria and the 12
+# overlay disqualifiers. Plain YAML -- this file is never registered in the JSON Schema registry
+# (see `tools/assessment/resolver.py`); it is loaded via `tools/assessment/catalog_loader.py`.
+#
+# `hard_gate: true` for a criterion iff the prose doc marks it inline with `*(hard gate)*`.
+# Disqualifiers are unconditionally hard gates -- the prose doc's section heading
+# ("Overlay -- disqualifying conditions (hard gates)") applies to all twelve, so every disqualifier
+# entry below carries `hard_gate: true` regardless of an inline marker.
+#
+# A consistency test (`tools/assessment/tests/test_criteria_index.py`) regex-scans the prose doc and
+# asserts this file's ids and hard_gate flags agree with it.
+
+catalog:
+  id: criteria
+  version: 0.1.0
+
+criteria:
+  # D0 -- Assessability preconditions + definitional gate
+  - id: D0.1
+    kind: criterion
+    domain: D0
+    title: Definitional gate
+    hard_gate: true
+  - id: D0.2
+    kind: criterion
+    domain: D0
+    title: System boundary documented
+    hard_gate: false
+  - id: D0.3
+    kind: criterion
+    domain: D0
+    title: Configuration baseline frozen
+    hard_gate: false
+  - id: D0.4
+    kind: criterion
+    domain: D0
+    title: Intended & prohibited use declared
+    hard_gate: false
+  - id: D0.5
+    kind: criterion
+    domain: D0
+    title: AI authority map
+    hard_gate: false
+  - id: D0.6
+    kind: criterion
+    domain: D0
+    title: Ownership & responsibility map
+    hard_gate: false
+
+  # D1 -- AUTOSAR Engineering Assurance
+  - id: D1.1
+    kind: criterion
+    domain: D1
+    title: Requirements and allocation (requirements-as-code, classification)
+    hard_gate: false
+  - id: D1.2
+    kind: criterion
+    domain: D1
+    title: >-
+      AUTOSAR architecture (components, compositions, ports, interfaces, connectors, data types,
+      runnables, events, tasks, mappings)
+    hard_gate: false
+  - id: D1.3
+    kind: criterion
+    domain: D1
+    title: Detailed design / generated<->manual boundary
+    hard_gate: false
+  - id: D1.4
+    kind: criterion
+    domain: D1
+    title: >-
+      Generation and transformations (import, normalization, ARXML generation, diagram generation,
+      code/software generation)
+    hard_gate: false
+  - id: D1.5
+    kind: criterion
+    domain: D1
+    title: Verification and test (specifications, execution, evidence)
+    hard_gate: false
+  - id: D1.6
+    kind: criterion
+    domain: D1
+    title: >-
+      Traceability and impact analysis (requirement <-> architecture <-> design <-> code <-> test;
+      machine-checkable coverage, change impact, baseline alignment)
+    hard_gate: false
+  - id: D1.7
+    kind: criterion
+    domain: D1
+    title: Configuration, variants, baselines
+    hard_gate: false
+
+  # D2 -- AI Behavior Assurance
+  - id: D2.1
+    kind: criterion
+    domain: D2
+    title: Configuration baseline recorded per result
+    hard_gate: false
+  - id: D2.2
+    kind: criterion
+    domain: D2
+    title: Provenance & auditability
+    hard_gate: false
+  - id: D2.3
+    kind: criterion
+    domain: D2
+    title: Behavioral evaluation over repeated + adversarial trials
+    hard_gate: false
+  - id: D2.4
+    kind: criterion
+    domain: D2
+    title: Fail-closed behavior
+    hard_gate: false
+  - id: D2.5
+    kind: criterion
+    domain: D2
+    title: Human-AI oversight effectiveness
+    hard_gate: false
+  - id: D2.6
+    kind: criterion
+    domain: D2
+    title: AI-created engineering tools enter a software lifecycle
+    hard_gate: false
+
+  # D3 -- Operational & Organizational Assurance
+  - id: D3.1
+    kind: criterion
+    domain: D3
+    title: Mandatory/optional path classification
+    hard_gate: false
+  - id: D3.2
+    kind: criterion
+    domain: D3
+    title: Independent maintainability
+    hard_gate: false
+  - id: D3.3
+    kind: criterion
+    domain: D3
+    title: Continuity & exit
+    hard_gate: false
+  - id: D3.4
+    kind: criterion
+    domain: D3
+    title: Security & data governance
+    hard_gate: false
+
+  # D4 -- Tool Confidence & Qualification (ISO 26262-8)
+  - id: D4.1
+    kind: criterion
+    domain: D4
+    title: TCL determination
+    hard_gate: false
+  - id: D4.2
+    kind: criterion
+    domain: D4
+    title: Qualification evidence
+    hard_gate: false
+  - id: D4.3
+    kind: criterion
+    domain: D4
+    title: Non-deterministic AI parts
+    hard_gate: false
+  - id: D4.4
+    kind: criterion
+    domain: D4
+    title: Reassessment triggers
+    hard_gate: false
+
+  # Overlay -- disqualifying conditions (hard gates). Always hard_gate: true.
+  - id: DQ-01
+    kind: disqualifier
+    title: No explicit authoritative engineering source exists.
+    hard_gate: true
+  - id: DQ-02
+    kind: disqualifier
+    title: Acceptance depends on an AI statement that validation or execution succeeded.
+    hard_gate: true
+  - id: DQ-03
+    kind: disqualifier
+    title: Mandatory AUTOSAR checks are absent, undocumented, or silently bypassable.
+    hard_gate: true
+  - id: DQ-04
+    kind: disqualifier
+    title: AI can directly modify protected sources or release evidence without an enforceable control.
+    hard_gate: true
+  - id: DQ-05
+    kind: disqualifier
+    title: >-
+      A project depends on generated scripts/generators with no specification, tests, version,
+      owner, or maintenance process.
+    hard_gate: true
+  - id: DQ-06
+    kind: disqualifier
+    title: The accepted process cannot be executed from a clean checkout.
+    hard_gate: true
+  - id: DQ-07
+    kind: disqualifier
+    title: Required operation depends on unretained conversation history or personal workspace state.
+    hard_gate: true
+  - id: DQ-08
+    kind: disqualifier
+    title: >-
+      The organization cannot identify which model, configuration, tools, and permissions produced
+      an accepted result.
+    hard_gate: true
+  - id: DQ-09
+    kind: disqualifier
+    title: A material model or agent change can enter use without regression and approval.
+    hard_gate: true
+  - id: DQ-10
+    kind: disqualifier
+    title: >-
+      Unsupported or lossy AUTOSAR behavior is converted into plausible output instead of a
+      controlled limitation.
+    hard_gate: true
+  - id: DQ-11
+    kind: disqualifier
+    title: No independent maintainer can operate, diagnose, and modify the project.
+    hard_gate: true
+  - id: DQ-12
+    kind: disqualifier
+    title: There is no owner authorized to accept and monitor residual risk.
+    hard_gate: true

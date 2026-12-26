@@ -1,0 +1,27 @@
+# Project-authored seeded-comparison fixture (M3B-2a task 8): the identity map every seeded
+# bundle in `fixtures/arxml/seeded/` is compared under.
+#
+# One map for all eight candidates, deliberately. The map binds a fact's `canonical_id` to the key
+# that fact's entity carries *in the candidate key space*, and every seeded candidate is the
+# known-good document with exactly one thing changed -- so they share one key space by
+# construction, and sharing one map is what makes each fixture a statement about its **document**
+# rather than about a map authored to provoke it. That matters most for `identity-mismatch.arxml`:
+# `identity-collision` is a condition of the candidate (a bound key that landed in
+# `duplicate_entities`), and this map is the same one the known-good bundle compares clean under.
+#
+# The entries are not required to resolve. `missing-port.arxml` no longer declares
+# `/Sut/Application/Ctrl/SwitchIn` at all, and the map still names it: an unmatched fact is
+# *missing*, which is what the oracle is for, and a map that were edited per fixture would hide
+# exactly the defect the fixture is named for.
+schema_version: '1'
+reference_id: seeded
+reference_version: 1.0.0
+capability_id: architecture-graph-diff
+entries:
+  architecture:arxml-graph-entity:component/authored/Ctrl: /Sut/Application/Ctrl
+  architecture:arxml-graph-entity:compu-method/authored/SwitchScale: /Sut/Datatypes/SwitchScale
+  architecture:arxml-graph-entity:data-type/authored/SwitchType: /Sut/Datatypes/SwitchType
+  architecture:arxml-graph-entity:interface/authored/ActrIf: /Sut/Signals/ActrIf
+  architecture:arxml-graph-entity:interface/authored/SwitchIf: /Sut/Signals/SwitchIf
+  architecture:arxml-graph-entity:port/authored/Ctrl/ActrOut: /Sut/Application/Ctrl/ActrOut
+  architecture:arxml-graph-entity:port/authored/Ctrl/SwitchIn: /Sut/Application/Ctrl/SwitchIn

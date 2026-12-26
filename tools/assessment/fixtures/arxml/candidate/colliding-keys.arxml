@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored candidate fixture (M3B-1b task 4). Not an AUTOSAR artifact and not
+  derived from one.
+
+  **A considered departure from the schema.** Two collisions, both of them defects a real export
+  can carry and neither of them expressible in a document this project would otherwise write:
+
+    * `/Clash/Twin/Signal` is declared twice inside one component's `PORTS`, once as a
+      `P-PORT-PROTOTYPE` and once as an `R-PORT-PROTOTYPE`. The two occurrences **differ**, which
+      is the point: a fixture whose occurrences were identical would still pass if the reader
+      silently dropped one of them.
+    * `/Clash/Ambiguous` is declared twice in one package's `ELEMENTS`, once as a component and
+      once as an interface. That is a collision **across** two collections, which no group-level
+      `collection` tag could describe.
+
+  AUTOSAR requires a short name to be unique among its siblings (the `SHORT-NAME` uniqueness
+  constraint on `Referrable`), so both are model defects. They are not necessarily *XSD*
+  violations: R22-11's content models are sequences of optional elements and do not enforce that
+  uniqueness, which is precisely why a schema-valid document can still be ambiguous and why the
+  reader has to have an answer for it. Its answer is that a colliding key puts **none** of its
+  occurrences in `entities` and **all** of them, in full, in `duplicate_entities`.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Clash</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Twin</SHORT-NAME>
+          <PORTS>
+            <P-PORT-PROTOTYPE>
+              <SHORT-NAME>Signal</SHORT-NAME>
+              <PROVIDED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Clash/Provided</PROVIDED-INTERFACE-TREF>
+            </P-PORT-PROTOTYPE>
+            <R-PORT-PROTOTYPE>
+              <SHORT-NAME>Signal</SHORT-NAME>
+              <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Clash/Required</REQUIRED-INTERFACE-TREF>
+            </R-PORT-PROTOTYPE>
+          </PORTS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <COMPOSITION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Ambiguous</SHORT-NAME>
+        </COMPOSITION-SW-COMPONENT-TYPE>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>Ambiguous</SHORT-NAME>
+          <IS-SERVICE>false</IS-SERVICE>
+        </SENDER-RECEIVER-INTERFACE>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>Provided</SHORT-NAME>
+          <IS-SERVICE>false</IS-SERVICE>
+        </SENDER-RECEIVER-INTERFACE>
+        <SENDER-RECEIVER-INTERFACE>
+          <SHORT-NAME>Required</SHORT-NAME>
+          <IS-SERVICE>false</IS-SERVICE>
+        </SENDER-RECEIVER-INTERFACE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

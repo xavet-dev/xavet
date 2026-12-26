@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-projection:v1",
+  "title": "XAVET Normalized Architecture Projection",
+  "description": "The **semantic projection** of a normalized architecture graph (M3B-1b): the same model with every provenance field dropped. `source`, `path`, `location` and `unmodelled_nodes` describe *bytes* -- they are required to change when a document is reordered, reprefixed or reindented -- so \"reordering does not change the graph\" is false, and a test asserting byte-identical graphs would be unsatisfiable. Invariance is asserted here instead: two documents differing only in element order, namespace prefix or insignificant whitespace produce byte-identical projections, while their full graphs legitimately differ. This is a second document rather than an optional half of the first because a projection that quietly carried a `path` would otherwise validate: `unevaluatedProperties: false` over field sets that never declare one is what makes such a document *fail*. Every record shape is `$ref`ed from `normalized-architecture-graph` rather than restated, so the two documents cannot drift into two spellings of one model while both remain committed. M3B-2's `arxml compare` consumes the projection and nothing else of the graph but its `content_hash`: a comparison finding names the `canonical_id` or the candidate key, never a line and column, so `path` and `location` are looked up by a human opening the file rather than by the comparator.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/schema_version"
+    },
+    "entities": { "$ref": "#/$defs/entities" },
+    "unknown_entities": {
+      "description": "Unmodelled entities by key, each as the name it was written under and its namespace-qualified tag -- model content, so it survives the projection. Both fields, because `unknown_record` requires both: the tag is what M3B-2 decides an unmodelled entity by, and `short_name` is where the document's own spelling of a repaired identity survives, which is what keeps two names differing only in padding distinguishable here after both were evicted into `duplicate_entities`.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/key" },
+      "additionalProperties": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/unknown_record" }
+    },
+    "duplicate_entities": {
+      "description": "The colliding keys, with their occurrence **records** and `collection` tags intact and their addresses dropped. Both are model content: a comparison that cannot see *how* two declarations differ, or that they differ in *kind*, can only report that they differ at all. Occurrences are ordered by `(collection, serialized record)` rather than by document position -- position is provenance, and ordering by it would reintroduce exactly the order-dependence this document exists to be free of. That ordering is a property of the writer, asserted procedurally, since JSON Schema cannot express \"sorted by field\".",
+      "type": "array",
+      "items": { "$ref": "#/$defs/duplicate_group" }
+    },
+    "defects": {
+      "description": "The reader's departures from the document's own bytes, carried through unchanged. This is the one piece of the reader's own bookkeeping that is **not** provenance: a defect names a key, a field and a raw value, never a `path` or a `location`, so it describes the model rather than the bytes -- and it has to survive here, because a comparison is what reports a defect and a comparison is made over this document.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/defects"
+    }
+  },
+  "required": ["schema_version", "entities", "unknown_entities", "duplicate_entities", "defects"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "key": {
+      "description": "Aliased from the graph schema rather than referenced at each of its nine uses, which is the one alias here that earns its name: `propertyNames` at every collection, plus the duplicate group's own key. Every other shape this document constrains is `$ref`ed straight from `normalized-architecture-graph`, so there is one declaration of each record and no second spelling to drift.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/key"
+    },
+    "entities": {
+      "description": "The modelled entities, one keyed map per collection, exactly as the graph carries them minus `path` and `location`. Every collection is present even when empty, so the projection of a document with no connectors and the projection of a document whose connectors were forgotten are the same shape only if they really are the same model.",
+      "type": "object",
+      "properties": {
+        "components": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/component_record" }
+        },
+        "ports": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/port_record" }
+        },
+        "interfaces": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/interface_record" }
+        },
+        "data_types": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/data_type_record" }
+        },
+        "compu_methods": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/compu_method_record" }
+        },
+        "connectors": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/connector_record" }
+        },
+        "runnables": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/runnable_record" }
+        },
+        "events": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/event_record" }
+        }
+      },
+      "required": [
+        "components",
+        "ports",
+        "interfaces",
+        "data_types",
+        "compu_methods",
+        "connectors",
+        "runnables",
+        "events"
+      ],
+      "unevaluatedProperties": false
+    },
+    "occurrence": {
+      "description": "One occurrence of a colliding key, tagged with its own collection and carrying its whole record -- and nothing else. The graph's `path` and `location` are gone, and `unevaluatedProperties: false` over a union whose branches declare only `collection` and `record` is what makes a projection carrying either one *fail* rather than pass quietly.",
+      "type": "object",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1#/$defs/occurrence_record_union",
+      "unevaluatedProperties": false
+    },
+    "duplicate_group": {
+      "type": "object",
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "occurrences": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/occurrence" }
+        }
+      },
+      "required": ["key", "occurrences"],
+      "unevaluatedProperties": false
+    }
+  }
+}

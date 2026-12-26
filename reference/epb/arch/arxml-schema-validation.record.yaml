@@ -1,0 +1,24 @@
+schema_version: '1'
+schema:
+  entry: AUTOSAR_00051.xsd
+  release: AUTOSAR R22-11
+  source_label: operator-local copy, not redistributed; AUTOSAR Foundation R22-11
+    Meta Model-generated XML Schema, Document ID 230, covered standards 4.8.0
+  closure_digests:
+    AUTOSAR_00051.xsd: 3317a4cf161869c000be489e30746ecab368ef8793adfe0e2af33723a0f5351b
+    xml.xsd: 70a3c67959f9ad2333016328716101bf8b476e682f29830cc9ee8da63dca7cc2
+validator:
+  name: xmlschema
+  version: 4.2.0
+validated_at: '2026-12-19'
+documents:
+  reference/epb/arch/Epb_ConfigI.arxml:
+    document_digest: 88593016c26940b61ff03330fa4dbd235dc5ccade36ff9a9cb1bba4b6d6e3ad5
+    outcome: valid
+    reason: null
+    violations: []
+  reference/epb/arch/Epb_ConfigI_authored.arxml:
+    document_digest: adf5f77704ee4958070f647873cadb09109f89b562622089f34e11de57fdf72c
+    outcome: valid
+    reason: null
+    violations: []

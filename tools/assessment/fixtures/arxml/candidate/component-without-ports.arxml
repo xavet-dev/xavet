@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored candidate fixture (M3B-1b task 4). Not an AUTOSAR artifact and not
+  derived from one.
+
+  A component with **no** `PORTS` element at all, beside an interface nothing references. Both
+  are legal AUTOSAR (`PORTS` is optional, an unreferenced interface is a package member like any
+  other) and both are the empty case a reader is most likely to get wrong: `ports` must come back
+  as an empty list rather than as a missing field, and an interface must be modelled whether or
+  not a port points at it. One flat package, one element apiece, so the shape a reader sees here
+  is nothing like the reference's four nested packages.
+
+  Intended to be schema-valid against R22-11; nothing here is a deliberate departure.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Lonely</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Isolated</SHORT-NAME>
+          <CATEGORY>APPLICATION</CATEGORY>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <CLIENT-SERVER-INTERFACE>
+          <SHORT-NAME>UnusedService</SHORT-NAME>
+          <IS-SERVICE>true</IS-SERVICE>
+          <OPERATIONS>
+            <CLIENT-SERVER-OPERATION>
+              <SHORT-NAME>Ping</SHORT-NAME>
+            </CLIENT-SERVER-OPERATION>
+          </OPERATIONS>
+        </CLIENT-SERVER-INTERFACE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

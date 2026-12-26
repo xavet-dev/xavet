@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:reference-input-payload:v1",
+  "title": "XAVET Reference-Input Payload",
+  "description": "The format-frozen, safe content handed to the SUT developer (M2b2). Produced by `reference_input_builder.materialize_payload` from the **input-side only** of an M2b1 `SelectionResult` -- oracle (`expected-output`) content never reaches this document. `entries[]` are sorted by `canonical_id`; each entry's `nodes` is the ordered list of the fact's resolved `source.selectors` content (one node per selector, in selector order) and `content_digest` is the canonical-JSON digest over `nodes` (`\"sha256:\" + sha256(json.dumps(nodes, sort_keys=True, ensure_ascii=False, separators=(\",\", \":\")).encode(\"utf-8\"))`), which the builder asserts equals the origin fact's `content_digest` in the source reference-fact manifest. This schema validates SHAPE ONLY -- digest recomputation, oracle-exclusion, and the no-leak guarantee are `reference_input_builder.py` invariants, never schema-level.",
+  "type": "object",
+  "properties": {
+    "reference_id": { "$ref": "#/$defs/non_empty_string" },
+    "version": { "$ref": "#/$defs/non_empty_string" },
+    "entries": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "required": ["reference_id", "version", "entries"],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "entry": {
+      "type": "object",
+      "description": "One materialized input fact: its identity (`canonical_id`/`layer`/`fact_kind`, mirroring the source manifest fact), its resolved content (`nodes`, one element per the fact's `source.selectors`, in order), and `content_digest` (the canonical-JSON digest over `nodes`, cross-checked against the origin fact's `content_digest`).",
+      "properties": {
+        "canonical_id": { "$ref": "#/$defs/non_empty_string" },
+        "layer": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/sut_layer" },
+        "fact_kind": { "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/fact_kind" },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {}
+        },
+        "content_digest": { "$ref": "#/$defs/content_digest" }
+      },
+      "required": ["canonical_id", "layer", "fact_kind", "nodes", "content_digest"],
+      "unevaluatedProperties": false
+    }
+  }
+}

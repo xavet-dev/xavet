@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation-record:v1",
+  "title": "XAVET ARXML Schema Validation Record",
+  "description": "**The aggregate**: several documents validated in **one run against one schema** (M3B-1a). A different object from the single-document outcome `arxml-schema-validation` describes, and deliberately given its own schema rather than being folded into that one with optional halves: an aggregate simply fails against the single-document schema, which is the property that keeps the two from ever being confused. One `schema` block for the whole record, never one per document -- a record is the result of a single run, and letting its documents disagree about which schema validated them would make the aggregate meaningless; a run against a different schema produces a different record. `documents` is an **object keyed by repository-relative path** rather than an array of `{path, ...}` items, because the two invariants that shape matters for are ones JSON Schema cannot carry: `uniqueItems` compares whole items, so two entries with the same path and any difference elsewhere are \"unique\" by its definition, and lexicographic sortedness is not expressible at all. Keying makes uniqueness structural -- a duplicate is not representable -- and makes membership unordered, so there is nothing left to sort semantically. What remains is byte-stability, which is a *writer* property (`record.py` emits sorted keys) and is asserted procedurally rather than claimed here. One `validator` block beside it, for the same reason the closure is digested at all: a directory cannot pin what was used, and neither can a version range -- the accepted `xmlschema` range spans four major versions and the verdict differs across it. The record is committed and travels: it carries digests, a library's own published name and version, and violations in XAVET's own closed vocabulary -- and no schema content, no validator message text and no absolute path from the operator's machine.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/record_schema_version" },
+    "schema": {
+      "description": "The one schema every document below was validated against, or `null` when nothing resolved at all. Shared rather than repeated per document -- see this schema's description -- and present whenever a schema *directory* resolved and was declared, even where the validator was missing or the closure incomplete: losing the operator's declared release because a later step failed would discard exactly the provenance this record exists to hold.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/nullable_schema_source"
+    },
+    "validator": { "$ref": "#/$defs/nullable_validator" },
+    "validated_at": { "$ref": "#/$defs/validation_date" },
+    "documents": { "$ref": "#/$defs/documents" }
+  },
+  "required": ["schema_version", "schema", "validator", "validated_at", "documents"],
+  "unevaluatedProperties": false,
+  "allOf": [
+    {
+      "$comment": "A verdict names the instrument that reached it. `validator: null` means no validator was ever built -- every run-scoped blocked reason -- so no document can carry a `valid` or `invalid` outcome. Stated one-directionally: the converse is false, since a run with a working validator can still block every document it was given (each refused by the untrusted-input limits, say).",
+      "if": {
+        "properties": { "validator": { "type": "null" } },
+        "required": ["validator"]
+      },
+      "then": {
+        "properties": {
+          "documents": {
+            "additionalProperties": {
+              "properties": { "outcome": { "const": "blocked" } },
+              "required": ["outcome"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "First half of the record's nullability invariant: no schema at all means every document went unchecked for the one reason that describes a schema nobody resolved. A null schema beside a `valid` document -- or beside a document blocked for any other reason -- would say two things at once.",
+      "if": {
+        "properties": { "schema": { "type": "null" } },
+        "required": ["schema"]
+      },
+      "then": {
+        "properties": {
+          "documents": {
+            "additionalProperties": {
+              "properties": {
+                "outcome": { "const": "blocked" },
+                "reason": { "const": "schema-unavailable" }
+              },
+              "required": ["outcome", "reason"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "Second half, stated as the contrapositive rather than as a `contains` this shape cannot express: a resolved schema forbids any document from claiming `schema-unavailable`. Together with the branch above this is the biconditional the plan requires -- `schema: null` if and only if every document is blocked for `schema-unavailable`. The other two run-scoped reasons (`validator-unavailable`, `schema-incomplete`) keep the schema block, which is why only this one reason is forbidden here.",
+      "if": {
+        "properties": { "schema": { "not": { "type": "null" } } },
+        "required": ["schema"]
+      },
+      "then": {
+        "properties": {
+          "documents": {
+            "additionalProperties": {
+              "properties": {
+                "reason": { "not": { "const": "schema-unavailable" } }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "record_schema_version": {
+      "description": "The record format's own version, as a string. `const` rather than an `enum`, per this package's convention that `catalog/vocabulary.yaml` is the only place an `enum` may appear. A second version would be a deliberate migration that has to edit this schema, not a value a writer may invent.",
+      "const": "1"
+    },
+    "validator": {
+      "description": "The library that actually read the documents, by its own published name and version -- `xmlschema` 4.2.0, say. Recorded because the verdict demonstrably varies across the range this project accepts (`xmlschema>=3.3,<5`): below that floor the very same closure and the very same bytes answered `blocked` for every document rather than `invalid` for two, so a record that pinned its inputs but not its instrument could not reproduce its own verdict and CI could not tell a verdict that changed under a different validator from one whose input bytes changed. A name and a version are the library's own published identifiers -- not a validator's *message*, which quotes the schema and may never be recorded -- which is what makes these two strings the only thing it says that is safe to commit.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "The root package a reader would install to reproduce the run, as the validator's own class reports it: `xmlschema.validators.schemas.XMLSchema10` is `xmlschema`.",
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/non_empty_string"
+        },
+        "version": {
+          "description": "That library's `__version__`, verbatim, or the literal `unknown` where it declares none. Recorded rather than refused: an unrecognisable version is a fact about a dependency's packaging, and turning a working validator into a blocked run over it would be a worse answer than an honest gap.",
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/non_empty_string"
+        }
+      },
+      "required": ["name", "version"],
+      "unevaluatedProperties": false
+    },
+    "nullable_validator": {
+      "description": "The validator that produced the verdicts, or `null` when none was ever built -- no schema resolved, the optional extra was absent, or the closure could not be assembled. Nullable rather than optional, like every other field here: a key that appears and disappears would let \"no validator\" and \"not written yet\" look alike.",
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/validator" }]
+    },
+    "validation_date": {
+      "description": "The day the run was performed: a date, with no time, no timezone and no machine identity. Deliberately coarse -- the record is committed and read by humans, and a wall-clock time would make two identical runs produce different bytes while establishing nothing an assessor acts on. Pinned by pattern rather than by `format: date` so that a timestamp is rejected structurally, whether or not a format checker is in use. The leading `(?![\\s\\S]*[\\r\\n])` closes the same hole `arxml-schema-validation`'s `sha256` describes: Python's `re` matches `$` before a trailing newline, so the pattern without it accepts `2026-08-14\\n` -- which survives a `render_record` round trip as a folded scalar and is no longer the date it claims to be.",
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "document_key": {
+      "description": "One document, named by its path **relative to the directory the record's keys are stated against** -- the directory the run was invoked from, which is the repository root for a record committed beside the documents it describes: POSIX-separated, never absolute, with no `..` segment, no backslash and no line break. The record is committed, so it may carry neither the operator's filesystem nor a path that climbs out of the tree it describes. The shape is `arxml-schema-validation`'s `relative_path` referenced rather than restated -- one regex for both, so a document key and a closure-digest key cannot drift into disagreeing about what \"relative\" means.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/relative_path"
+    },
+    "documents": {
+      "description": "Every document the run covered, keyed by repository-relative path. At least one: a record naming no document establishes nothing, and the whole point of recording a `blocked` run is to say *which* documents went unchecked. Deliberately **no** `unevaluatedProperties` here, unlike every object above: `additionalProperties` already constrains every member, so the keyword could never reject anything -- but it *can* fire as annotation-dropping cascade noise when a nested subschema fails, reporting the document's own key as \"unexpected\" and putting that at the head of the operator-facing message. A keyword that cannot add a rejection and can add a false one is worse than absent.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/document_key" },
+      "additionalProperties": { "$ref": "#/$defs/document_outcome" }
+    },
+    "document_outcome": {
+      "description": "One document's outcome inside the aggregate: the same three-valued answer, the same four blocked reasons and the same closed violation vocabulary as the single-document schema, referenced rather than restated -- and deliberately **without** a `schema` block of its own, which `unevaluatedProperties: false` is what actually forbids. The same keyword is what keeps a `message` field out: a validator reports a violation by quoting the schema, that text is licensed content, and a record travels into reports and evidence bundles.",
+      "type": "object",
+      "properties": {
+        "document_digest": {
+          "description": "The SHA-256 of the bytes that were validated, or `null` only where there were no bytes to hash -- a document that could not be opened at all. Every other blocked document still carries its digest: the assessor must know which document went unchecked, and this is also the value CI compares the file against to prove the record is not stale.",
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/nullable_sha256"
+        },
+        "outcome": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/outcome"
+        },
+        "reason": {
+          "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/nullable_blocked_reason"
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/violation"
+          }
+        }
+      },
+      "required": ["document_digest", "outcome", "reason", "violations"],
+      "unevaluatedProperties": false,
+      "allOf": [
+        {
+          "$comment": "`reason` is non-null exactly when the outcome is `blocked`, in both directions: neither an unexplained block nor a verdict carrying a leftover reason is representable.",
+          "if": {
+            "properties": { "outcome": { "const": "blocked" } },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/blocked_reason"
+              }
+            }
+          },
+          "else": {
+            "properties": { "reason": { "type": "null" } }
+          }
+        },
+        {
+          "$comment": "`invalid` means at least one violation was found, and nothing else carries any -- a `valid` verdict beside a violation, or an `invalid` one beside none, would each say two things at once.",
+          "if": {
+            "properties": { "outcome": { "const": "invalid" } },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": { "violations": { "minItems": 1 } }
+          },
+          "else": {
+            "properties": { "violations": { "maxItems": 0 } }
+          }
+        },
+        {
+          "$comment": "A digest is absent only where there are no bytes to hash, which is necessarily a blocked outcome. Stated one-directionally on purpose: the converse is false, since most blocked documents do carry a digest.",
+          "if": {
+            "properties": { "document_digest": { "type": "null" } },
+            "required": ["document_digest"]
+          },
+          "then": {
+            "properties": { "outcome": { "const": "blocked" } },
+            "required": ["outcome"]
+          }
+        }
+      ]
+    }
+  }
+}

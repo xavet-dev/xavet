@@ -1,0 +1,36 @@
+# Project-authored conformance fixture (M3B-1a task 5): several documents under one shared schema
+# block, one of them invalid. The two verdicts disagree about the document and agree about the
+# schema, which is exactly what makes the aggregate meaningful -- a record is one run.
+schema_version: '1'
+schema:
+  entry: root.xsd
+  release: XAVET fixture release 1
+  source_label: project-authored fixture schema, not licensed content
+  closure_digests:
+    common/types.xsd: d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7d4e5f6a7
+    root.xsd: c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6c3d4e5f6
+validator:
+  name: xmlschema
+  version: 4.2.0
+validated_at: '2026-08-11'
+documents:
+  documents/architecture.arxml:
+    document_digest: a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4
+    outcome: valid
+    reason: null
+    violations: []
+  documents/behavior.arxml:
+    document_digest: b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5b2c3d4e5
+    outcome: invalid
+    reason: null
+    violations:
+    - path: /AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[2]
+      kind: element-not-permitted-here
+      location:
+        line: 42
+        column: 4
+    - path: /AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[2]/SHORT-NAME[1]
+      kind: value-not-permitted
+      location:
+        line: 43
+        column: 6

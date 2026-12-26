@@ -1,0 +1,620 @@
+# reference/epb/expected/expected_arxml_graph.yaml
+#
+# GENERATED (Task 12 of docs/plans/completed/20260718-golden-reference-epb-v1.md) --
+# do not hand-edit. Produced by
+# `python -m tools.harness.expected` from
+# tools.harness.arxml.load_canonical_graph()'s combined extracted+authored
+# typed graph (reference/epb/arch/Epb_ConfigI.arxml +
+# Epb_ConfigI_authored.arxml). This file only *projects* that graph into a
+# serializable shape (see expected.py::derive_expected_graph_doc) -- it does
+# not add or re-derive any fact of its own, so it cannot drift from arxml.py
+# without tools/harness/tests/test_expected.py catching it.
+#
+# This is a reference-internal normalized typed-graph oracle and reusable
+# comparison primitive (tools.harness.expected.compare_graph):
+# entity presence, port DIRECTION, interface/type BINDING, connector
+# ENDPOINTS (both sides), and enum-literal MAPPING are all checked -- not
+# mere name presence (see the plan's "Expected-output semantic diff (not
+# mere presence)" note). Entities the candidate has that are absent here are
+# flagged as extra (severity "warning"), never silently ignored. It is not
+# yet a SUT-neutral acceptance oracle: that additionally requires a scoped
+# expected projection, standard candidate normalization, identity mapping,
+# and a predeclared per-test policy for extra entities.
+#
+components:
+- name: Chassis
+  provenance: extracted
+  ports:
+  - EpbActvn
+  - EpbDrvrActvnIndcn
+  - OperMod
+- name: Epb
+  provenance: extracted
+  ports:
+  - BodyPitchAgAbsltEstimd
+  - EpbActrFltSt
+  - EpbActrMod
+  - EpbActrTq
+  - EpbActvn
+  - EpbBtnCtrlSt
+  - EpbDrvrActvnIndcn
+  - OperMod
+  - PrkgBrkAppldIndcn
+  - SsmReqTypToEpb
+  - SsmStToEpb
+  - VehBrkTqGrdtReqToEpb
+  - VehBrkTqReqToEpb
+  - VehHldSt
+- name: EpbCtrl
+  provenance: authored
+  ports:
+  - EpbActrDiagRaw
+  - EpbSwitchPos
+- name: Ssm
+  provenance: extracted
+  ports:
+  - EpbActrFltSt
+  - EpbActrMod
+  - EpbActrTq
+  - EpbBtnCtrlSt
+  - PrkgBrkAppldIndcn
+  - SsmReqTypToEpb
+  - SsmStToEpb
+  - VehBrkTqGrdtReqToEpb
+  - VehBrkTqReqToEpb
+  - VehHldSt
+- name: Susp
+  provenance: extracted
+  ports:
+  - BodyPitchAgAbsltEstimd
+ports:
+- name: BodyPitchAgAbsltEstimd
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: BodyPitchAg1
+  owner_component: Epb
+- name: BodyPitchAgAbsltEstimd
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: BodyPitchAg1
+  owner_component: Susp
+- name: EpbActrDiagRaw
+  provenance: authored
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: EpbActrDiagRaw1
+  owner_component: EpbCtrl
+- name: EpbActrFltSt
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: EpbActrFltSt1
+  owner_component: Epb
+- name: EpbActrFltSt
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: EpbActrFltSt1
+  owner_component: Ssm
+- name: EpbActrMod
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: EpbActrMod1
+  owner_component: Epb
+- name: EpbActrMod
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: EpbActrMod1
+  owner_component: Ssm
+- name: EpbActrTq
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: EpbActrTq1
+  owner_component: Epb
+- name: EpbActrTq
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: EpbActrTq1
+  owner_component: Ssm
+- name: EpbActvn
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: EpbActvn1
+  owner_component: Chassis
+- name: EpbActvn
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: EpbActvn1
+  owner_component: Epb
+- name: EpbBtnCtrlSt
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: EpbBtnCtrlSt1
+  owner_component: Epb
+- name: EpbBtnCtrlSt
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: EpbBtnCtrlSt1
+  owner_component: Ssm
+- name: EpbDrvrActvnIndcn
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: EpbDrvrActvnIndcn1
+  owner_component: Chassis
+- name: EpbDrvrActvnIndcn
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: EpbDrvrActvnIndcn1
+  owner_component: Epb
+- name: EpbSwitchPos
+  provenance: authored
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: EpbSwitchPos1
+  owner_component: EpbCtrl
+- name: OperMod
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: OperModSt1
+  owner_component: Chassis
+- name: OperMod
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: OperModSt1
+  owner_component: Epb
+- name: PrkgBrkAppldIndcn
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: PrkgBrkAppldIndcn1
+  owner_component: Epb
+- name: PrkgBrkAppldIndcn
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: PrkgBrkAppldIndcn1
+  owner_component: Ssm
+- name: SsmReqTypToEpb
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: BrkReqTyp1
+  owner_component: Epb
+- name: SsmReqTypToEpb
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: BrkReqTyp1
+  owner_component: Ssm
+- name: SsmStToEpb
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: SsmSt1
+  owner_component: Epb
+- name: SsmStToEpb
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: SsmSt1
+  owner_component: Ssm
+- name: VehBrkTqGrdtReqToEpb
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: VehBrkTqGrdtReq1
+  owner_component: Epb
+- name: VehBrkTqGrdtReqToEpb
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: VehBrkTqGrdtReq1
+  owner_component: Ssm
+- name: VehBrkTqReqToEpb
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: VehBrkTqReq1
+  owner_component: Epb
+- name: VehBrkTqReqToEpb
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: VehBrkTqReq1
+  owner_component: Ssm
+- name: VehHldSt
+  provenance: extracted
+  kind: R-PORT-PROTOTYPE
+  direction: R
+  interface: VehHldSt1
+  owner_component: Epb
+- name: VehHldSt
+  provenance: extracted
+  kind: P-PORT-PROTOTYPE
+  direction: P
+  interface: VehHldSt1
+  owner_component: Ssm
+interfaces:
+- name: BodyPitchAg1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: BodyPitchAg
+  type: Ag1
+- name: BrkReqTyp1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: BrkReqTyp
+  type: BrkReqTyp1
+- name: EpbActrDiagRaw1
+  provenance: authored
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: EpbActrDiagRaw
+  type: EpbActrDiagRawSt1
+- name: EpbActrFltSt1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: EpbActrFltSt
+  type: DevErrSt2
+- name: EpbActrMod1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: EpbActrMod
+  type: BrkActrMod1
+- name: EpbActrTq1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: EpbActrTq
+  type: Tq4
+- name: EpbActvn1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: EpbActvn
+  type: DevSt4
+- name: EpbBtnCtrlSt1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: EpbBtnCtrlSt
+  type: EpbBtnCtrlSt1
+- name: EpbDrvrActvnIndcn1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: EpbDrvrActvnIndcn
+  type: DevSt4
+- name: EpbSwitchPos1
+  provenance: authored
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: EpbSwitchPos
+  type: EpbSwitchPosSt1
+- name: OperModSt1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: St
+  type: OperModSt1
+- name: PrkgBrkAppldIndcn1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: PrkgBrkAppldIndcn
+  type: DevSt4
+- name: SsmSt1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: SsmSt
+  type: DevErrSt2
+- name: VehBrkTqGrdtReq1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: VehBrkTqGrdtReq
+  type: TqGrdt1
+- name: VehBrkTqReq1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: VehBrkTqReq
+  type: Tq4
+- name: VehHldSt1
+  provenance: extracted
+  kind: SENDER-RECEIVER-INTERFACE
+  is_service: 'false'
+  data_element: VehHldSt
+  type: VehHldSt1
+data_types:
+- name: Ag1
+  provenance: extracted
+  category: VALUE
+  compu_method: Ag1
+  unit: Rad
+- name: BrkActrMod1
+  provenance: extracted
+  category: VALUE
+  compu_method: BrkActrMod1
+  unit: NoUnit
+- name: BrkReqTyp1
+  provenance: extracted
+  category: VALUE
+  compu_method: BrkReqTyp1
+  unit: NoUnit
+- name: DevErrSt2
+  provenance: extracted
+  category: VALUE
+  compu_method: DevErrSt2
+  unit: NoUnit
+- name: DevSt4
+  provenance: extracted
+  category: VALUE
+  compu_method: DevSt4
+  unit: NoUnit
+- name: EpbActrDiagRawSt1
+  provenance: authored
+  category: VALUE
+  compu_method: EpbActrDiagRawSt1
+  unit: NoUnit
+- name: EpbBtnCtrlSt1
+  provenance: extracted
+  category: VALUE
+  compu_method: EpbBtnCtrlSt1
+  unit: NoUnit
+- name: EpbSwitchPosSt1
+  provenance: authored
+  category: VALUE
+  compu_method: EpbSwitchPosSt1
+  unit: NoUnit
+- name: OperModSt1
+  provenance: extracted
+  category: VALUE
+  compu_method: OperModSt1
+  unit: NoUnit
+- name: Tq4
+  provenance: extracted
+  category: VALUE
+  compu_method: Tq4
+  unit: NwtMtr
+- name: TqGrdt1
+  provenance: extracted
+  category: VALUE
+  compu_method: TqGrdt1
+  unit: NwtMtrPerSec
+- name: VehHldSt1
+  provenance: extracted
+  category: VALUE
+  compu_method: VehHldSt1
+  unit: NoUnit
+compu_methods:
+- name: Ag1
+  provenance: extracted
+  category: VALUE
+  enum_literals: []
+- name: BrkActrMod1
+  provenance: extracted
+  category: TEXTTABLE
+  enum_literals:
+  - Reld
+  - DurgRels
+  - DurgApply
+  - Appld
+  - BrkgCtrlDyn
+- name: BrkReqTyp1
+  provenance: extracted
+  category: TEXTTABLE
+  enum_literals:
+  - NoReq
+  - CmdToEpbSet
+  - SpclMod
+- name: DevErrSt2
+  provenance: extracted
+  category: TEXTTABLE
+  enum_literals:
+  - NoFlt
+  - Flt
+- name: DevSt4
+  provenance: extracted
+  category: TEXTTABLE
+  enum_literals:
+  - 'Off'
+  - 'On'
+  - Err
+- name: EpbActrDiagRawSt1
+  provenance: authored
+  category: TEXTTABLE
+  enum_literals:
+  - Nominal
+  - Fault
+- name: EpbBtnCtrlSt1
+  provenance: extracted
+  category: TEXTTABLE
+  enum_literals:
+  - NoReq
+  - ApplyReq
+  - RelsReq
+  - Actvd
+  - Ukwn
+- name: EpbSwitchPosSt1
+  provenance: authored
+  category: TEXTTABLE
+  enum_literals:
+  - Neutral
+  - ApplyPull
+  - ReleasePush
+- name: OperModSt1
+  provenance: extracted
+  category: TEXTTABLE
+  enum_literals:
+  - PrepIdle
+  - Idle
+  - PrepIdn
+  - IdAprvd
+  - AcsyPost
+  - Acsy
+  - IgnOnPost
+  - IgnOn
+  - EngRunng
+  - CrkPre
+  - Crk
+  - Invld
+- name: Tq4
+  provenance: extracted
+  category: VALUE
+  enum_literals: []
+- name: TqGrdt1
+  provenance: extracted
+  category: VALUE
+  enum_literals: []
+- name: VehHldSt1
+  provenance: extracted
+  category: TEXTTABLE
+  enum_literals:
+  - NoVehHld
+  - VehHldByEsc
+  - VehHldByEpb
+connectors:
+- name: BodyPitchAgAbsltEstimdOfSuspToBodyPitchAgAbsltEstimdOfEpb
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Susp
+    - BodyPitchAgAbsltEstimd
+  - - Epb
+    - BodyPitchAgAbsltEstimd
+- name: EpbActrFltStOfEpbToEpbActrFltStOfSsm
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Epb
+    - EpbActrFltSt
+  - - Ssm
+    - EpbActrFltSt
+- name: EpbActrModOfEpbToEpbActrModOfSsm
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Epb
+    - EpbActrMod
+  - - Ssm
+    - EpbActrMod
+- name: EpbActrTqOfEpbToEpbActrTqOfSsm
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Epb
+    - EpbActrTq
+  - - Ssm
+    - EpbActrTq
+- name: EpbActvnToEpbActvnOfEpb
+  provenance: extracted
+  kind: DELEGATION-SW-CONNECTOR
+  endpoints:
+  - - Epb
+    - EpbActvn
+  - - Chassis
+    - EpbActvn
+- name: EpbBtnCtrlStOfEpbToEpbBtnCtrlStOfSsm
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Epb
+    - EpbBtnCtrlSt
+  - - Ssm
+    - EpbBtnCtrlSt
+- name: EpbDrvrActvnIndcnToEpbDrvrActvnIndcnOfEpb
+  provenance: extracted
+  kind: DELEGATION-SW-CONNECTOR
+  endpoints:
+  - - Epb
+    - EpbDrvrActvnIndcn
+  - - Chassis
+    - EpbDrvrActvnIndcn
+- name: OperModToOperModOfEpb
+  provenance: extracted
+  kind: DELEGATION-SW-CONNECTOR
+  endpoints:
+  - - Epb
+    - OperMod
+  - - Chassis
+    - OperMod
+- name: PrkgBrkAppldIndcnOfSsmToPrkgBrkAppldIndcnOfEpb
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Ssm
+    - PrkgBrkAppldIndcn
+  - - Epb
+    - PrkgBrkAppldIndcn
+- name: SsmReqTypToEpbOfSsmToSsmReqTypToEpbOfEpb
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Ssm
+    - SsmReqTypToEpb
+  - - Epb
+    - SsmReqTypToEpb
+- name: SsmStToEpbOfSsmToSsmStToEpbOfEpb
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Ssm
+    - SsmStToEpb
+  - - Epb
+    - SsmStToEpb
+- name: VehBrkTqGrdtReqToEpbOfSsmToVehBrkTqGrdtReqToEpbOfEpb
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Ssm
+    - VehBrkTqGrdtReqToEpb
+  - - Epb
+    - VehBrkTqGrdtReqToEpb
+- name: VehBrkTqReqToEpbOfSsmToVehBrkTqReqToEpbOfEpb
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Ssm
+    - VehBrkTqReqToEpb
+  - - Epb
+    - VehBrkTqReqToEpb
+- name: VehHldStOfSsmToVehHldStOfEpb
+  provenance: extracted
+  kind: ASSEMBLY-SW-CONNECTOR
+  endpoints:
+  - - Ssm
+    - VehHldSt
+  - - Epb
+    - VehHldSt
+runnables:
+- name: Epb_Tick
+  provenance: authored
+  symbol: Epb_Tick
+  owner_component: EpbCtrl
+events:
+- name: Epb_Tick_TimingEvent
+  provenance: authored
+  kind: TIMING-EVENT
+  runnable_ref: /Epb_ConfigI_Authored/SwComponentTypes/EpbCtrl/Epb_InternalBehavior/Epb_Tick
+  period: '0.01'
+  owner_component: EpbCtrl

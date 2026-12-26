@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  XAVET project-authored candidate fixture (M3B-1b task 4). Not an AUTOSAR artifact and not
+  derived from one.
+
+  A port whose `REQUIRED-INTERFACE-TREF` names an interface this document does not define, and a
+  timing event whose `START-ON-EVENT-REF` names a runnable it does not define either. Both
+  references are well formed AUTOSAR paths; both point at nothing.
+
+  A dangling reference is **data**, not an error: it is exactly the kind of defect the comparison
+  in M3B-2 exists to report, and refusing to read the document would deny the comparator the
+  evidence. So the reader turns each into the key it names and records it, and the graph carries
+  `/Sut/Missing/NotDeclared` as an `interface_key` that no `interfaces` member answers.
+
+  A `*-REF`'s `DEST` attribute names a *type*, not a target, so this document is schema-valid
+  against R22-11: XSD cannot check that a reference resolves, which is another way of saying that
+  the loader and the validator could never have caught this and the reader must not pretend to.
+-->
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Sut</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Reader</SHORT-NAME>
+          <PORTS>
+            <R-PORT-PROTOTYPE>
+              <SHORT-NAME>SignalIn</SHORT-NAME>
+              <REQUIRED-INTERFACE-TREF DEST="SENDER-RECEIVER-INTERFACE">/Sut/Missing/NotDeclared</REQUIRED-INTERFACE-TREF>
+            </R-PORT-PROTOTYPE>
+          </PORTS>
+          <INTERNAL-BEHAVIORS>
+            <SWC-INTERNAL-BEHAVIOR>
+              <SHORT-NAME>ReaderBehaviour</SHORT-NAME>
+              <EVENTS>
+                <TIMING-EVENT>
+                  <SHORT-NAME>ReaderTick</SHORT-NAME>
+                  <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/Sut/Reader/ReaderBehaviour/NeverDeclared</START-ON-EVENT-REF>
+                  <PERIOD>0.005</PERIOD>
+                </TIMING-EVENT>
+              </EVENTS>
+            </SWC-INTERNAL-BEHAVIOR>
+          </INTERNAL-BEHAVIORS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

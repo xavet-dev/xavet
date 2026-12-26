@@ -1,0 +1,137 @@
+# tools/assessment/fixtures/expected-scope/incomplete-profile.yaml
+#
+# HAND-DERIVED oracle for `scope_resolver.resolve_scope(...)` on
+# fixtures/sut-profiles/incomplete-profile.yaml -- traced by hand through
+# `applicability-matrix.yaml`'s four `applies_to` shapes (Decision #2/#3) and
+# `gate_applicability`'s two-bucket rule (Decision #4), NOT produced by running the resolver. See
+# tests/test_sut_profile_scope_fixtures.py for the comparison.
+#
+# Source profile: layer `architecture`, three operations, all `applicable: true, mandatory: false`
+# (zero mandatory operations anywhere in the profile):
+#   - generate: use_case_refs [uc-incomplete], paths: [] (empty)
+#   - edit: use_case_refs: [] (empty), paths: [cli-edit, mandatory-no-llm]
+#   - validate: use_case_refs [uc-incomplete], paths: [cli-validate, mandatory-no-llm]
+#
+# Derivation:
+# - layers_in_scope: {architecture} has >=1 applicable operation (all three are) -> ["architecture"].
+# - per_layer_operations: generate/edit/validate are all applicable:true -> {"architecture":
+#   [edit, generate, validate]} (sorted).
+# - criterion_applicability:
+#   - all 31 "global" criteria apply unconditionally.
+#   - D1.1(requirements)/D1.3(behavior)/D1.5(verification)/D1.6(traceability)/
+#     D1.7(configuration): none of their required layers are claimed -> absent.
+#   - D1.2(architecture): architecture is claimed with >=1 applicable operation (any operation
+#     qualifies for a plain layer-scoped entry) -> present.
+#   - D1.4(architecture/behavior/implementation + generate/open-load): architecture is claimed AND
+#     `generate` is claimed applicable:true on it -- D1.4 only checks operation+applicable, not
+#     paths, so `generate`'s empty `paths` does not block this -> present.
+#   - D2.5(ai-assisted-path-present): scanning every applicable:true claim's paths --
+#     generate has none; edit's one path is mandatory-no-llm; validate's one path is
+#     mandatory-no-llm. No applicable claim has a non-mandatory-no-llm path -> absent.
+#   -> applicable_criteria = 31 global + D1.2 + D1.4 = 33 ids.
+# - gate_applicability (Decision #4 two-bucket split) -- this is the fixture that exercises the
+#   real two-bucket distinction:
+#   - mandatory-basis operations (applicable:true AND mandatory:true): NONE of the three
+#     operations are mandatory:true -> empty -> G0/G3 ABSENT (no gate record for either).
+#   - applicable-basis operations (applicable:true, any mandatory value): all three qualify
+#     -> non-empty -> G1/G2/G4/G5 PRESENT, each with the same three-entry operations_in_scope, in
+#     the profile's own declaration order (generate, edit, validate).
+
+layers_in_scope:
+  - architecture
+
+per_layer_operations:
+  architecture:
+    - edit
+    - generate
+    - validate
+
+applicable_criteria:
+  - D0.1
+  - D0.2
+  - D0.3
+  - D0.4
+  - D0.5
+  - D0.6
+  - D1.2
+  - D1.4
+  - D2.1
+  - D2.2
+  - D2.3
+  - D2.4
+  - D2.6
+  - D3.1
+  - D3.2
+  - D3.3
+  - D3.4
+  - D4.1
+  - D4.2
+  - D4.3
+  - D4.4
+  - DQ-01
+  - DQ-02
+  - DQ-03
+  - DQ-04
+  - DQ-05
+  - DQ-06
+  - DQ-07
+  - DQ-08
+  - DQ-09
+  - DQ-10
+  - DQ-11
+  - DQ-12
+
+# No G0/G3 records: zero mandatory:true operations exist anywhere in this profile.
+applicable_gates:
+  - gate_id: G1
+    criteria_links: [D0.1, D0.2]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: architecture
+        operation: generate
+        use_case_refs: [uc-incomplete]
+      - layer: architecture
+        operation: edit
+        use_case_refs: []
+      - layer: architecture
+        operation: validate
+        use_case_refs: [uc-incomplete]
+  - gate_id: G2
+    criteria_links: [D0.1, D1.4, D2.3]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: architecture
+        operation: generate
+        use_case_refs: [uc-incomplete]
+      - layer: architecture
+        operation: edit
+        use_case_refs: []
+      - layer: architecture
+        operation: validate
+        use_case_refs: [uc-incomplete]
+  - gate_id: G4
+    criteria_links: [D0.2, D1.5, D2.1, D3.2]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: architecture
+        operation: generate
+        use_case_refs: [uc-incomplete]
+      - layer: architecture
+        operation: edit
+        use_case_refs: []
+      - layer: architecture
+        operation: validate
+        use_case_refs: [uc-incomplete]
+  - gate_id: G5
+    criteria_links: [D2.4]
+    scope_basis: applicable
+    operations_in_scope:
+      - layer: architecture
+        operation: generate
+        use_case_refs: [uc-incomplete]
+      - layer: architecture
+        operation: edit
+        use_case_refs: []
+      - layer: architecture
+        operation: validate
+        use_case_refs: [uc-incomplete]

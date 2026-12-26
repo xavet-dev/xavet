@@ -1,0 +1,62 @@
+{
+  "schema_version": "1",
+  "source": {
+    "file_name": "colliding-ports.arxml",
+    "content_hash": "01733c3655857c5b98f05fc939ec548b6f6cd18b4ed13770e0e1ad9a6b18d6c7",
+    "byte_size": 1330
+  },
+  "entities": {
+    "components": {
+      "/Sut/Components/EpbController": {
+        "short_name": "EpbController",
+        "kind": "APPLICATION-SW-COMPONENT-TYPE",
+        "ports": [
+          "/Sut/Components/EpbController/SwitchPos"
+        ],
+        "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]",
+        "location": {
+          "line": 12,
+          "column": 6
+        }
+      }
+    },
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [
+    {
+      "key": "/Sut/Components/EpbController/SwitchPos",
+      "occurrences": [
+        {
+          "collection": "ports",
+          "record": {
+            "short_name": "SwitchPos",
+            "direction": "P",
+            "interface_key": "/Sut/Interfaces/EpbSwitchPos",
+            "owner_key": "/Sut/Components/EpbController"
+          },
+          "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]/PORTS[1]/P-PORT-PROTOTYPE[1]",
+          "location": {
+            "line": 18,
+            "column": 10
+          }
+        }
+      ]
+    }
+  ],
+  "unmodelled_nodes": {
+    "count": 3,
+    "tags": {
+      "http://autosar.org/schema/r4.0|AR-PACKAGES": 1,
+      "http://autosar.org/schema/r4.0|ELEMENTS": 1,
+      "http://autosar.org/schema/r4.0|PORTS": 1
+    }
+  },
+  "defects": []
+}

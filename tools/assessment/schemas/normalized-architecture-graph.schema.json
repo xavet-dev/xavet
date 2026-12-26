@@ -1,0 +1,522 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:normalized-architecture-graph:v1",
+  "title": "XAVET Normalized Architecture Graph",
+  "description": "**One ARXML document** read into the shape a comparison can consume (M3B-1b). The document may come from any tool: nothing here is stated in terms of the EPB reference, no field enumerates a name this project happens to know, and `key` and `path` are constrained by *shape* rather than by vocabulary, because a candidate export names elements this project has never seen. Producing this graph is not judging it -- the comparison against an expected projection, and every finding that follows, is M3B-2. Three identifiers do three jobs: `key` is canonical identity (the `SHORT-NAME` chain, entities only) and is what a comparator reconciles; `path` is a structural address with a positional index at every level, unique by construction, and is what tells two occurrences of one collided key apart in this document -- M3B-2's findings cite the key rather than the address, so it is read by a human opening the file; `location` is line and column, for a human opening the file. The provenance-free half of this document -- everything but `source`, `path`, `location` and `unmodelled_nodes` -- is described by `normalized-architecture-projection`, which is what order- and prefix-invariance is asserted over, since `content_hash`, `path` and `location` describe bytes and *must* change when a document is reordered. Collections are keyed objects rather than arrays because JSON Schema can express `uniqueItems` but not \"sorted by field\": keyed, membership is unordered and key uniqueness is structural, and serialization order becomes a property of the writer, tested where it belongs.",
+  "type": "object",
+  "properties": {
+    "schema_version": { "$ref": "#/$defs/schema_version" },
+    "source": { "$ref": "#/$defs/source" },
+    "entities": { "$ref": "#/$defs/entities" },
+    "unknown_entities": {
+      "description": "Every element in a recognized AUTOSAR namespace that carries its own `SHORT-NAME` and that the reader does not model, keyed by its canonical key. What the reader cannot model it records rather than discards, and it records it *here* -- at the level where that is meaningful. A structural node has no identity of its own and is counted in `unmodelled_nodes` instead; enumerating the reference's 457 of them would bury the four or five that matter under plumbing.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/key" },
+      "additionalProperties": { "$ref": "#/$defs/unknown_entity" }
+    },
+    "duplicate_entities": {
+      "description": "Keys carried by more than one element, each with **all** of its occurrences in full. AUTOSAR forbids two elements sharing a path, so a collision is a real defect worth reporting -- but a keyed map holds one entity per key, so the second element has nowhere to live and recording only the colliding paths would keep the fact and lose the evidence. A colliding key therefore puts **none** of its occurrences in `entities` and all of them here: an ambiguous key cannot be compared anyway, so promoting one would make a comparator silently compare against whichever the reader happened to see first, and two occurrences that *differ* -- one path declared once as a P-port and once as an R-port -- are a sharper finding than two that merely coexist. That the two sides never share a key is **not** stated here: JSON Schema compares no key sets across subtrees, so disjointness is asserted procedurally in the reader's own suite.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/duplicate_group" }
+    },
+    "unmodelled_nodes": { "$ref": "#/$defs/unmodelled_nodes" },
+    "defects": { "$ref": "#/$defs/defects" }
+  },
+  "required": [
+    "schema_version",
+    "source",
+    "entities",
+    "unknown_entities",
+    "duplicate_entities",
+    "unmodelled_nodes",
+    "defects"
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "schema_version": {
+      "description": "This document's own version, `const` rather than an enumeration in the vocabulary catalog: it is a property of the *schema*, not an assessment-facing term, and a second version would be a second schema file with its own `$id`.",
+      "const": "1"
+    },
+    "key": {
+      "description": "Canonical identity: the `/`-joined chain of `SHORT-NAME` values from the document root, namespace prefixes stripped, with **no** positional index. Entities only -- a structural node has no `SHORT-NAME` and therefore no key. Constrained by shape, never by a list of names: `[` and `]` are excluded precisely so a structural address cannot be written where an identity is required, and every segment must be non-empty so `/A//B` and `/A/B/` are not two spellings of one key. These are not constraints the reader may fail: a document whose short name or reference carries one of them is *escaped* into this shape (`%2F`, `%5B`, `%5D`, `%25` and `%00` for an empty segment, `%`-first so the escape is injective) rather than refused or emitted ambiguously, the raw value stays in the record's `short_name`, and the escape is listed in `defects`. Without that, `<SHORT-NAME>A/B</SHORT-NAME>` inside `Pkg` and an entity `B` inside a package `A` would carry one key, and a candidate document could name another entity's identity. Line breaks are refused ahead of everything else, because Python's `re` -- the engine `jsonschema` uses -- matches `$` before a trailing newline, so `^...$` alone would accept `/A/B\\n`, a value that would compare unequal to the very key it claims to be.",
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])(/[^/\\[\\]\\r\\n]+)+$"
+    },
+    "nullable_key": {
+      "description": "A key, or `null` where the document names none. A `*-REF` is resolved to the key it names whether or not that key exists -- a dangling reference is data, and exactly the kind of defect M3B-2 exists to report -- so `null` here means the reference is *absent*, never that it failed to resolve.",
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/key" }]
+    },
+    "path": {
+      "description": "The structural address of the element this record was read from: the chain of local tag names with a 1-based positional index at each level, e.g. `/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[2]/ELEMENTS[1]/ATOMIC-SW-COMPONENT-TYPE[1]`. Unique by construction for every node, which is what lets a finding point at one of two entities that collide on a single key. Referenced from `arxml-schema-validation` rather than restated: M3B-1a addresses a schema violation by exactly this address, and two spellings of one structural address would be free to drift while both remained committed.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/structural_path"
+    },
+    "location": {
+      "description": "Where the element is written, as the parser reports it: 1-based line, 0-based column. Referenced from `arxml-schema-validation` for the reason `path` is.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/location"
+    },
+    "sha256": {
+      "description": "A bare lowercase SHA-256 hex digest, in the same spelling `arxml-schema-validation` and `reference/epb/PROVENANCE.md` already use, and referenced from there rather than restated.",
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:arxml-schema-validation:v1#/$defs/sha256"
+    },
+    "short_name": {
+      "description": "The element's own `SHORT-NAME`, **exactly as the document spelled it**, defect included. Required only to carry one non-whitespace character: a `/`, `[` or `]` is deliberately *permitted* here even though `key` forbids all three, and so are a line break and surrounding whitespace, which `key` normalizes away. Those rules are one decision. A short name carrying a `/` would make a key ambiguous about where a segment ends -- `A/B` under `Pkg` is spelled the same as `B` under `A` -- and one carrying whitespace would make `  Padded  ` and `Padded` a single key, so either shape lets a candidate document forge another entity's identity, or evict a real entity into `duplicate_entities`, by naming an element carefully. The reader therefore *repairs the key* (`%2F`, `%5B`, `%5D`, `%`-first so the escape is injective; whitespace normalized, because an identity carrying a line break would compare unequal to the very key it claims to be) and keeps the document's own name here, listing the departure in `defects` as `short-name-escaped`. A record that normalized this field too would leave two evicted occurrences looking identical, with the very spelling that separated them destroyed. Refusing such a document instead would make the reader a second, weaker validator and would deny the assessed party a report of its own defect. Deliberately **not** constrained to the AUTOSAR `Identifier` production, for the same reason -- which is also why whitespace reaches this field at all: `IDENTIFIER` admits none, so a document that pads a short name has already departed from the schema M3B-1a judges it against, and this reader records that rather than tidying it away.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "text": {
+      "description": "A text value read out of the document, whitespace-normalized -- leading and trailing whitespace stripped, internal runs collapsed to one space -- **unless** the document asked otherwise. `xml:space=\"preserve\"` suppresses normalization for its subtree, which AUTOSAR declares and which a reader may not quietly override, so a value read from a preserved subtree can carry a line break and this type therefore permits one. That is the whole of the widening: the alternative was to rewrite content a document explicitly asked to be left alone, and a value the reader silently reflowed would be a value no comparison could trust. Every such value is listed in `defects` as `line-break-in-value`, so the departure from the normalized shape is visible as data rather than inferred. Never enumerated -- a `CATEGORY` or a `kind` is whatever the candidate wrote, and a closed set here would refuse a document rather than describe it.",
+      "type": "string"
+    },
+    "nullable_text": {
+      "description": "A text value, or `null` where the document carries none. Every field of every record is *present*; a field the document does not state is `null` rather than missing, so a consumer never has to distinguish \"absent\" from \"absent for a different reason\".",
+      "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/text" }]
+    },
+    "nullable_boolean": {
+      "oneOf": [{ "type": "null" }, { "type": "boolean" }]
+    },
+    "key_list": {
+      "description": "Keys, in the writer's canonical order. Not `uniqueItems`: a candidate that names the same key twice is describing a defect, and a schema that refused it would deny the comparator the evidence.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/key" }
+    },
+    "file_name": {
+      "description": "The document's **basename**, never a path. The graph travels into evidence bundles, so no directory from the operator's -- or the assessed party's -- filesystem may enter it. `/` and `\\` are both excluded, and so are `.` and `..`, which name a directory rather than a document, and a line break. POSIX permits a file name to carry a backslash or a line break, so the reader percent-escapes both (`%5C`, `%0D`, `%0A`, `%`-first) rather than emitting a graph this pattern rejects. That escape is **not** listed in `defects`: a defect is a departure from the *document's* bytes, and a name chosen on the operator's filesystem is not one of them.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![\\s\\S]*[\\r\\n])(?!\\.\\.?$)[^/\\\\\\r\\n]+$"
+    },
+    "source": {
+      "description": "What was read, and enough of it to prove *which* bytes were read. Provenance in full: nothing here survives into the semantic projection, and `content_hash` in particular is required to change when a document is reordered, which is exactly why invariance is asserted over the projection instead.",
+      "type": "object",
+      "properties": {
+        "file_name": { "$ref": "#/$defs/file_name" },
+        "content_hash": { "$ref": "#/$defs/sha256" },
+        "byte_size": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["file_name", "content_hash", "byte_size"],
+      "unevaluatedProperties": false
+    },
+    "component_fields": {
+      "description": "A software component's model content. Held as a bare field set with no `type` of its own so that the entity (which adds `path` and `location`) and the provenance-free record (which does not) are two closings of *one* declaration rather than two declarations that could drift.",
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "kind": { "$ref": "#/$defs/nullable_text" },
+        "ports": {
+          "description": "The keys of the ports written inside this component. A key here resolves to `entities.ports` in the ordinary case, but it may instead name a `duplicate_entities` group: a port whose key collides puts **none** of its occurrences in `entities`, and dropping it from its owner's list would lose the fact that the component declares it at all. A consumer looking a port up therefore checks both places, and finding the key in neither is itself a defect worth reporting.",
+          "$ref": "#/$defs/key_list"
+        }
+      },
+      "required": ["short_name", "kind", "ports"]
+    },
+    "port_fields": {
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "direction": { "$ref": "#/$defs/nullable_text" },
+        "interface_key": { "$ref": "#/$defs/nullable_key" },
+        "owner_key": { "$ref": "#/$defs/nullable_key" }
+      },
+      "required": ["short_name", "direction", "interface_key", "owner_key"]
+    },
+    "interface_fields": {
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "kind": { "$ref": "#/$defs/nullable_text" },
+        "is_service": { "$ref": "#/$defs/nullable_boolean" },
+        "data_elements": {
+          "description": "The interface's data elements, sorted by `(short_name, type_key)` rather than left in document order. A data element is identified by its `SHORT-NAME` within the aggregation, exactly as a port is within a component, so two exports listing the same elements in two orders describe one interface -- and since invariance is asserted over the projection, document order here would report a difference where there is none. `enum_literals` is the deliberate counter-case: `COMPU-SCALES` is a sequence, and which literal comes first is part of what a texttable means. Each element is *also* an element carrying its own `SHORT-NAME`, so each is accounted for once on its own -- as an entity of some collection or as an unknown entity -- and appears here as model content of the interface. Being named here is not being modelled.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/data_element" }
+        }
+      },
+      "required": ["short_name", "kind", "is_service", "data_elements"]
+    },
+    "data_element": {
+      "type": "object",
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "type_key": { "$ref": "#/$defs/nullable_key" }
+      },
+      "required": ["short_name", "type_key"],
+      "unevaluatedProperties": false
+    },
+    "data_type_fields": {
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "category": { "$ref": "#/$defs/nullable_text" },
+        "compu_method_key": { "$ref": "#/$defs/nullable_key" },
+        "unit_key": {
+          "description": "The key named by the type's `UNIT-REF`, or `null` where it names none. A key rather than the reference's raw text, and named `unit_key` rather than `unit` so the field says which it is: \"a `*-REF` becomes the key it names\" is the reader's canonicalization rule, and a field holding raw text would make `Rad` and `/Pkg/Rad` two different values of one reference in a field a comparison turns on.",
+          "$ref": "#/$defs/nullable_key"
+        }
+      },
+      "required": ["short_name", "category", "compu_method_key", "unit_key"]
+    },
+    "compu_method_fields": {
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "category": { "$ref": "#/$defs/nullable_text" },
+        "enum_literals": {
+          "description": "The method's texttable literals, in the order `COMPU-SCALES` declares them. **This is the one collection in this schema that is not sorted, and its order is model content.** Every other collection -- `ports`, `data_elements`, `endpoints`, `key_list` -- is sorted so that two documents differing only in the order they wrote things in produce the same projection; a `COMPU-SCALES` is a sequence, and which literal comes first is part of what a texttable means, so sorting here would erase a difference rather than normalize one. A consumer comparing two projections must therefore compare this array as a sequence: a difference in its order is a real difference, and it is the only order difference a projection can carry.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/text" }
+        }
+      },
+      "required": ["short_name", "category", "enum_literals"]
+    },
+    "connector_fields": {
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "kind": { "$ref": "#/$defs/nullable_text" },
+        "endpoints": {
+          "description": "The connector's ends, sorted by their own serialized bytes rather than left in document order -- the ends of a connector are a set, not a sequence, and the projection two equivalent documents must agree on cannot depend on which end a writer emitted first.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/endpoint" }
+        }
+      },
+      "required": ["short_name", "kind", "endpoints"]
+    },
+    "endpoint": {
+      "description": "One end of a connector, as the two keys it names. `role` is whatever the document called the reference (`PROVIDER-IREF`, `INNER-PORT-IREF`, ...) rather than a term this project chose, so a delegation and an assembly are distinguishable without either being interpreted here.",
+      "type": "object",
+      "properties": {
+        "role": { "$ref": "#/$defs/nullable_text" },
+        "component_key": { "$ref": "#/$defs/nullable_key" },
+        "port_key": { "$ref": "#/$defs/nullable_key" }
+      },
+      "required": ["role", "component_key", "port_key"],
+      "unevaluatedProperties": false
+    },
+    "runnable_fields": {
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "symbol": { "$ref": "#/$defs/nullable_text" },
+        "owner_key": { "$ref": "#/$defs/nullable_key" }
+      },
+      "required": ["short_name", "symbol", "owner_key"]
+    },
+    "event_fields": {
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "kind": { "$ref": "#/$defs/nullable_text" },
+        "runnable_key": { "$ref": "#/$defs/nullable_key" },
+        "period": { "$ref": "#/$defs/nullable_text" },
+        "owner_key": { "$ref": "#/$defs/nullable_key" }
+      },
+      "required": ["short_name", "kind", "runnable_key", "period", "owner_key"]
+    },
+    "unknown_fields": {
+      "description": "An entity the reader does not model: the name it was written under and its namespace-qualified tag. There is no attempt to guess at *modelled* fields -- no `category`, no `owner_key`, no reference -- since the tag is what M3B-2 needs in order to decide whether an unmodelled entity is unexpected, and anything more would be this reader interpreting a document it has just said it does not understand. `short_name` is not such a guess and is not optional either: it is the one field every entity has by construction, since an element is an entity precisely because it carries a `SHORT-NAME`, and two statements this schema makes elsewhere are false without it. `defect.field` names where in that entity's **record** a departure lives, and every `short-name-escaped`, `short-name-dropped` and `mixed-content-flattened` read from an unknown entity names `short_name`; and `defect.raw` may be normalized only because \"a repaired identity always reaches a record\", where the document's own spelling survives -- which is also what keeps two names differing only in padding distinguishable after both are evicted into `duplicate_entities`. A record holding only `tag` made both untrue for every entity outside the eight modelled collections.",
+      "properties": {
+        "short_name": { "$ref": "#/$defs/short_name" },
+        "tag": { "$ref": "#/$defs/qualified_tag" }
+      },
+      "required": ["short_name", "tag"]
+    },
+    "qualified_tag": {
+      "description": "An element's identity as the `(namespace URI, local name)` pair it really is, spelled `\"<namespace-uri>|<local-name>\"`. Namespace-qualified rather than a bare local name because a candidate export is exactly where namespaces get mixed: a vendor element called `PORT-PROTOTYPE` must be distinguishable from an AUTOSAR one, and a vendor extension must stay visible to M3B-2's `forbid`/`allow-listed`/`report-only` policy. The URI half may be empty (an element in no namespace at all); the local half may not. A `|` inside either half is escaped to `%7C`, a line break to `%0D`/`%0A` (and a `%` to `%25`, first, so the escape is injective), because a vendor may declare `xmlns:v=\"urn:vendor|weird\"`, whose unescaped spelling parses two ways, or `xmlns:v=\"urn:vendor&#10;weird\"` -- attribute-value normalization keeps a character reference -- whose unescaped spelling this pattern rejects outright; each such escape is listed in `defects`.",
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])[^|\\r\\n]*\\|[^|\\r\\n]+$"
+    },
+    "provenance_fields": {
+      "description": "The two fields that address bytes rather than model, required on every entity. Both are absent from the projection, and both *must* change when a document is reordered.",
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "location": { "$ref": "#/$defs/location" }
+      },
+      "required": ["path", "location"]
+    },
+    "component_entity": {
+      "type": "object",
+      "$ref": "#/$defs/component_fields",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "port_entity": {
+      "type": "object",
+      "$ref": "#/$defs/port_fields",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "interface_entity": {
+      "type": "object",
+      "$ref": "#/$defs/interface_fields",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "data_type_entity": {
+      "type": "object",
+      "$ref": "#/$defs/data_type_fields",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "compu_method_entity": {
+      "type": "object",
+      "$ref": "#/$defs/compu_method_fields",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "connector_entity": {
+      "type": "object",
+      "$ref": "#/$defs/connector_fields",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "runnable_entity": {
+      "type": "object",
+      "$ref": "#/$defs/runnable_fields",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "event_entity": {
+      "type": "object",
+      "$ref": "#/$defs/event_fields",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "unknown_entity": {
+      "type": "object",
+      "$ref": "#/$defs/unknown_fields",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "entities": {
+      "description": "The modelled entities, one keyed map per collection. Every collection is present even when empty, so a consumer never has to distinguish \"this document has no connectors\" from \"this reader forgot to say\".",
+      "type": "object",
+      "properties": {
+        "components": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "#/$defs/component_entity" }
+        },
+        "ports": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "#/$defs/port_entity" }
+        },
+        "interfaces": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "#/$defs/interface_entity" }
+        },
+        "data_types": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "#/$defs/data_type_entity" }
+        },
+        "compu_methods": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "#/$defs/compu_method_entity" }
+        },
+        "connectors": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "#/$defs/connector_entity" }
+        },
+        "runnables": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "#/$defs/runnable_entity" }
+        },
+        "events": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": { "$ref": "#/$defs/event_entity" }
+        }
+      },
+      "required": [
+        "components",
+        "ports",
+        "interfaces",
+        "data_types",
+        "compu_methods",
+        "connectors",
+        "runnables",
+        "events"
+      ],
+      "unevaluatedProperties": false
+    },
+    "component_record": {
+      "type": "object",
+      "$ref": "#/$defs/component_fields",
+      "unevaluatedProperties": false
+    },
+    "port_record": {
+      "type": "object",
+      "$ref": "#/$defs/port_fields",
+      "unevaluatedProperties": false
+    },
+    "interface_record": {
+      "type": "object",
+      "$ref": "#/$defs/interface_fields",
+      "unevaluatedProperties": false
+    },
+    "data_type_record": {
+      "type": "object",
+      "$ref": "#/$defs/data_type_fields",
+      "unevaluatedProperties": false
+    },
+    "compu_method_record": {
+      "type": "object",
+      "$ref": "#/$defs/compu_method_fields",
+      "unevaluatedProperties": false
+    },
+    "connector_record": {
+      "type": "object",
+      "$ref": "#/$defs/connector_fields",
+      "unevaluatedProperties": false
+    },
+    "runnable_record": {
+      "type": "object",
+      "$ref": "#/$defs/runnable_fields",
+      "unevaluatedProperties": false
+    },
+    "event_record": {
+      "type": "object",
+      "$ref": "#/$defs/event_fields",
+      "unevaluatedProperties": false
+    },
+    "unknown_record": {
+      "type": "object",
+      "$ref": "#/$defs/unknown_fields",
+      "unevaluatedProperties": false
+    },
+    "occurrence_record_union": {
+      "description": "The tagged union at the heart of a duplicate occurrence: `collection` selects which shape `record` has, expressed as a `oneOf` discriminated on it, so a record whose shape contradicts its tag fails validation rather than travelling as whichever collection the writer claimed. `unknown` is a member: a key can collide between something modelled and something the reader does not recognize, and the unmodelled occurrence must not be silently promoted into a modelled shape to fit. The nine collection names are restated **here** rather than referenced from `catalog/vocabulary.yaml`, which is the exemption `schema_version` takes for the same reason: they are properties of *this schema's own shape* -- each one names a `$defs` record in this file and selects it -- rather than assessment-facing terms an assessor ever reads, writes or configures. A tenth collection is a new record shape in this document, not a catalog entry, so the drift the no-inline-enum convention defends against cannot arise.",
+      "oneOf": [
+        {
+          "properties": {
+            "collection": { "const": "components" },
+            "record": { "$ref": "#/$defs/component_record" }
+          },
+          "required": ["collection", "record"]
+        },
+        {
+          "properties": {
+            "collection": { "const": "ports" },
+            "record": { "$ref": "#/$defs/port_record" }
+          },
+          "required": ["collection", "record"]
+        },
+        {
+          "properties": {
+            "collection": { "const": "interfaces" },
+            "record": { "$ref": "#/$defs/interface_record" }
+          },
+          "required": ["collection", "record"]
+        },
+        {
+          "properties": {
+            "collection": { "const": "data_types" },
+            "record": { "$ref": "#/$defs/data_type_record" }
+          },
+          "required": ["collection", "record"]
+        },
+        {
+          "properties": {
+            "collection": { "const": "compu_methods" },
+            "record": { "$ref": "#/$defs/compu_method_record" }
+          },
+          "required": ["collection", "record"]
+        },
+        {
+          "properties": {
+            "collection": { "const": "connectors" },
+            "record": { "$ref": "#/$defs/connector_record" }
+          },
+          "required": ["collection", "record"]
+        },
+        {
+          "properties": {
+            "collection": { "const": "runnables" },
+            "record": { "$ref": "#/$defs/runnable_record" }
+          },
+          "required": ["collection", "record"]
+        },
+        {
+          "properties": {
+            "collection": { "const": "events" },
+            "record": { "$ref": "#/$defs/event_record" }
+          },
+          "required": ["collection", "record"]
+        },
+        {
+          "properties": {
+            "collection": { "const": "unknown" },
+            "record": { "$ref": "#/$defs/unknown_record" }
+          },
+          "required": ["collection", "record"]
+        }
+      ]
+    },
+    "occurrence": {
+      "description": "One occurrence of a colliding key, in full: which collection it would have landed in, its complete record, and its own address. `collection` belongs to the occurrence rather than to the group because a key can collide **across** collections -- the same short-name path declared once as a component and once as an interface, or once as something modelled and once as something unrecognized -- and a group-level tag could not describe such a set without discarding whichever occurrence disagreed with it.",
+      "type": "object",
+      "$ref": "#/$defs/occurrence_record_union",
+      "allOf": [{ "$ref": "#/$defs/provenance_fields" }],
+      "unevaluatedProperties": false
+    },
+    "duplicate_group": {
+      "description": "One colliding key and every occurrence of it. `minItems: 2` is what makes \"duplicate\" mean what it says: a group with one occurrence describes an entity that belongs in `entities`, and a group with none describes nothing at all.",
+      "type": "object",
+      "properties": {
+        "key": { "$ref": "#/$defs/key" },
+        "occurrences": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/occurrence" }
+        }
+      },
+      "required": ["key", "occurrences"],
+      "unevaluatedProperties": false
+    },
+    "defect_kind": {
+      "description": "Which departure one entry records. A closed set restated inline for the reason `occurrence_record_union`'s is: these name shapes of *this reader's own repair*, not assessment-facing terms, and another would be a new repair in the reader rather than a catalog entry. They are chosen to be closed over the **whole key chain**, not over one segment: an entity's key is the chain of segments its named ancestors contribute, and the document chooses both which elements contribute and what each one contributes, so both halves need a kind. `short-name-escaped`: the key's own last segment does not spell the `SHORT-NAME` the document wrote -- a `/`, `[`, `]` or `%`, which the key escapes, or whitespace AUTOSAR's `IDENTIFIER` production does not admit, which it normalizes -- so the key and the record's `short_name` differ. The reader tests exactly that, the emitted key against the document's complete character content, rather than recomputing the escape and comparing it to itself, which is a test no upstream corruption of the name can fail. `short-name-dropped`: the document wrote a `SHORT-NAME` that this graph does not carry -- another one beside the one that became the name (which is the smallest non-blank spelling, chosen on the names rather than on the order they were written in, so that swapping two siblings cannot change every key beneath the element), a blank one, one in a vendor namespace, one on an element that a vendor wrapper, an enclosing `SHORT-NAME` or an enclosing **value element** -- a `CATEGORY`, `SYMBOL`, `PERIOD`, `IS-SERVICE`, `VT` or any `*-REF` this reader reads a key out of -- disqualifies from being an entity at all, or one written where no element's naming scan ever looked -- inside a foreign-namespace element, at any depth, since the scan runs only for an AUTOSAR-namespace element and only over its direct children. The rule is stated over the **document**: every element whose local name is `SHORT-NAME` is either carried as some element's name or recorded here. An earlier wording, \"every element that could have contributed and did not\", was literally false, and a committed fixture carried two unreported names under it. Every such name matters even where the element carrying it is a structural node, because a name that contributes no segment is a **level missing from every key beneath it**: a package named only by a blank emits its component at `/Victim` rather than `/Pkg/Victim`, where it can collide with an unrelated real package and evict it. `key` is `null` for the ones read from a structural node, which has no identity of its own. **What no kind here covers, deliberately:** a document that writes no `SHORT-NAME` where one belongs, or a name where none does. An `AR-PACKAGE` carrying none at all contributes no segment and shifts every key beneath it exactly as a blank name does; an `<ELEMENTS><SHORT-NAME>Extra</SHORT-NAME>` makes a container that has no name into an entity and *adds* a level, shifting every key beneath it to `/Pkg/Extra/Comp`. Nothing is reported for either -- nothing was written in the first case, and judging the second means deciding which tags *ought* to carry a name, which is schema knowledge this reader does not have, and it is one table for both halves. The surplus half does leave a visible `unknown_entities` member carrying the offending tag, which is what a comparison can act on; visible is not reported. Such a document is invalid against R22-11, so detecting it is `xavet arxml validate`'s job and noticing that an expected entity is absent is the comparison's; for an untrusted candidate, `read` is composed with `validate` rather than trusted alone. `mixed-content-flattened`: an element this reader took a name or a value from carried element *children*, and all of its character data was read as one string. R22-11 types `SHORT-NAME` as `AR:IDENTIFIER`, which is `xsd:simpleContent`, so that shape is not one the schema can produce and reading it is a decision rather than a reading -- and one the document can aim, since `<SHORT-NAME>Pkg<SHORT-NAME>Comp</SHORT-NAME></SHORT-NAME>` shifts every descendant's key while the raw name and the emitted key still agree letter for letter. `value-dropped`: the document stated a field the record holds once more than once, and where one spelling is blank and another is not, the blank never wins the choice -- a stated value nulled by a prepended blank is a loss rather than a report -- two `PROVIDED-INTERFACE-TREF`s on one port, two `CATEGORY`s on one element -- and every spelling the record does not carry is recorded here. The one it does carry is chosen by a rule of the reader's own (the smallest emitted key or value) rather than by document order, so that permuting two contradictory siblings cannot change the bytes a comparison is made on. A port whose `*-TREF` spelling states a direction its own tag contradicts is the same thing said about `direction`: four element names are folded onto one `interface_key` only because the port's own direction makes the mapping recoverable, so where the two disagree the direction the record does not carry is recorded rather than lost. Stated in one sentence, the kind covers **every** value the document wrote at a place the record reads and did not carry away unchanged, whatever stopped it: a second contradictory spelling; a spelling *nested inside* the element that carries the field, since a connector endpoint's own `OUTER-PORT-REF` text and a `TARGET-P-PORT-REF` written inside it are two candidates for one `port_key` and the loser of that choice is recorded here like any other; a word no field of that type can hold, such as `<IS-SERVICE>yes</IS-SERVICE>`, which is neither of the two booleans XSD admits, so the record carries `null` and the word is recorded here rather than becoming indistinguishable from an absent element; and a port tag whose direction prefix is none of the three a `direction` can hold, which the port record -- the one record with no `kind` -- would otherwise lose entirely. A separate kind for each of those would hand a comparator several terms for one fact: the document wrote it, the record does not carry it. `reference-escaped`: the key emitted for a `*-REF` does not spell what the document wrote there -- an empty segment or a character a key may not carry, escaped, or a relative reference anchored at the root, which changes *which* entity the key names. Stated as that one comparison rather than as a list of shapes, so a repair route nobody has thought of yet is reported by the same entry rather than by a new kind. `qualified-tag-escaped`: a namespace URI carried the `|` a qualified tag is spelled with, or a line break the tag may not carry. `line-break-in-value`: `xml:space=\"preserve\"` carried a line break into a modelled value, which is kept rather than reflowed.",
+      "oneOf": [
+        { "const": "line-break-in-value" },
+        { "const": "mixed-content-flattened" },
+        { "const": "qualified-tag-escaped" },
+        { "const": "reference-escaped" },
+        { "const": "short-name-dropped" },
+        { "const": "short-name-escaped" },
+        { "const": "value-dropped" }
+      ]
+    },
+    "defect": {
+      "description": "One place the document held a shape this reader could not carry into the graph unchanged, with the document's own value beside it. Not a finding and not a verdict -- producing a graph is not judging it -- but not silence either: a repair nobody could see would be exactly the smoothing-away that makes an assessment worthless. `key` names the entity the departure was read from, or `null` for one read from a structural node, which has no identity of its own; `field` names where in that entity's **record** it lives -- `interface_key`, never `REQUIRED-INTERFACE-TREF`, so that a comparator does not have to re-implement the reader's element-to-field tables to learn what was affected; `raw` is the document's own value, so an entry is self-describing.",
+      "type": "object",
+      "properties": {
+        "defect": { "$ref": "#/$defs/defect_kind" },
+        "key": { "$ref": "#/$defs/nullable_key" },
+        "field": { "$ref": "#/$defs/text" },
+        "raw": {
+          "description": "The document's own value, whitespace-normalized wherever the reader normalizes the value it names, and otherwise untouched -- one rule rather than one per kind. A key is normalized unconditionally and a `SHORT-NAME` is normalized unconditionally into its key, so `raw` is normalized for every entry naming either; a modelled value is normalized unless `xml:space` asked otherwise, so `raw` keeps whatever that value kept, which is what lets `line-break-in-value` carry the line break it reports. That is not a stylistic choice: `defects` is the one piece of the reader's bookkeeping that survives into the semantic projection, and a projection whose bytes changed when a document was reindented would lose the property a comparison is made on -- so an entry travelling into one may not carry insignificant whitespace. Nothing is lost by it, because a repaired identity always reaches a record: `short_name` keeps the document's own spelling there, which is where two names differing only in padding stay distinguishable after both are evicted into `duplicate_entities`. A dropped name has no record and is normalized regardless, which is the trade stated where it is made: an unreadable projection costs more than the padding of a name the graph does not carry. Unconstrained in shape on purpose: this is precisely the value that did not fit a constrained field, and a pattern here would refuse to record the very defect the entry exists for.",
+          "type": "string"
+        }
+      },
+      "required": ["defect", "key", "field", "raw"],
+      "unevaluatedProperties": false
+    },
+    "defects": {
+      "description": "Every departure from the document's own bytes this reader had to make, deduplicated and sorted -- a *set* of departures rather than one entry per occurrence, since a vendor namespace escaped on four hundred elements says one thing four hundred times. Carries no `path` and no `location`, which is what lets the **same** block survive into the semantic projection: a comparison is what reports a defect, comparisons are made over projections, and a departure visible only in the graph would be one nobody could ever report. Empty for a document that needed no repair, which is every well-formed one.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/defect" }
+    },
+    "unmodelled_nodes": {
+      "description": "Everything that is not an entity -- the container wrappers, `DESC`, `L-2`, `ADMIN-DATA`, every `*-REF` leaf and every foreign-namespace element -- counted rather than enumerated, because none of them is individually addressable in a comparison and 457 of them would bury the handful that matter. Malformed structure among them is what M3B-1a's schema validation is for; this reader is not a second, weaker validator.",
+      "type": "object",
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "tags": {
+          "description": "How many nodes carried each namespace-qualified tag. Keyed by `\"<namespace-uri>|<local-name>\"` so a vendor extension is distinguishable from an AUTOSAR structural node: discarding the namespace here would make M3B-2's vendor-extension policy unimplementable. The values sum to `count` -- an identity JSON Schema cannot express, and one the reader's own suite asserts.",
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/qualified_tag" },
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "required": ["count", "tags"],
+      "unevaluatedProperties": false
+    }
+  }
+}

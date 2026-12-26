@@ -1,0 +1,61 @@
+{
+  "schema_version": "1",
+  "source": {
+    "file_name": "component-versus-interface.arxml",
+    "content_hash": "07e2f15cd8b22fc7f994e8c77abe2db079ac7151a2ed667f92d7930d3bc89246",
+    "byte_size": 940
+  },
+  "entities": {
+    "components": {},
+    "ports": {},
+    "interfaces": {},
+    "data_types": {},
+    "compu_methods": {},
+    "connectors": {},
+    "runnables": {},
+    "events": {}
+  },
+  "unknown_entities": {},
+  "duplicate_entities": [
+    {
+      "key": "/Sut/Shared/EpbSwitchPos",
+      "occurrences": [
+        {
+          "collection": "components",
+          "record": {
+            "short_name": "EpbSwitchPos",
+            "kind": "APPLICATION-SW-COMPONENT-TYPE",
+            "ports": []
+          },
+          "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/APPLICATION-SW-COMPONENT-TYPE[1]",
+          "location": {
+            "line": 11,
+            "column": 6
+          }
+        },
+        {
+          "collection": "ports",
+          "record": {
+            "short_name": "EpbSwitchPos",
+            "kind": "SENDER-RECEIVER-INTERFACE",
+            "is_service": null,
+            "data_elements": []
+          },
+          "path": "/AUTOSAR[1]/AR-PACKAGES[1]/AR-PACKAGE[1]/ELEMENTS[1]/SENDER-RECEIVER-INTERFACE[1]",
+          "location": {
+            "line": 19,
+            "column": 6
+          }
+        }
+      ]
+    }
+  ],
+  "unmodelled_nodes": {
+    "count": 2,
+    "tags": {
+      "http://autosar.org/schema/r4.0|AR-PACKAGES": 1,
+      "http://autosar.org/schema/r4.0|ELEMENTS": 1
+    }
+  },
+  "defects": []
+}

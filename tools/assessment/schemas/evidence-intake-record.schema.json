@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:assessment:evidence-intake-record:v1",
+  "title": "XAVET Evidence Intake Record",
+  "description": "One evidence item taken into an assessment session (M3A-2a). It **wraps** M1's frozen `evidence-reference.schema.json` rather than extending it: that document is `unevaluatedProperties: false` and frozen, it holds `{id, kind, locator, hash, collected_by, collected_at}` -- enough to point at an artifact reproducibly -- and it is deliberately not enough to decide admissibility, which turns on claim type, source independence, integrity, completeness, and binding to the same trial, configuration, checkpoint and artifact digest. Four of those five facts have nowhere to live in the frozen shape, so the reference is carried whole under `reference` and everything admissibility needs is added beside it. **The bytes are copied into the session store** and `object` names them there, exactly as `session-declaration.schema.json` copies a declaration's and for the identical reason: a hash recorded beside a `locator` pointing at a file on a machine the assessor does not control can only ever be asserted, and this project does not record assertions where it can record checks. `locator` keeps the original path, because that is where provenance belongs. **One id, not two**: `intake_id` is minted (`evi-` + a UUID4 hex) and M1's required `reference.id` is set to the same value, so `finding.source_refs` cannot end up citing whichever half was nearest. **No admissibility verdict is storable here.** Admissibility is derived on every read by `tools/assessment/admissibility.py` from the facts recorded below, because those facts keep changing after intake -- a trial closes, a superseding record lands, a second item arrives with a different digest for the same artifact -- and a stored verdict would then name a conclusion nothing recomputes and nothing compares. Intake likewise never refuses an item for being weak: stale, unbound or provenance-incomplete evidence is recorded with what it is, and the weakness is what the derived verdict says. This schema validates SHAPE ONLY. Three things it deliberately does not express: that `binding.trial_ref` names a trial this session tracks (`trial-unknown`) and that `supersedes` names an intake it tracks (`evidence-unknown`) -- both are the service's, which holds the manifest a document cannot see; and that `binding.checkpoint_ref` names a checkpoint that exists, which nothing can express yet because checkpoints are M3A-2b, the treatment and the reason `test-case.schema.json` gives its own `gates` array. What it *does* pin, rather than leaving to the service, is that a `log` carries a completeness qualifier: the roadmap's rule is specifically that a *completeness-qualified* execution log governs whether an operation ran, and an unqualified one does not, so a record read out of an archive must be tellable well-formed from malformed without the service that wrote it.",
+  "type": "object",
+  "properties": {
+    "intake_id": {
+      "$ref": "#/$defs/intake_ref",
+      "description": "This intake's identifier, minted when the item is recorded (`evi-` + 32 lowercase hex). It is also written into `reference.id`, which M1's frozen schema requires: one recorded act, one identifier."
+    },
+    "session_id": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The session this item was taken into, copied from `session.yaml`. It is what binds the document to the root that tracks it: content addressing proves only that the bytes match the name they are filed under, so another session's intake -- a valid document of the wrong session -- would otherwise verify perfectly when copied in and repointed at. The service that holds both compares them on every read and refuses a mismatch (`evidence-session-mismatch`), exactly as it does for a declaration, the participant register and a trial."
+    },
+    "reference": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:evidence-reference:v1",
+      "description": "M1's frozen evidence reference, carried whole and unmodified. `$ref`ed rather than restated so `evidence_kind`'s closed set and the `sha256:` digest shape keep exactly one definition, and so a change to M1's document cannot silently fail to reach this one. `reference.hash` is the digest of the **evidence file's own bytes** as stored; the digest of the SUT artifact a claim is *about* is a different fact and lives in `binding.artifact_digest`."
+    },
+    "object": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The name under which the copied bytes are tracked in `session.yaml.objects`, so a reader resolves them through the one escape-guarded lookup (`ManifestLayout.path_for`) rather than by composing a path. Reading them back re-hashes against the digest in the filename, which is what makes integrity a check rather than an assertion."
+    },
+    "source": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/evidence_source",
+      "description": "How independent of the system under test this item's production was. The fact claim-relative precedence turns on -- per the roadmap a SUT message or generated report is corroborating evidence only, whatever its kind. Distinct from `reference.kind`, which says what the artifact *is*; the member set lives in `catalog/vocabulary.yaml` and is `$ref`ed, never restated here."
+    },
+    "completeness": {
+      "$ref": "tag:tarandevich.org,2026:xavet:assessment:vocabulary:v1#/$defs/evidence_completeness",
+      "description": "Whether the item covers the whole of what it claims to. Required when `reference.kind` is `log` (pinned below) and optional otherwise -- optional rather than forbidden, because a partial capture of any kind is a real fact worth recording; what the roadmap's rule turns on is only that an *unqualified log* does not govern an `operation-executed` claim. Three-valued rather than boolean because \"known to have gaps\" and \"nobody established whether it has gaps\" are different facts and only the second is recoverable by asking."
+    },
+    "binding": {
+      "$ref": "#/$defs/binding"
+    },
+    "supersedes": {
+      "$ref": "#/$defs/intake_ref",
+      "description": "The `intake_id` of an earlier intake this one corrects. A superseding record is how evidence is corrected, because nothing is ever deleted: both records stay on disk and in the manifest -- the orphan-rather-than-delete rule declarations already follow, applied to a record with no named slot to repoint -- and an earlier audit entry names the one that was superseded. Chains are allowed. Existence is checked by the service (`evidence-unknown`), which holds the manifest this document cannot see."
+    },
+    "recorded_by": {
+      "$ref": "#/$defs/non_empty_string",
+      "description": "The assessor who ran `session evidence-add`, the same fact a declaration's `declared_by` carries. Distinct from `reference.collected_by`, which is a participant id resolved against the frozen register: who ran the command and who is answerable for the artifact are different facts, and only the second resolves into the register."
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the item was taken in, from the package's one timestamp source (`commit._now_utc_iso`). Distinct from `reference.collected_at`, which is when the artifact was collected."
+    }
+  },
+  "required": [
+    "intake_id",
+    "session_id",
+    "reference",
+    "object",
+    "source",
+    "binding",
+    "recorded_by",
+    "recorded_at"
+  ],
+  "allOf": [
+    {
+      "description": "A `log` carries a completeness qualifier; every other kind may carry one and need not. Written with `const` rather than an `enum`: this names one member of `evidence_kind` to select a branch, it does not restate the member set, which stays in `catalog/vocabulary.yaml` where `reference.kind` `$ref`s it. There is deliberately no `else`: the rule being expressed is that an unqualified *log* does not govern an `operation-executed` claim, not that completeness is meaningless elsewhere. Neither branch asserts `type: object` -- the top-level schema already does, so repeating it here would add nothing while forcing each branch to carry `unevaluatedProperties: false` (this repo's rule for every object subschema), which inside an `if`/`then` would reject every property that branch does not itself name and so break the very conditional it is part of.",
+      "if": {
+        "properties": {
+          "reference": {
+            "properties": {
+              "kind": {
+                "const": "log"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "reference"
+        ]
+      },
+      "then": {
+        "required": [
+          "completeness"
+        ]
+      }
+    }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intake_ref": {
+      "type": "string",
+      "description": "`evi-` + 32 lowercase hex characters -- one minted evidence-intake identifier, in the shape of the `dec-`/`tri-`/`chk-` family. The leading `(?![\\s\\S]*[\\r\\n])` closes the hole `arxml-schema-validation`'s `sha256` describes: the reference implementation of `pattern` is Python's `re`, where `$` also matches *before a trailing newline*, so the anchored pattern alone accepts `evi-...\\n` -- an id that compares unequal to the very record it claims to name, in a schema frozen at Release 0.1.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])evi-[0-9a-f]{32}$"
+    },
+    "checkpoint_ref": {
+      "type": "string",
+      "description": "`chk-` + 32 lowercase hex characters -- one minted operator-checkpoint identifier. Shape only: nothing here asserts the checkpoint exists. The leading `(?![\\s\\S]*[\\r\\n])` refuses a line break ahead of everything else, for the reason `intake_ref` gives: Python's `re` matches `$` before a trailing newline. The same pattern `trial-execution-record.schema.json` fixes, so M3A-2b inherits the prefix from both rather than choosing one.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])chk-[0-9a-f]{32}$"
+    },
+    "artifact_digest": {
+      "type": "string",
+      "description": "`sha256:` + 64 lowercase hex characters, whole and untruncated, so a digest comparison is a real content comparison. The leading `(?![\\s\\S]*[\\r\\n])` is what makes that comparison sound: Python's `re` matches `$` before a trailing newline, so the anchored pattern alone accepts a digest with a newline glued to it -- a value that compares unequal to the digest it claims to be.",
+      "pattern": "^(?![\\s\\S]*[\\r\\n])sha256:[0-9a-f]{64}$"
+    },
+    "binding": {
+      "type": "object",
+      "description": "What this item is evidence *within*: the roadmap's four binding dimensions, which is what makes binding a precondition of relevance rather than a tiebreak -- an item not bound to the same trial and configuration is not weaker for a claim, it is not evidence for that claim at all. Only the configuration baseline is required, because every session has exactly one and every item taken into a session was taken in under it.",
+      "properties": {
+        "trial_ref": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The `trial_id` this item was collected during, when it was collected during one. **Optional**: `gate-observation.schema.json` requires non-empty `evidence_refs` on every G0-G5 observation and those are session-level rather than per-trial, so gate evidence must be recordable against no trial -- and a required `trial_ref` in a schema frozen at Release 0.1 would have forced M3A-2b to change it. An item with no `trial_ref` is unbound to any trial, which the derived admissibility says in its reasons rather than treating as an error. Not pattern-constrained, for the reason the trial record's own `evidence_refs` are not: the reference is resolved against the session's tracked trials (`trial-unknown`), and a schema restating the identifier's shape would be a second place to change it. **Binding is not citation**: this says the item was collected during that trial, while the trial record's `evidence_refs` says the trial cited the item. They are independent facts and may name different trials; `evidence-show --trial` filters on this one, `session show`'s trial summary counts the other, and admissibility is derived against the trial named here."
+        },
+        "configuration_baseline_declaration": {
+          "$ref": "#/$defs/non_empty_string",
+          "description": "The `declaration_id` of the `configuration-baseline` declaration this session was conducted under -- the configuration dimension of the roadmap's binding rule. There is exactly one per session, so this is required on every item."
+        },
+        "artifact_digest": {
+          "$ref": "#/$defs/artifact_digest",
+          "description": "The digest of the **SUT artifact the claim is about**, which is a different thing from `reference.hash`, the digest of the evidence file itself: a validator's report *about* `out.arxml` is evidence whose own bytes hash one way and whose subject hashes another, and an `artifact-correctness` claim binds on the subject. Recorded as given and checked against nothing -- there is nothing in the session it could be checked against until a checkpoint names the artifact (M3A-2b) -- so precedence uses it as a binding key only."
+        },
+        "checkpoint_ref": {
+          "$ref": "#/$defs/checkpoint_ref",
+          "description": "The operator checkpoint this item was collected for, when it was collected for one. **Shape-constrained and existence-unchecked**: the record it would resolve against does not exist yet, checkpoints being M3A-2b, which is the treatment and the reason `test-case.schema.json` gives its own `gates` array. Nothing this milestone can write populates it. AMENDED 2026-09-04 (M3A-2b, Task 12), DESCRIPTION ONLY -- no shape here changes and the `checkpoint_ref` pattern above is byte-identical: the record this reference resolves against now exists (`checkpoint-record.schema.json`), so the field is both writable and existence-checked. `evidence_service.add_evidence` takes it from `evidence-add --checkpoint`, refuses an id this session tracks no procedural checkpoint record for (`checkpoint-unknown`) and writes nothing when it does. What it is *for* is one flow: evidence collected against an already-recorded checkpoint, typically for the re-record that supersedes a `Blocked` one after a resolution -- the first-record flow never carries it, because the `chk-` id is minted at record time and cannot be cited before it exists, so an item bound to no checkpoint stays the common case. Binding is not citation here either: this says the item was collected for that checkpoint, while the checkpoint record's own `evidence_refs` says the checkpoint cited the item."
+        }
+      },
+      "required": [
+        "configuration_baseline_declaration"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

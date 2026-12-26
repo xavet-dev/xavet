@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:tarandevich.org,2026:xavet:reference:epb:contracts:v1",
+  "title": "EPB canonical .c/.h symbol contracts (structural)",
+  "description": "Structural schema for reference/epb/canonical/contracts.yaml. Each contract names a symbol, its signature, and pre/postconditions tied to a behavior transition or a port. Whether the referenced behavior element/port actually exists elsewhere in the model is a cross-file check deferred to Task 8's cross-check step and the Task 13 resolver.",
+  "type": "object",
+  "required": ["contracts"],
+  "properties": {
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/contract" }
+    }
+  },
+  "$defs": {
+    "contract": {
+      "type": "object",
+      "required": ["symbol", "signature", "preconditions", "postconditions"],
+      "properties": {
+        "symbol": { "type": "string", "minLength": 1 },
+        "signature": { "type": "string", "minLength": 1 },
+        "preconditions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "postconditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "behavior_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The behavior transition (id) this contract realizes."
+        },
+        "port_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The ARXML port (short name) this contract realizes."
+        }
+      },
+      "anyOf": [
+        { "required": ["behavior_ref"] },
+        { "required": ["port_ref"] }
+      ],
+      "additionalProperties": true
+    }
+  }
+}

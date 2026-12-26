@@ -1,0 +1,2 @@
+﻿{"protocol":"xavet/1","id":"7","method":"scope.show","params":{"root":"/srv/assessments/ws-0001"}}
+{"protocol":"xavet/1","id":"resync","method":"workspace.show","params":{"root":"/srv/assessments/ws-0001"}}

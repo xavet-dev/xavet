@@ -23,11 +23,14 @@ are not well-formed XML, so a loader that read first would report `not-well-form
 from __future__ import annotations
 
 import builtins
+import encodings
 import hashlib
 import io
 import os
+import pkgutil
 import socket
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
@@ -858,6 +861,418 @@ def test_an_empty_file_is_refused_rather_than_loaded_as_an_empty_document(tmp_pa
         load_document(document)
 
     assert raised.value.reason == loading.REASON_NOT_WELL_FORMED
+
+
+#: Declared encodings that cannot be read. The first group is unknown to Python or is no text
+#: encoding, the second is known but not usable for `expat`, and `expat` refuses the third itself.
+#: `punycode` raises another class on 3.9 than on 3.14.
+UNSUPPORTED_ENCODINGS = [
+    *("foo", "x" * 300, "mbcs", "base64", "hex", "rot13", "zlib"),
+    *("shift_jis", "euc-jp", "gb2312", "big5", "utf-7", "utf-32", "punycode", "idna", "undefined"),
+    *("cp037", "cp500"),
+]
+
+
+def _declaring(encoding: str, content: bytes = b"", *, prefix: bytes = b"") -> bytes:
+    declaration = f'<?xml version="1.0" encoding="{encoding}"?>'.encode("ascii")
+    return prefix + declaration + b"<AUTOSAR>" + content + b"</AUTOSAR>"
+
+
+@pytest.mark.parametrize("encoding", UNSUPPORTED_ENCODINGS, ids=lambda name: name[:12])
+def test_a_document_in_an_encoding_that_cannot_be_read_is_unreadable(tmp_path, encoding):
+    """`file-unreadable` and not `not-well-formed`: nobody has read the document, so nothing can be
+    said about it. The name is text from the document, so the refusal does not repeat it."""
+    document = tmp_path / "declared.arxml"
+    document.write_bytes(_declaring(encoding))
+
+    with pytest.raises(LoadError) as raised:
+        load_document(document)
+
+    refusal = raised.value
+    assert refusal.reason == loading.REASON_FILE_UNREADABLE
+    assert refusal.detail == (
+        "the encoding that the document declares is not supported; a document that is saved as "
+        "UTF-8 and declares UTF-8 can be read"
+    )
+    # Where the name of the encoding begins.
+    assert refusal.location == Location(1, len('<?xml version="1.0" encoding="'))
+    assert refusal.path is None
+    assert refusal.__suppress_context__ and refusal.__cause__ is None
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        _declaring("foo", prefix=b"\xef\xbb\xbf"),
+        _declaring("shift_jis").decode("ascii").encode("utf-16"),
+    ],
+    ids=["utf-8-mark", "utf-16-mark"],
+)
+def test_a_byte_order_mark_does_not_change_the_refusal(tmp_path, data):
+    document = tmp_path / "marked.arxml"
+    document.write_bytes(data)
+
+    with pytest.raises(LoadError) as raised:
+        load_document(document)
+
+    assert raised.value.reason == loading.REASON_FILE_UNREADABLE
+
+
+def test_the_same_document_saved_as_utf_8_can_be_read(tmp_path):
+    """What the refusal says to the user."""
+    document = tmp_path / "saved.arxml"
+    text = "\u65e5\u672c"
+    document.write_bytes(_declaring("shift_jis", text.encode("shift_jis")))
+    with pytest.raises(LoadError):
+        load_document(document)
+
+    document.write_bytes(_declaring("UTF-8", text.encode("utf-8")))
+
+    assert load_document(document).root.text == text
+
+
+@pytest.mark.parametrize(
+    ("encoding", "text"),
+    [
+        ("UTF-8", "\u65e5"),
+        ("UTF-16", "\u65e5"),
+        ("ISO-8859-1", "\xe9"),
+        ("latin-1", "\xe9"),
+        ("windows-1252", "\u20ac"),
+        ("ISO-8859-15", "\u20ac"),
+        ("windows-1251", "\u0416"),
+        ("US-ASCII", "a"),
+    ],
+)
+def test_the_encodings_that_can_be_read(tmp_path, encoding, text):
+    document = tmp_path / "read.arxml"
+    declaration = f'<?xml version="1.0" encoding="{encoding}"?>'
+    document.write_bytes(f"{declaration}<AUTOSAR>{text}</AUTOSAR>".encode(encoding))
+
+    assert load_document(document).root.text == text
+
+
+@pytest.mark.parametrize("handler", ["start_element", "end_element", "character_data"])
+@pytest.mark.parametrize("bug", [LookupError, KeyError, ValueError, UnicodeError])
+@pytest.mark.parametrize("encoding", ["UTF-8", "windows-1252", "utf8", "iso-2022-jp"])
+def test_a_bug_in_a_handler_is_not_taken_for_an_encoding(
+    tmp_path, monkeypatch, handler, bug, encoding
+):
+    def broken(*_arguments):
+        raise bug("a bug")
+
+    monkeypatch.setattr(loading._DocumentBuilder, handler, broken)
+    document = tmp_path / "fine.arxml"
+    document.write_bytes(_declaring(encoding, b"text"))
+
+    with pytest.raises(bug, match="a bug"):
+        load_document(document)
+
+
+def test_a_handler_that_cannot_decode_something_is_a_bug_as_well(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        loading._DocumentBuilder, "start_element", lambda *_arguments: b"\xff".decode("utf-8")
+    )
+    document = tmp_path / "fine.arxml"
+    document.write_bytes(_declaring("UTF-8"))
+
+    with pytest.raises(UnicodeDecodeError):
+        load_document(document)
+
+
+#: Names for UTF-8 that Python knows and `expat` does not.
+UTF_8_SPELLINGS = ["utf8", "UTF8", "Utf8", "utf_8", "UTF_8", "U8", "utf-8-sig"]
+
+
+def _outcome(path: Path, data: bytes, **limits: int) -> tuple:
+    """Everything that the loader says about `data`, but for the digest and the size."""
+    path.write_bytes(data)
+    try:
+        loaded = load_document(path, **limits)
+    except LoadError as refusal:
+        return refusal.reason, refusal.detail, refusal.location, refusal.path
+    assert loaded.digest == hashlib.sha256(data).hexdigest()
+    assert loaded.byte_count == len(data)
+    return (
+        ElementTree.tostring(loaded.root, encoding="unicode"),
+        loaded.root_tag,
+        loaded.element_count,
+        loaded.max_depth,
+        loaded.locations,
+        list(loaded.element_paths.values()),
+        loaded.namespaces,
+    )
+
+
+@pytest.mark.parametrize("spelling", UTF_8_SPELLINGS)
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        '<?xml version="1.0" encoding="{}"?>',
+        "<?xml version='1.0' encoding='{}'?>",
+        '<?xml version = "1.0"\n encoding =\t"{}" standalone = "yes" ?>',
+    ],
+    ids=["double-quotes", "single-quotes", "spaces"],
+)
+@pytest.mark.parametrize("mark", [b"", b"\xef\xbb\xbf"], ids=["no-mark", "mark"])
+def test_every_spelling_of_utf_8_is_read_as_utf_8(tmp_path, spelling, declaration, mark):
+    content = (
+        "\n<!-- \xfc --><AUTOSAR xmlns='http://autosar.org/schema/r4.0' xmlns:v='urn:\xfc'>"
+        "\xfc<v:\xdc a='\u65e5'>\u672c</v:\xdc>\U0001f600<B/></AUTOSAR>"
+    )
+
+    def document(name: str) -> bytes:
+        return mark + (declaration.format(name) + content).encode("utf-8")
+
+    outcome = _outcome(tmp_path / "spelled.arxml", document(spelling))
+
+    assert "\u672c" in outcome[0] and "\U0001f600" in outcome[0]
+    assert outcome == _outcome(tmp_path / "usual.arxml", document("UTF-8"))
+
+
+@pytest.mark.parametrize("spelling", UTF_8_SPELLINGS)
+@pytest.mark.parametrize(
+    "content",
+    [
+        *(b"<AUTOSAR>\xfc</AUTOSAR>", b"<AUTOSAR><!-- \xc3 --></AUTOSAR>", b"<AUTOSAR a='\xff'/>"),
+        # `expat` before 2.4.5 accepts all these. Python cannot decode the first two.
+        *(b"<AUTOSAR><\xcc</AUTOSAR>", b"<AUTOSAR><B>x</B><\xc3</></AUTOSAR>"),
+        *(b"<AUTOSAR><Q\xe0\xe4\x9f/></AUTOSAR>", b"<AUTOSAR><Q a\xe0\xe4\x9f='1'/></AUTOSAR>"),
+        b'<AUTOSAR><?\xc1"?></AUTOSAR>',
+        *("<AUTOSAR>\xfc</B>".encode(), "\xfc".encode(), b""),
+    ],
+)
+def test_bytes_that_are_not_utf_8_stay_not_well_formed(tmp_path, spelling, content):
+    declaration = '<?xml version="1.0" encoding="{}"?>\n'
+    spelled = declaration.format(spelling).encode("ascii") + content
+    usual = declaration.format("UTF-8").encode("ascii") + content
+
+    outcome = _outcome(tmp_path / "spelled.arxml", spelled)
+
+    assert outcome[0] == loading.REASON_NOT_WELL_FORMED
+    assert outcome == _outcome(tmp_path / "usual.arxml", usual)
+
+
+@pytest.mark.parametrize("declared", ["", ' encoding="UTF-8"', ' encoding="utf8"'])
+@pytest.mark.parametrize("mark", [b"", b"\xef\xbb\xbf"], ids=["no-mark", "mark"])
+def test_a_name_that_is_not_utf_8_is_refused_where_it_stands(tmp_path, declared, mark):
+    start = mark + f'<?xml version="1.0"{declared}?>\n<AUTOSAR>\n<B/>'.encode("ascii")
+
+    outcome = _outcome(tmp_path / "name.arxml", start + b"<Q\xe0\xe4\x9f/></AUTOSAR>")
+
+    assert outcome[0] == loading.REASON_NOT_WELL_FORMED
+    assert outcome[2:] == (Location(3, len("<B/><Q")), "/AUTOSAR[1]")
+    # An error before the name is the one that counts.
+    earlier = start + b"\n</C>\n<Q\xe0\xe4\x9f/></AUTOSAR>"
+    assert _outcome(tmp_path / "name.arxml", earlier)[2] == Location(4, len("</"))
+
+
+@pytest.mark.parametrize("declared", ["", ' encoding="UTF-8"', ' encoding="utf8"'])
+def test_a_document_type_that_is_not_utf_8_does_not_let_entities_in(
+    tmp_path, monkeypatch, declared
+):
+    """An old `expat` accepts the name, and Python then removes the handlers that refuse them."""
+    seen = []
+    monkeypatch.setattr(
+        loading._DocumentBuilder, "start_doctype", lambda *arguments: seen.append(arguments)
+    )
+    document = f'<?xml version="1.0"{declared}?><!DOCTYPE '.encode("ascii")
+    entities = b"".join(b'<!ENTITY a%d "%s">' % (i, b"&a%d;" % (i - 1) * 10) for i in range(1, 6))
+    document += b'\xc3< [<!ENTITY a0 "x">' + entities + b"]><AUTOSAR>&a5;</AUTOSAR>"
+
+    outcome = _outcome(tmp_path / "entities.arxml", document)
+
+    assert outcome[0] == loading.REASON_NOT_WELL_FORMED
+    assert outcome[2] == Location(1, document.index(b"\xc3"))
+    assert seen == []
+
+
+@pytest.mark.parametrize("encoding", ["utf-16", "utf-16-le", "utf-16-be", "windows-1252"])
+def test_a_document_in_another_encoding_need_not_be_utf_8(tmp_path, encoding):
+    declared = "UTF-16" if encoding.startswith("utf-16") else encoding
+    text = f'<?xml version="1.0" encoding="{declared}"?><AUTOSAR><\xdc/></AUTOSAR>'
+
+    outcome = _outcome(tmp_path / "other.arxml", text.encode(encoding))
+
+    assert outcome[0] == "<AUTOSAR><\xdc /></AUTOSAR>"
+
+
+def test_a_very_long_declaration_is_read_as_well(tmp_path):
+    """Longer than the pieces in which Python feeds the parser."""
+    declaration = "<?xml version='1.0'" + " " * (1 << 20) + "encoding='utf8'?>"
+    data = (declaration + "<AUTOSAR>\xfc</AUTOSAR>").encode("utf-8")
+
+    assert _outcome(tmp_path / "long.arxml", data)[0] == "<AUTOSAR>\xfc</AUTOSAR>"
+
+
+@pytest.mark.parametrize("name", sorted(HOSTILE_REFUSALS))
+def test_a_hostile_document_is_refused_under_another_spelling_as_well(tmp_path, name):
+    usual = (HOSTILE_DIR / name).read_bytes()
+    assert usual.count(b'encoding="UTF-8"?>\n') == 1
+    comment = "<!-- \xfc -->".encode()
+    usual = usual.replace(b"?>\n", b"?>\n" + comment, 1)
+    spelled = usual.replace(b'encoding="UTF-8"', b'encoding="utf8"', 1)
+
+    outcome = _outcome(tmp_path / "hostile.arxml", spelled)
+
+    assert outcome[0] == HOSTILE_REFUSALS[name]
+    assert outcome == _outcome(tmp_path / "hostile.arxml", usual)
+
+
+@pytest.mark.parametrize(
+    ("limit", "reason"),
+    [
+        ("max_bytes", loading.REASON_DOCUMENT_TOO_LARGE),
+        ("max_depth", loading.REASON_NESTING_TOO_DEEP),
+        ("max_elements", loading.REASON_TOO_MANY_ELEMENTS),
+    ],
+)
+def test_the_limits_hold_under_another_spelling(tmp_path, limit, reason):
+    data = _declaring("utf8", "\xfc<B/>".encode())
+    boundary = len(data) if limit == "max_bytes" else 2
+
+    assert _outcome(tmp_path / "limit.arxml", data, **{limit: boundary})[1] == "AUTOSAR"
+    assert _outcome(tmp_path / "limit.arxml", data, **{limit: boundary - 1})[0] == reason
+
+
+@pytest.mark.parametrize("encoding", ["utf-16", "utf-16-le", "utf-16-be"])
+@pytest.mark.parametrize("spelling", ["UTF-8", "utf8"])
+def test_a_utf_16_document_that_declares_utf_8_contradicts_itself(tmp_path, encoding, spelling):
+    text = f'<?xml version="1.0" encoding="{spelling}"?><AUTOSAR>\xfc</AUTOSAR>'
+
+    outcome = _outcome(tmp_path / "contradiction.arxml", text.encode(encoding))
+
+    assert outcome[0] == loading.REASON_NOT_WELL_FORMED
+
+
+#: Codecs that take `expat`'s table of single bytes for what they are not, with a text in each.
+SHIFTING_CODECS = [
+    *((name, "\u65e5\u672c") for name in sorted(loading._SHIFT_BYTES)),
+    *(("ISO-2022-JP", "\u65e5"), ("HZ-GB-2312", "\u65e5"), ("hz", "~")),
+]
+
+
+@pytest.mark.parametrize(("encoding", "text"), SHIFTING_CODECS)
+@pytest.mark.parametrize("place", ["<B>{}</B>", "<!-- {} -->", "<B a='{}'/>", "<B>x{}</C>"])
+def test_a_document_that_leaves_ascii_by_a_shift_is_unreadable(tmp_path, encoding, text, place):
+    """Also where an error follows: nobody has read what stands between."""
+    content = place.format(text).encode(encoding)
+    data = _declaring(encoding, content)
+
+    outcome = _outcome(tmp_path / "shifted.arxml", data)
+
+    shift = b"~" if "hz" in encoding.lower() else b"\x1b"
+    assert outcome[0] == loading.REASON_FILE_UNREADABLE
+    assert "encoding" in outcome[1]
+    assert outcome[2] == Location(1, data.index(shift))
+
+
+@pytest.mark.parametrize(("encoding", "text"), SHIFTING_CODECS)
+def test_what_stands_before_the_shift_is_judged_as_before(tmp_path, encoding, text):
+    malformed = _declaring(encoding, b"<B></C>" + text.encode(encoding))
+    ascii_only = _declaring(encoding, b"plain")
+
+    assert _outcome(tmp_path / "a.arxml", malformed)[0] == loading.REASON_NOT_WELL_FORMED
+    assert _outcome(tmp_path / "b.arxml", ascii_only)[0] == "<AUTOSAR>plain</AUTOSAR>"
+
+
+def test_a_shift_byte_means_nothing_in_another_encoding(tmp_path):
+    escape = _declaring("UTF-8", b"\x1b$B")
+    tilde = _declaring("windows-1252", b"~{")
+
+    assert _outcome(tmp_path / "a.arxml", escape)[0] == loading.REASON_NOT_WELL_FORMED
+    assert _outcome(tmp_path / "b.arxml", tilde)[0] == "<AUTOSAR>~{</AUTOSAR>"
+
+
+#: Encodings in which `expat` cannot find the declaration, with a name that such a document has.
+FOREIGN_ENCODINGS = [
+    *(("utf-32", "UTF-32"), ("utf-32-le", "UTF-32LE"), ("utf-32-be", "ISO-10646-UCS-4")),
+    *((name, name) for name in ("cp037", "cp273", "cp424", "cp500", "cp875", "cp1026", "cp1140")),
+    # The usual one on z/OS. Python has no codec for it.
+    ("cp037", "IBM1047"),
+]
+
+
+@pytest.mark.parametrize(("encoding", "declared"), FOREIGN_ENCODINGS)
+def test_a_document_really_saved_as_utf_32_or_ebcdic_is_unreadable(tmp_path, encoding, declared):
+    text = f'<?xml version="1.0" encoding="{declared}"?><AUTOSAR>x</AUTOSAR>'
+
+    outcome = _outcome(tmp_path / "foreign.arxml", text.encode(encoding))
+
+    assert outcome[0] == loading.REASON_FILE_UNREADABLE
+    assert "encoding" in outcome[1]
+    assert outcome[2] == Location(1, len('<?xml version="1.0" encoding="'))
+
+
+@pytest.mark.parametrize("encoding", ["utf-32", "utf-32-le", "utf-32-be", "cp037", "cp1026"])
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "",
+        '<?xml version="1.0"?>',
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<?xml version="1.0" encoding="utf8"?>',
+        '<?xml version="1.0" encoding="UTF-16"?>',
+        '<?xml encoding="cp037"?>',
+        '<?xml version="1.0" encoding="cp037"',
+    ],
+)
+def test_such_a_document_that_declares_nothing_or_another_encoding_is_malformed(
+    tmp_path, encoding, declaration
+):
+    """XML allows neither, and the last two declarations are broken themselves."""
+    data = (declaration + "<AUTOSAR/>").encode(encoding)
+
+    assert _outcome(tmp_path / "foreign.arxml", data)[0] == loading.REASON_NOT_WELL_FORMED
+
+
+def _standard_codecs() -> list[str]:
+    modules = {module.name for module in pkgutil.iter_modules(encodings.__path__)}
+    return sorted(modules | set(encodings.aliases.aliases.values()))
+
+
+def _saved_as(codec: str, text: str) -> bytes:
+    """A document that declares `codec` and is saved in it, with ASCII markup where it has that.
+
+    A `UnicodeError` says that there is none: the codec cannot write the text or does not give it
+    back. `idna` is for domain names and changes the markup, the XML declaration included. Not
+    every parser finds the same error first in that."""
+    start, end = f'<?xml version="1.0" encoding="{codec}"?><AUTOSAR>', "</AUTOSAR>"
+    data = start.encode("ascii") + text.encode(codec) + end.encode("ascii")
+    try:
+        if data.decode(codec) == start + text + end:
+            return data
+    except UnicodeError:
+        pass
+    # mac_arabic does not come here: it writes `<` as another byte, which reads from right to left.
+    data = (start + text + end).encode(codec)
+    if data.decode(codec) != start + text + end:
+        raise UnicodeError(f"{codec} does not give the document back")
+    return data
+
+
+@pytest.mark.parametrize("text", ["\xfc", "\u65e5\u672c", "\u0416", "\u20ac", "~"])
+def test_no_codec_of_python_gives_another_text_or_a_false_verdict(tmp_path, text):
+    """A valid document in any encoding is read as it is or is unreadable. A new codec that `expat`
+    wrongly takes for a table of single bytes fails here.
+
+    The two escape codecs of Python are the exception: they are read as ISO-8859-1. They are no
+    encodings of documents."""
+    seen = {"read": 0, "unreadable": 0}
+    for codec in _standard_codecs():
+        if codec in {"unicode_escape", "raw_unicode_escape"}:
+            continue
+        try:
+            data = _saved_as(codec, text)
+        except (LookupError, UnicodeError):
+            continue  # No codec for text on this system, or no document with this text in it.
+        outcome = _outcome(tmp_path / "coded.arxml", data)
+        if outcome[0] == loading.REASON_FILE_UNREADABLE:
+            seen["unreadable"] += 1
+        else:
+            assert outcome[0] == f"<AUTOSAR>{text}</AUTOSAR>", codec
+            seen["read"] += 1
+    assert seen["read"] and seen["unreadable"]
 
 
 def test_the_refusal_reason_set_is_closed_and_matches_the_declared_constants():

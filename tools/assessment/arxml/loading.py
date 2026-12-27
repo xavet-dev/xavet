@@ -36,6 +36,28 @@ socket, and the only file opened is the document named by the caller -- asserted
 merely intended. `ExternalEntityRefHandler` is installed *because* leaving it unset would make the
 guarantee depend on a library default rather than on this module.
 
+**A document in an encoding that cannot be read is unreadable, not malformed.** A document
+names its own encoding, and `expat` asks Python for every one that it does not know itself. Python
+has no codec for some names, and `expat` cannot use every codec that Python has: Shift_JIS and the
+other multi-byte encodings are real ones that a tool can write. The refusal is `file-unreadable`.
+`not-well-formed` would be a verdict about a document that nobody has read, and such a document can
+be valid. Two kinds of documents need more than the parser's own refusal:
+
+* `expat` takes ISO-2022-JP and HZ for encodings with one byte for each character. A document in one
+  of them that holds only ASCII is read. The first byte that switches to another character set stops
+  the parser, and the document is unreadable from there. An error before that byte is a real one.
+  What follows the byte is not checked: tools write sequences that are not in the standard.
+* `expat` cannot find the declaration of a document that is saved as UTF-32 or EBCDIC. The loader
+  spells that declaration in ASCII, and the document is unreadable when `expat` refuses the
+  encoding in it. If it declares no encoding, or one that the bytes contradict, such as UTF-8, it is
+  `not-well-formed`, which is what XML says about it.
+
+**Every spelling of UTF-8 is UTF-8.** `expat` knows only the name `UTF-8`, and a table of single
+bytes, which is all that Python gives it for `utf8`, cannot hold the rest of the encoding. So the
+parser is told to read UTF-8 when Python's registry says that the declared name means it: `utf8`,
+`utf_8` and `utf-8-sig` in any case. It is the same parser with the same handlers and the same
+bytes. Bytes that are not UTF-8 are `not-well-formed`, also with an old `expat` that accepts them.
+
 **Only a regular file is a document.** Both entry points refuse anything else -- a FIFO, a device
 node, a directory, a socket -- *before* they open it, because the byte limit that makes the rest of
 this module safe is derived from `stat()` and `stat()` reports `st_size == 0` for every one of them.
@@ -70,6 +92,7 @@ the policy in the table above and the handlers refuse unconditionally.
 
 from __future__ import annotations
 
+import codecs
 import hashlib
 import os
 import re
@@ -137,6 +160,39 @@ REASON_EXTERNAL_REFERENCE_REFUSED = "external-reference-refused"
 REASON_NOT_WELL_FORMED = "not-well-formed"
 REASON_UNEXPECTED_ROOT_ELEMENT = "unexpected-root-element"
 REASON_FILE_UNREADABLE = "file-unreadable"
+
+#: `expat`'s code for a declared encoding that it cannot use. Read from the parser and not from the
+#: exception: Python raises a `LookupError`, a `ValueError` or a `UnicodeError` for it, which one
+#: depends on the name and on the version, and a bug in a handler can raise the same classes. The
+#: parser has this code only when the encoding is what stopped it.
+_UNKNOWN_ENCODING = expat.errors.codes[expat.errors.XML_ERROR_UNKNOWN_ENCODING]
+
+#: What Python calls UTF-8, with and without a byte order mark. `expat` skips the mark by itself.
+_UTF_8_CODECS = frozenset({"utf-8", "utf-8-sig"})
+
+#: `expat` reads a document that begins with one of them as UTF-16, whatever it declares.
+_UTF_16_MARKS = (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)
+
+#: Codecs that `expat` accepts as a table of single bytes although they are none, and the byte that
+#: starts everything that is not ASCII in them. `expat` accepts that byte in no place. A test looks
+#: for other such codecs in the standard library.
+_SHIFT_BYTES = {
+    "hz": b"~",
+    "iso2022_jp": b"\x1b",
+    "iso2022_jp_1": b"\x1b",
+    "iso2022_jp_2": b"\x1b",
+    "iso2022_jp_2004": b"\x1b",
+    "iso2022_jp_3": b"\x1b",
+    "iso2022_jp_ext": b"\x1b",
+}
+
+#: Encodings in which `expat` does not recognize an XML declaration. The EBCDIC code pages
+#: that Python has agree on the characters of a declaration, so one of them stands for all but the
+#: Turkish cp1026, which has the double quote in another place.
+_FOREIGN_CODECS = ("utf-32-le", "utf-32-be", "cp037", "cp1026")
+
+#: How far a declaration in one of them is looked for. A usual one has less than 80 characters.
+_FOREIGN_DECLARATION_BYTES = 4096
 
 #: The closed set, as one object. Public because it *is* the classification: a reason absent from it
 #: is not a reason this loader may produce, and :class:`LoadError` refuses to carry one.
@@ -494,11 +550,95 @@ def character_content(element: Element) -> Optional[str]:
     return "".join(parts)
 
 
+def _declared_encoding(declaration: bytes) -> tuple[Optional[str], Optional[Location]]:
+    """The encoding that an XML declaration names, and the place of the name if `expat` refuses it.
+
+    `declaration` is the declaration and nothing after it, so this parser never meets the content of
+    a document and needs none of the limits. An error in the declaration is left to :func:`_parse`.
+    """
+    names: list[Optional[str]] = [None]
+    parser = expat.ParserCreate()
+    parser.XmlDeclHandler = lambda version, encoding, standalone: names.append(encoding)
+    try:
+        # Said to be the end: a newer `expat` may put off a long declaration until more arrives. That
+        # no element follows is an error, and it comes after the declaration.
+        parser.Parse(declaration, True)
+    except (expat.ExpatError, LookupError, ValueError):
+        if parser.ErrorCode == _UNKNOWN_ENCODING:
+            return names[-1], Location(parser.ErrorLineNumber, parser.ErrorColumnNumber)
+    return names[-1], None
+
+
+def _declared_codec(data: bytes) -> Optional[str]:
+    """Python's name for the encoding that `data` declares, or `None` if there is none.
+
+    Only for a declaration in ASCII bytes. A UTF-16 document that declares `utf8` contradicts
+    itself, and must not be read as if it did not.
+    """
+    if not data.startswith((b"<?xml", codecs.BOM_UTF8 + b"<?xml")):
+        return None
+    # No `>` can stand inside a declaration, so the first one ends it.
+    name, _ = _declared_encoding(data[: data.find(b">") + 1])
+    if name is None:
+        return None
+    try:
+        return codecs.lookup(name).name
+    except LookupError:
+        return None
+
+
+def _without_invalid_utf_8(data: bytes, codec: Optional[str]) -> bytes:
+    """What the parser gets: `data`, but for a document in UTF-8 that is not UTF-8.
+
+    `expat` before 2.4.5, which Python 3.9 can have, does not check UTF-8 in names. It drops the bad
+    bytes from the name of an element, or Python fails on the name of a document type and removes
+    all handlers, and then the entities are expanded. So such a parser gets the document up to the
+    first bad byte, and there a byte that it refuses everywhere. An error before it is still found.
+    """
+    if expat.version_info >= (2, 4, 5):
+        return data
+    if codec not in _UTF_8_CODECS and (
+        codec is not None or b"\0" in data[:2] or data.startswith(_UTF_16_MARKS)
+    ):
+        return data
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        return data[: error.start] + b"\xff"
+    return data
+
+
+def _foreign_encoding(data: bytes) -> Optional[Location]:
+    """Where a document in UTF-32 or EBCDIC declares an encoding that `expat` refuses, or `None`."""
+    for codec in _FOREIGN_CODECS:
+        text = data[:_FOREIGN_DECLARATION_BYTES].decode(codec, "replace")
+        if text.startswith(("<?xml", "\ufeff<?xml")):
+            declaration = text[: text.find(">") + 1].lstrip("\ufeff")
+            _, refused_at = _declared_encoding(declaration.encode("ascii", "replace"))
+            if refused_at is not None:
+                return refused_at
+    return None
+
+
+def _unsupported_encoding(location: Location) -> LoadError:
+    # The name of the encoding is text from the document, so the message does not repeat it.
+    return LoadError(
+        REASON_FILE_UNREADABLE,
+        "the encoding that the document declares is not supported; a document that is "
+        "saved as UTF-8 and declares UTF-8 can be read",
+        location,
+    )
+
+
 def _parse(
     data: bytes, *, max_depth: int, max_elements: int, require_root: Optional[str]
 ) -> _DocumentBuilder:
     """Drive `expat` with every hardening handler installed, and return the populated builder."""
-    parser = expat.ParserCreate(namespace_separator="}")
+    codec = _declared_codec(data)
+    # An encoding given here overrides the declared one. `None` leaves the choice to `expat`.
+    parser = expat.ParserCreate(
+        "UTF-8" if codec in _UTF_8_CODECS else None, namespace_separator="}"
+    )
     builder = _DocumentBuilder(
         parser, max_depth=max_depth, max_elements=max_elements, require_root=require_root
     )
@@ -518,14 +658,26 @@ def _parse(
     # afterwards. Collected here because a prefixed attribute value cannot be resolved without them.
     parser.StartNamespaceDeclHandler = builder.start_namespace_declaration
     try:
-        parser.Parse(data, True)
-    except expat.ExpatError as error:
+        parser.Parse(_without_invalid_utf_8(data, codec), True)
+    except (expat.ExpatError, LookupError, ValueError) as error:
+        if parser.ErrorCode == _UNKNOWN_ENCODING:
+            raise _unsupported_encoding(
+                Location(parser.ErrorLineNumber, parser.ErrorColumnNumber)
+            ) from None
+        if not isinstance(error, expat.ExpatError):
+            raise  # A bug in one of the handlers above.
+        stopped_at = Location(error.lineno, error.offset)
+        if codec in _SHIFT_BYTES and data.startswith(_SHIFT_BYTES[codec], parser.ErrorByteIndex):
+            raise _unsupported_encoding(stopped_at) from None
+        foreign = _foreign_encoding(data)
+        if foreign is not None:
+            raise _unsupported_encoding(foreign) from None
         # `from None`: the refusal is stated in this module's words, and chaining the parser's own
         # message would carry text this project never wrote into every traceback that touches it.
         raise LoadError(
             REASON_NOT_WELL_FORMED,
             "the document is not well-formed XML",
-            Location(error.lineno, error.offset),
+            stopped_at,
             builder.open_path,
         ) from None
     if builder.root is None:

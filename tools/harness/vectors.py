@@ -551,12 +551,15 @@ def _cli(argv: list[str]) -> int:
     parser.add_argument("--cc", help="C compiler to use (default: $CC, then clang/gcc)")
     args = parser.parse_args(argv)
 
-    result = run_vectors(
-        Path(args.candidate_path),
-        Path(args.vectors_path),
-        candidate_h=Path(args.header) if args.header else None,
-        cc=args.cc,
-    )
+    try:
+        result = run_vectors(
+            Path(args.candidate_path),
+            Path(args.vectors_path),
+            candidate_h=Path(args.header) if args.header else None,
+            cc=args.cc,
+        )
+    except VectorsError as error:
+        raise SystemExit(str(error)) from error
     print(result.format_report())
     return 0 if result.ok else 1
 

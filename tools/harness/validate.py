@@ -392,7 +392,8 @@ def _cli(argv: list[str]) -> int:
     PLUS suite classification (normal/negative/mutation), folded into one
     exit code -- 0 iff both parts are fully ok, 1 otherwise (any of the 9
     checks failing, any suite variant's declared oracle unmet, or a reference
-    without the derived subset, which is answered with one message)."""
+    without the derived subset or a path that is no reference, which are each
+    answered with one message)."""
     if len(argv) != 2:
         print("usage: python -m tools.harness.validate <reference_path>", file=sys.stderr)
         return 2

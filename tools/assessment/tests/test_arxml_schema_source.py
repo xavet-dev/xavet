@@ -627,14 +627,20 @@ def test_a_member_that_is_not_a_schema_at_all_blocks(tmp_path):
     assert resolution.reason == schema_source.REASON_SCHEMA_INCOMPLETE
 
 
-def test_a_malformed_member_blocks_without_a_parser_message_reaching_the_detail(tmp_path):
+@pytest.mark.parametrize(
+    "text",
+    ["<xs:schema>\n", '<?xml version="1.0" encoding="shift_jis"?><schema/>\n'],
+    ids=["malformed", "encoding"],
+)
+def test_a_malformed_member_blocks_without_a_parser_message_reaching_the_detail(tmp_path, text):
     directory = tmp_path / "schema"
     directory.mkdir()
-    (directory / "root.xsd").write_text("<xs:schema>\n", encoding="utf-8")
+    (directory / "root.xsd").write_text(text, encoding="utf-8")
 
     resolution = _resolve(directory, "root.xsd")
 
     assert resolution.reason == schema_source.REASON_SCHEMA_INCOMPLETE
+    assert resolution.detail == "the closure member 'root.xsd' could not be read"
     assert "mismatched" not in (resolution.detail or "").lower()
     assert "expat" not in (resolution.detail or "").lower()
 

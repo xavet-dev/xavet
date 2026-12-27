@@ -618,6 +618,70 @@ def test_a_document_the_loader_refuses_is_blocked_by_itself_under_a_shared_schem
     assert payload["issues"][0]["location"] == "hostile.arxml"
 
 
+@pytest.mark.parametrize("encoding", ["foo", "shift_jis", "idna", "cp037"])
+def test_a_document_in_an_encoding_that_cannot_be_read_is_blocked_and_not_invalid(
+    tmp_path, monkeypatch, capsys, encoding
+):
+    """Such a document can be valid, so `invalid` would be a verdict about a document that nobody
+    has read. The other document of the run keeps its own verdict."""
+    monkeypatch.chdir(tmp_path)
+    _install_validator(monkeypatch, _arxml_doubles.no_errors)
+    _arxml_doubles.document(tmp_path, "candidate.arxml")
+    _arxml_doubles.document(
+        tmp_path, "declared.arxml", f'<?xml version="1.0" encoding="{encoding}"?><AUTOSAR/>'
+    )
+
+    code, payload, _ = json_run(
+        ["arxml", "validate", "--file", "candidate.arxml", "--file", "declared.arxml"]
+        + _declaration(),
+        capsys,
+    )
+
+    assert code == cli_main.EXIT_ISSUE
+    assert _outcomes(payload) == {"candidate.arxml": "valid", "declared.arxml": "blocked"}
+    refused = payload["data"]["record"]["documents"]["declared.arxml"]
+    assert refused["reason"] == schema_validation.REASON_DOCUMENT_UNREADABLE
+    assert refused["document_digest"]
+    assert issue_codes(payload) == [arxml_commands.ISSUE_VALIDATION_BLOCKED]
+    assert "UTF-8" in payload["issues"][0]["message"]
+
+
+def test_the_spelling_of_the_encoding_does_not_make_a_document_invalid(
+    tmp_path, monkeypatch, capsys
+):
+    """Documents that are fine, and one that is not UTF-8 whatever its declaration is called."""
+    monkeypatch.chdir(tmp_path)
+    _install_validator(monkeypatch, _arxml_doubles.no_errors)
+    encoded = {
+        "utf8.arxml": ("utf8", "utf-8", "\xfc"),
+        "upper.arxml": ("UTF_8", "utf-8", "\u65e5"),
+        "not-utf8.arxml": ("utf8", "windows-1252", "\xfc"),
+        "iso-2022.arxml": ("ISO-2022-JP", "iso2022_jp", "\u65e5"),
+        "utf-32.arxml": ("UTF-32", "utf-32", "\u65e5"),
+        "ebcdic.arxml": ("IBM037", "cp037", "\xfc"),
+    }
+    arguments = ["arxml", "validate"]
+    for name, (declared, saved_as, text) in encoded.items():
+        document = _arxml_doubles.MINIMAL_ARXML.replace("UTF-8", declared, 1)
+        document = document.replace("?>\n", f"?>\n<!-- {text} -->", 1)
+        (tmp_path / name).write_bytes(document.encode(saved_as))
+        arguments += ["--file", name]
+
+    code, payload, err = json_run(arguments + _declaration(), capsys)
+
+    assert (code, err) == (cli_main.EXIT_ISSUE, "")
+    assert _outcomes(payload) == {
+        "utf8.arxml": "valid",
+        "upper.arxml": "valid",
+        "not-utf8.arxml": "invalid",
+        "iso-2022.arxml": "blocked",
+        "utf-32.arxml": "blocked",
+        "ebcdic.arxml": "blocked",
+    }
+    entry = payload["data"]["record"]["documents"]["utf8.arxml"]
+    assert entry["document_digest"] == loading.document_digest(tmp_path / "utf8.arxml")
+
+
 def test_a_document_that_is_a_symlink_loop_is_reported_not_crashed_into(
     tmp_path, monkeypatch, capsys
 ):

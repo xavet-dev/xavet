@@ -211,11 +211,14 @@ def test_a_refusal_and_a_findings_present_run_are_told_apart_by_the_issue_code(t
     assert issue_codes(refused_payload) == [arxml_commands.ISSUE_COMPARISON_REFUSED]
 
 
-def test_a_candidate_the_loader_refuses_is_reported_as_it_is_by_read(bundle, capsys):
+@pytest.mark.parametrize(
+    "text", ["<NOT-AUTOSAR/>\n", '<?xml version="1.0" encoding="shift_jis"?><AUTOSAR/>']
+)
+def test_a_candidate_the_loader_refuses_is_reported_as_it_is_by_read(bundle, text, capsys):
     """One refusal hierarchy for both verbs: `loading.LoadError` covers the reader's own
     `CandidateLoadError` by subclassing, so a hostile document is refused here by exactly the name
     and the code `read` refuses it by."""
-    bundle.candidate.write_text("<NOT-AUTOSAR/>\n", encoding="utf-8")
+    bundle.candidate.write_text(text, encoding="utf-8")
     _record(
         bundle.validation_record,
         documents={"candidate.arxml": document_entry(loading.document_digest(bundle.candidate))},

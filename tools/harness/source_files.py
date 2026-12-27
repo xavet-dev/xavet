@@ -50,9 +50,15 @@ def missing_message(path: Path | str) -> str:
 
 def require_derived_subset(reference_path: Path | str) -> None:
     """Stop a command that reads the architecture of the reference at ``reference_path`` when that
-    reference lacks the derived subset: exit code 1 and one message, before any other output. A
-    directory that is no reference is left to the command."""
+    reference lacks the derived subset: exit code 1 and one message, before any other output. A path
+    that has no ``PROVENANCE.md`` either is no reference, and the message says that instead."""
     reference = Path(reference_path)
     subset = reference / "arch" / Path(DERIVED_SUBSET.path).name
-    if (reference / "PROVENANCE.md").is_file() and not os.path.lexists(subset):
+    if os.path.lexists(subset):
+        return
+    if os.path.isfile(reference / "PROVENANCE.md"):
         raise SystemExit(missing_message(subset))
+    raise SystemExit(
+        f"{reference} is not a reference: neither PROVENANCE.md nor "
+        f"{subset.relative_to(reference)} was found in it"
+    )

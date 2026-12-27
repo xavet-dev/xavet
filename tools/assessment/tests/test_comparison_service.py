@@ -649,14 +649,24 @@ def test_a_fifo_is_refused_rather_than_waited_on(base, session, export, tmp_path
     _refused(session, base.trial, export, "comparison-input-unreadable", **{name: fifo})
 
 
-def test_a_hostile_candidate_is_unreadable(base, session, tmp_path):
-    bomb = b'<?xml version="1.0"?><!DOCTYPE a [<!ENTITY b "c">]><a>&b;</a>'
+@pytest.mark.parametrize(
+    ("document", "reason"),
+    [
+        (
+            b'<?xml version="1.0"?><!DOCTYPE a [<!ENTITY b "c">]><a>&b;</a>',
+            "entity-declaration-refused",
+        ),
+        (b'<?xml version="1.0" encoding="shift_jis"?><AUTOSAR/>', "file-unreadable"),
+    ],
+    ids=["entity", "encoding"],
+)
+def test_a_hostile_candidate_is_unreadable(base, session, tmp_path, document, reason):
     _refused(
         session,
         base.trial,
-        _epb_session.export(tmp_path, bomb),
+        _epb_session.export(tmp_path, document),
         "comparison-input-unreadable",
-        "entity-declaration-refused",
+        reason,
     )
 
 

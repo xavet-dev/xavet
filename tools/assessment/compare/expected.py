@@ -937,6 +937,63 @@ def _source_tag(fact: Mapping[str, Any], join: JoinConfiguration) -> str:
 # Regenerating the committed map.
 # --------------------------------------------------------------------------
 
+#: The refusals that are about the join configuration, and those that are about the reference's own
+#: documents. Every other one is about the fact manifest.
+_JOIN_REASONS = frozenset(
+    (
+        REASON_JOIN_UNREADABLE,
+        REASON_JOIN_NOT_YAML,
+        REASON_JOIN_NOT_A_MAPPING,
+        REASON_JOIN_MALFORMED,
+        REASON_CAPABILITY_MISMATCH,
+    )
+)
+_REFERENCE_REASONS = frozenset(
+    (
+        REASON_REFERENCE_UNREADABLE,
+        REASON_EXPECTED_KEY_COLLISION,
+        REASON_AMBIGUOUS_EXPECTED_ENTITY,
+    )
+)
+
+
+def _refused_path(reason: str, arguments: argparse.Namespace) -> Path:
+    """The argument of the command that a refusal for `reason` is about."""
+    path: Path = arguments.manifest
+    if reason in _JOIN_REASONS:
+        path = arguments.join
+    elif reason in _REFERENCE_REASONS:
+        path = arguments.reference_root
+    return path
+
+
+def _is_absent(path: Path) -> bool:
+    """Whether nothing is at `path`. A file that is there and cannot be read is not absent."""
+    try:
+        path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return True
+    except (OSError, ValueError):
+        # A path with a NUL is a `ValueError`. The reader refuses it by name.
+        return False
+    return False
+
+
+def _require_documents(join: JoinConfiguration, reference_root: Path) -> None:
+    """Stop the command if a document that the join names is absent, and say how to go on.
+
+    A project may leave out a document that it must not distribute. This module cannot know which one
+    or why, so the message sends the reader to the README of the project.
+    """
+    for _, relative_path in sorted(join.sources.items()):
+        document = reference_root / relative_path
+        if _is_absent(document):
+            raise SystemExit(
+                f"{document} is missing. The join configuration names it as a document of the "
+                "reference. If --reference-root is right, see the README of the project: it says "
+                "how to get the files that are not included."
+            )
+
 
 def _regenerate(argv: Optional[Sequence[str]] = None) -> int:
     """Write one reference's `architecture-identity-map.yaml` from its join and its manifest.
@@ -950,6 +1007,11 @@ def _regenerate(argv: Optional[Sequence[str]] = None) -> int:
     Every path is an argument and none is defaulted: this module holds no knowledge of where a
     reference lives, and a default path here would be exactly the reference-specific knowledge Task
     9's scan exists to keep out of the package.
+
+    A refusal is one message on stderr and exit code 1, as in the commands of `tools.harness`, and
+    `--out` is opened only when the bytes for it are ready. It is written in place, so a disk that
+    fills up at that moment can still leave a part of them. Only the named refusals and a failed
+    write are caught: any other exception is a bug and keeps its traceback.
     """
     parser = argparse.ArgumentParser(
         prog="python -m tools.assessment.compare.expected",
@@ -974,15 +1036,21 @@ def _regenerate(argv: Optional[Sequence[str]] = None) -> int:
     )
     arguments = parser.parse_args(argv)
 
-    join = read_join_configuration(arguments.join, capability_id=arguments.capability)
-    manifest = read_manifest(arguments.manifest)
-    projection = derive_expected_projection(
-        join=join, manifest=manifest, reference_root=arguments.reference_root
-    )
+    try:
+        join = read_join_configuration(arguments.join, capability_id=arguments.capability)
+        manifest = read_manifest(arguments.manifest)
+        _require_documents(join, arguments.reference_root)
+        projection = derive_expected_projection(
+            join=join, manifest=manifest, reference_root=arguments.reference_root
+        )
+    except ExpectedProjectionError as refusal:
+        raise SystemExit(f"{_refused_path(refusal.reason, arguments)}: {refusal}") from refusal
     unaccounted, obsolete = coverage_shortfall(projection, join)
-    arguments.out.write_text(
-        render_identity_map(identity_map_document(projection)), encoding="utf-8"
-    )
+    rendered = render_identity_map(identity_map_document(projection)).encode("utf-8")
+    try:
+        arguments.out.write_bytes(rendered)
+    except OSError as error:
+        raise SystemExit(f"{arguments.out} could not be written: {error.strerror}") from error
     # Reported rather than refused: regenerating is how a *remediated* reference gets its new map,
     # and a remediation is precisely what turns an exception obsolete. Both halves are printed so
     # that whoever ran this knows which lines of the join to edit next.

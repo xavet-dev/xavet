@@ -435,7 +435,10 @@ that should have none, shifts the keys below it, and the reader does not report 
 
 **Limits.** A document is refused when it is larger than 64 MiB, is nested deeper than 512 levels, has more than two
 million elements, has a document type declaration or refers to an external entity. The root must be `AUTOSAR` in the
-namespace `http://autosar.org/schema/r4.0`, so an AUTOSAR 3.x file cannot be read. There is never a partial graph.
+namespace `http://autosar.org/schema/r4.0`, so an AUTOSAR 3.x file cannot be read. The encoding that the document
+declares must be UTF-8, UTF-16 or one with a single byte for each character, for example ISO-8859-1 or windows-1252.
+UTF-8 may also be spelled `utf8` or `utf_8`, in any case. Shift_JIS, ISO-2022-JP, UTF-32 and the other multi-byte
+encodings cannot be read, and neither can EBCDIC. There is never a partial graph.
 
 **Exit codes:** 0 when the document was read, also with `defects`; 1 when it was refused (`arxml-document-unreadable`),
 and then all keys of `data` are `null`; 2 when `--file` is missing or given twice.

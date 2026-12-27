@@ -260,8 +260,11 @@ _EXPECTED_PROTOCOL_IMPORT_ROOTS: frozenset[str] = frozenset({"importlib", "jsons
 #: `RLock` (reentrant because it genuinely nests: the factory call wraps the schema build). Nothing
 #: under `tools/assessment/` starts a thread, which is a fact about this repository's callers and
 #: not a property the module can assert -- and the no-leak rule is the reason M3B-1a exists.
+#:
+#: `codecs` answers one question for `loading`: which encoding does the name that a document declares
+#: mean? Python's registry knows every spelling, and a list of them here would be a second one.
 _EXPECTED_ARXML_IMPORT_ROOTS: frozenset[str] = frozenset(
-    {"logging", "stat", "threading", "warnings", "xml", "xmlschema"}
+    {"codecs", "logging", "stat", "threading", "warnings", "xml", "xmlschema"}
 )
 
 #: Concepts belonging to later milestones that stay banned **everywhere the guards reach -- every
@@ -1125,9 +1128,10 @@ def test_the_import_root_guard_still_rejects_an_undeclared_arxml_root():
     # same stream. The fourth added `stat`, which is how `loading.py` refuses a FIFO or a device node
     # before opening it: `st_size` is 0 for both, so no size limit could ever refuse either. The
     # fifth added `threading`: the same suppression boundary adjusts process-global state, so it is
-    # serialized on a module-level `RLock` rather than left to interleave across threads.
+    # serialized on a module-level `RLock` rather than left to interleave across threads. `codecs`
+    # came later, for `loading.py`: it tells which encoding a declared name means.
     assert _EXPECTED_ARXML_IMPORT_ROOTS == frozenset(
-        {"logging", "stat", "threading", "warnings", "xml", "xmlschema"}
+        {"codecs", "logging", "stat", "threading", "warnings", "xml", "xmlschema"}
     )
     # And a delta naming a root nothing imports is still a violation, so the set cannot drift into a
     # wish list now that it holds something.

@@ -328,6 +328,68 @@ def test_a_file_the_filesystem_does_not_hold_is_an_expected_failure_not_a_usage_
     assert err == ""
 
 
+@pytest.mark.parametrize("encoding", ["foo", "shift_jis", "idna", "cp037"])
+def test_a_declared_encoding_that_cannot_be_read_is_an_ordinary_refusal(tmp_path, encoding, capsys):
+    document = _arxml_doubles.document(
+        tmp_path, "declared.arxml", f'<?xml version="1.0" encoding="{encoding}"?><AUTOSAR/>'
+    )
+
+    code, payload, err = _read(document, capsys)
+
+    assert (code, err) == (cli_main.EXIT_ISSUE, "")
+    assert payload["issues"] == [
+        {
+            "code": arxml_commands.ISSUE_DOCUMENT_UNREADABLE,
+            "location": "declared.arxml",
+            "message": "not read: file-unreadable -- the encoding that the document declares is "
+            "not supported; a document that is saved as UTF-8 and declares UTF-8 can be read",
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    ("declared", "saved_as", "text"),
+    [
+        ("ISO-2022-JP", "iso2022_jp", "\u65e5"),
+        ("hz", "hz", "\u65e5"),
+        ("UTF-32", "utf-32", "x"),
+        ("cp037", "cp037", "x"),
+    ],
+)
+def test_a_document_really_saved_in_such_an_encoding_is_the_same_refusal(
+    tmp_path, declared, saved_as, text, capsys
+):
+    document = tmp_path / "saved.arxml"
+    declaration = f'<?xml version="1.0" encoding="{declared}"?>'
+    document.write_bytes(f"{declaration}<!-- {text} --><AUTOSAR/>".encode(saved_as))
+
+    code, payload, err = _read(document, capsys)
+
+    assert (code, err) == (cli_main.EXIT_ISSUE, "")
+    (issue,) = payload["issues"]
+    assert issue["code"] == arxml_commands.ISSUE_DOCUMENT_UNREADABLE
+    assert issue["message"].startswith("not read: file-unreadable -- the encoding that ")
+
+
+@pytest.mark.parametrize("spelling", ["utf8", "UTF8", "utf_8"])
+def test_another_spelling_of_utf_8_gives_the_same_graph(tmp_path, spelling, capsys):
+    text = (CANDIDATE_DIR / "nested-data-types.arxml").read_text(encoding="utf-8")
+    assert text.count('encoding="UTF-8"?>\n') == 1
+    usual = text.replace("?>\n", "?>\n<!-- \xfc -->", 1)
+    spelled = usual.replace("UTF-8", spelling, 1)
+    answers = []
+    for content in (usual, spelled):
+        document = _arxml_doubles.document(tmp_path, "spelled.arxml", content)
+        code, graph, err = _read(document, capsys)
+        assert (code, err) == (cli_main.EXIT_SUCCESS, "")
+        _, projection, _ = _read(document, capsys, "--projection")
+        source = graph["data"]["graph"].pop("source")
+        assert loading.document_digest(document) in json.dumps(source)
+        answers.append((graph["data"]["graph"], projection))
+
+    assert answers[0] == answers[1]
+
+
 def test_a_refusal_yields_no_partial_graph_and_no_operator_path(tmp_path, capsys):
     """Half a graph is the one thing an assessor must never be handed: a caller holding it could not
     tell which half is missing. Both shapes are `null` and so is the summary."""

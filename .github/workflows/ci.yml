@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.14"]
+        python-version: ["3.11", "3.14"]
 
     steps:
       - name: Check out repository
@@ -87,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.14"]
+        python-version: ["3.11", "3.14"]
 
     steps:
       - name: Check out repository
@@ -153,7 +153,7 @@ jobs:
       # `npm test` above stays unit-only and needs nothing but Node, so a missing Python
       # installation fails here loudly instead of turning the whole job into a Node-only run.
       #
-      # One reference Python, deliberately not the 3.9/3.14 matrix: what this suite tests is the
+      # One reference Python, deliberately not the 3.11/3.14 matrix: what this suite tests is the
       # wire contract and the *client*, and running it twice would re-run the Python job's question
       # rather than this one's. The interpreter compatibility range is the Python job's to prove.
       - name: Set up the reference Python

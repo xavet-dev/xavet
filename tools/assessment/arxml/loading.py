@@ -590,7 +590,8 @@ def _declared_codec(data: bytes) -> Optional[str]:
 def _without_invalid_utf_8(data: bytes, codec: Optional[str]) -> bytes:
     """What the parser gets: `data`, but for a document in UTF-8 that is not UTF-8.
 
-    `expat` before 2.4.5, which Python 3.9 can have, does not check UTF-8 in names. It drops the bad
+    `expat` before 2.4.5 does not check UTF-8 in names. A Python of any version can have such a one,
+    because it can be linked with the library of the operating system. The old parser drops the bad
     bytes from the name of an element, or Python fails on the name of a document type and removes
     all handlers, and then the entities are expanded. So such a parser gets the document up to the
     first bad byte, and there a byte that it refuses everywhere. An error before it is still found.

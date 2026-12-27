@@ -778,7 +778,7 @@ def _discard_untracked(
         places.append((assessment_session.EVIDENCE_CATEGORY, intake.document_object))
         places.append((assessment_session.EVIDENCE_CATEGORY, intake.bytes_object))
     for category, name in places:
-        # Python 3.9 raises out of the search too, for a category it cannot ask about.
+        # Python 3.11 raises out of the search too, for a category it cannot ask about.
         with contextlib.suppress(OSError):
             for path in (root / category).glob(f"{name}-*"):
                 with contextlib.suppress(OSError):

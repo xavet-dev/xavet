@@ -74,7 +74,7 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Mapping, Optional, Sequence, Union, cast
@@ -270,7 +270,7 @@ def utc_now_iso() -> str:
     the timestamp as a value, so a test can pin it and two runs under one pinned clock produce
     identical bytes -- which is an exit condition of this plan rather than a nicety.
     """
-    return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+    return datetime.now(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
 
 # --------------------------------------------------------------------------

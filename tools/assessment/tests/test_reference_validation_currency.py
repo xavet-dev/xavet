@@ -83,7 +83,7 @@ GUARD_TEST_PATH = "tools/assessment/tests/test_reference_validation_currency.py"
 
 #: The interpreter versions the Python job runs. Pinned so that "both matrix versions" keeps
 #: meaning both: dropping one from the matrix must not quietly halve the guard's coverage.
-EXPECTED_PYTHON_VERSIONS = {"3.9", "3.14"}
+EXPECTED_PYTHON_VERSIONS = {"3.11", "3.14"}
 
 #: The environment variables that configure a schema. None may appear in CI configuration.
 SCHEMA_ENVIRONMENT_PREFIX = "XAVET_ARXML_SCHEMA"

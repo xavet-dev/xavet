@@ -196,8 +196,8 @@ def test_workspace_layout_declares_the_manifest_that_governs_it():
 
 
 def test_workspace_layout_still_carries_exactly_its_five_fields():
-    """The mixin declares no dataclass fields of its own -- Python 3.9 has no `kw_only`, and a base
-    with fields would force every concrete layout's own fields to move."""
+    """The mixin declares no dataclass fields of its own -- a base with fields would
+    force every concrete layout's own fields to move."""
     import dataclasses
 
     assert [f.name for f in dataclasses.fields(WorkspaceLayout)] == [
@@ -402,9 +402,8 @@ def test_a_layout_that_implements_to_manifest_can_be_instantiated(tmp_path):
 
 
 def test_the_mixin_declares_no_dataclass_fields():
-    """A field on the mixin would have to come *before* every concrete layout's own fields, and
-    Python 3.9 -- which `pyproject.toml` requires -- has no `@dataclass(kw_only=True)` to reorder
-    them. A field-less mixin has no ordering problem at all."""
+    """A field on the mixin would have to come *before* every concrete layout's own fields, or
+    make them keyword-only. A field-less mixin has no ordering problem at all."""
     import dataclasses
 
     assert not dataclasses.is_dataclass(ManifestLayout)

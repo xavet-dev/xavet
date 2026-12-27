@@ -2,7 +2,7 @@
 name = "xavet"
 version = "0.1.0"
 description = "XAVET: X-as-Code Assessment and Verification of Engineering Toolchains; an independently owned, assurance-driven framework for assessing AI-enabled X-as-Code systems engineering toolchains, with the golden-reference EPB harness"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 dependencies = [
@@ -77,7 +77,7 @@ xavet-service = "tools.assessment.workbench.protocol.server:main"
 testpaths = ["tools/harness/tests", "tools/assessment/tests"]
 
 [tool.ruff]
-target-version = "py39"
+target-version = "py311"
 line-length = 100
 include = ["tools/**/*.py"]
 
@@ -87,12 +87,14 @@ ignore = [
     "C408",                        # dict(a=1) is a readable literal in test builders
     "RUF001", "RUF002", "RUF003",  # typographic characters in text are intentional
     "RUF005", "RUF015",            # list building style; RUF015 changes the exception on empty input
-    "UP007", "UP045",              # Optional[X] stays while Python 3.9 is supported
+    "UP007", "UP045",              # Optional[X] is the one style of the code, in about 600 places
+    "B905",                        # zip() without strict=: Python 3.9 had none, and nobody has gone
+                                   # through the older calls yet
     "UP035",                       # collections.abc is outside the import roots two guards allow
 ]
 
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.11"
 files = ["tools/harness", "tools/assessment"]
 exclude = ['/tests/']
 check_untyped_defs = true

@@ -52,7 +52,7 @@ the service boundary and is called with programmatic arguments only.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Mapping, Optional, Union, cast
 
@@ -275,7 +275,7 @@ def _forbidden_character_issues(operation: Mapping[str, Any], encoded: bytes) ->
 
 def _now_utc_iso() -> str:
     """The current instant as an RFC 3339 UTC timestamp (`...Z`), the form every record uses."""
-    return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+    return datetime.now(UTC).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
 
 def prepare_operation(

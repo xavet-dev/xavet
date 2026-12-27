@@ -804,7 +804,7 @@ def test_a_missing_file_is_refused_as_unreadable(tmp_path):
 def test_a_document_that_is_a_symlink_loop_is_refused_as_unreadable(tmp_path):
     """A cycle is `ELOOP` from `os.stat`, so this path was already sound -- and it is pinned here
     because the *other* three places this package resolves a path were not: `Path.resolve()` answers
-    the same cycle with `RuntimeError` rather than `OSError` on Python 3.9 and 3.10."""
+    the same cycle with `RuntimeError` rather than `OSError` up to Python 3.12."""
     loop = tmp_path / "architecture.arxml"
     other = tmp_path / "other.arxml"
     loop.symlink_to(other)
@@ -865,7 +865,7 @@ def test_an_empty_file_is_refused_rather_than_loaded_as_an_empty_document(tmp_pa
 
 #: Declared encodings that cannot be read. The first group is unknown to Python or is no text
 #: encoding, the second is known but not usable for `expat`, and `expat` refuses the third itself.
-#: `punycode` raises another class on 3.9 than on 3.14.
+#: `punycode` raises another class on 3.11 than on 3.14.
 UNSUPPORTED_ENCODINGS = [
     *("foo", "x" * 300, "mbcs", "base64", "hex", "rot13", "zlib"),
     *("shift_jis", "euc-jp", "gb2312", "big5", "utf-7", "utf-32", "punycode", "idna", "undefined"),
@@ -1085,6 +1085,25 @@ def test_a_document_type_that_is_not_utf_8_does_not_let_entities_in(
     assert outcome[0] == loading.REASON_NOT_WELL_FORMED
     assert outcome[2] == Location(1, document.index(b"\xc3"))
     assert seen == []
+
+
+def test_an_old_parser_gets_a_document_up_to_the_first_byte_that_is_not_utf_8(monkeypatch):
+    """The versions of Python that CI uses bring a newer `expat`, so its version is set here."""
+    bad = b"<AUTOSAR><Q\xe0\xe4\x9f/></AUTOSAR>"
+    good = "<AUTOSAR>\xfc</AUTOSAR>".encode()
+
+    monkeypatch.setattr(loading.expat, "version_info", (2, 4, 4))
+    for codec in (None, "utf-8", "utf-8-sig"):
+        assert loading._without_invalid_utf_8(bad, codec) == b"<AUTOSAR><Q\xff"
+        assert loading._without_invalid_utf_8(good, codec) == good
+    # A document that is not in UTF-8 is not cut.
+    assert loading._without_invalid_utf_8(bad, "cp1252") == bad
+    for encoding in ("utf-16", "utf-16-le", "utf-16-be"):
+        utf_16 = "<\xdc/>".encode(encoding)
+        assert loading._without_invalid_utf_8(utf_16, None) == utf_16
+
+    monkeypatch.setattr(loading.expat, "version_info", (2, 4, 5))
+    assert loading._without_invalid_utf_8(bad, None) == bad
 
 
 @pytest.mark.parametrize("encoding", ["utf-16", "utf-16-le", "utf-16-be", "windows-1252"])

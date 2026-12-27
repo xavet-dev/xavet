@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import copy
 import io
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -483,11 +484,6 @@ def test_part_b_schemas_have_no_local_enum_and_close_over_unevaluated_properties
 
 
 def test_pyproject_testpaths_still_cover_both_suites():
-    try:
-        import tomllib
-    except ModuleNotFoundError:  # Python 3.9: stdlib tomllib is 3.11+.
-        import tomli as tomllib
-
     with (REPO_ROOT / "pyproject.toml").open("rb") as fh:
         pyproject = tomllib.load(fh)
     testpaths = pyproject["tool"]["pytest"]["ini_options"]["testpaths"]

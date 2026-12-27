@@ -40,8 +40,12 @@ cd xavet/
 Or download the ZIP file from [the page of the repository](https://github.com/xavet-dev/xavet). The ZIP file is enough
 to use XAVET. The tests need a clone, because some of them call `git`.
 
-You need Python 3.9 or newer. The commands are written for a POSIX shell, as on Linux and macOS. Go to the root
-directory of the repository, the one that holds this file, and run:
+You need Python 3.11 or newer; `python3 --version` shows what you have. The `python3` that Apple ships with macOS is
+3.9, and pip refuses it at the last command below: `requires a different Python`. Install a newer Python and start with
+it, for example `python3.11 -m venv --clear .venv`. `--clear` replaces a `.venv` that the old one made.
+
+The commands are written for a POSIX shell, as on Linux and macOS. Go to the root directory of the repository, the one
+that holds this file, and run:
 
 ```sh
 python3 -m venv .venv

@@ -242,7 +242,7 @@ def append_audit_line(root: Path, event: Mapping[str, Any]) -> None:
 def link_through_a_loop(link: Path, target: str) -> None:
     """Make `link` lead to `target` through a symlink loop beside it.
 
-    The kernel opens nothing through `link`. Python 3.9's `os.path.realpath` stops at the loop and
+    The kernel opens nothing through `link`. Python 3.11's `os.path.realpath` stops at the loop and
     answers with the path of `beyond`, which can be opened, and does not say that it is a link.
     """
     (link.parent / "loop").symlink_to("loop")

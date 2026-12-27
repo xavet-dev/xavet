@@ -27,14 +27,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import tomllib
 from pathlib import Path
 
 import pytest
-
-try:  # pragma: no cover -- interpreter-version branch, not a behaviour branch
-    import tomllib
-except ModuleNotFoundError:  # Python 3.9: stdlib tomllib is 3.11+; tomli is the pinned backport.
-    import tomli as tomllib
 
 from tools.assessment.tests._wheel_inventory import (
     EXPECTED_CONSOLE_SCRIPTS,

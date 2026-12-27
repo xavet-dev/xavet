@@ -775,7 +775,7 @@ _TOO_DEEP = 20_000
 
 
 def test_a_line_nested_deeper_than_the_parser_can_go_is_refused_rather_than_fatal():
-    """Python 3.9's JSON scanner raises `RecursionError` for such a line, and `parse_json` on every
+    """Python 3.11's JSON scanner raises `RecursionError` for such a line, and `parse_json` on every
     version -- a `RuntimeError`, not a `ValueError`, so the generic malformed-JSON handler
     did not catch it. It unwound `read_frames`, `serve` and `main` into exit 3, with no error frame
     for the line and no service for any frame after it, on 40 kB of input.

@@ -159,10 +159,11 @@ export const SERVICE_WORKING_DIRECTORY = __dirname;
  *
  * `PYTHONSAFEPATH=1` is the second layer, and it is set for the interpreter branch only, because
  * that is the only branch whose `sys.path[0]` is the working directory at all -- a console script's
- * is its own `bin` directory. Also measured: the interpreter this repository pins for its own
- * suites is CPython 3.9, which **ignores** the variable (it arrived in 3.11), and rejects the
- * equivalent `-P` flag outright with `Unknown option: -P` -- which is why the flag is not used and
- * why the cwd pin, not this, is what actually holds the guarantee on `requires-python = ">=3.9"`.
+ * is its own `bin` directory. Every Python that `requires-python = ">=3.11"` admits knows the
+ * variable, which arrived in 3.11. The cwd pin is still what holds the guarantee: the setting can
+ * name any interpreter, nothing here asks for its version, and an older one **ignores** the
+ * variable. Measured on CPython 3.9, which also rejects the equivalent `-P` flag outright with
+ * `Unknown option: -P` -- which is why the flag is not used.
  *
  * **Nothing is added to `PYTHONPATH`, and that is a decision rather than an omission.** The base
  * environment is carried through untouched, so the interpreter branch resolves `tools` out of the

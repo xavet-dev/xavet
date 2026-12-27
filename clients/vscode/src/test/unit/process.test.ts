@@ -358,10 +358,11 @@ describe("spawning the resolved service command", () => {
 
   it("disables the interpreter's implicit path entry, and only for the interpreter route", () => {
     // Defence in depth behind the cwd pin, and pointed at the one branch whose `sys.path[0]` is the
-    // working directory at all: a console script's is its own `bin` directory. Measured rather than
-    // assumed -- CPython 3.9, which `requires-python = ">=3.9"` still admits, ignores this variable
-    // (it arrived in 3.11) and rejects the equivalent `-P` flag outright, which is why the flag is
-    // not used and why the cwd pin is what actually carries the guarantee.
+    // working directory at all: a console script's is its own `bin` directory. Every
+    // supported Python knows the variable (it arrived in 3.11), but `xavet.pythonPath` can name an
+    // older interpreter. Measured on CPython 3.9: it ignores the variable and rejects the
+    // equivalent `-P` flag outright, which is why the flag is not used and why the cwd pin is what
+    // actually carries the guarantee.
     const interpreter = serviceSpawnEnvironment(
       { command: "/opt/venv/bin/python", args: ["-m", "server"], source: "python-module" },
       { PATH: "/usr/bin", PYTHONPATH: "/opt/xavet" },

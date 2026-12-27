@@ -12,7 +12,7 @@ the [CLI reference](assessor-workbench-cli.md). The extension gets its data from
 
 There is no package to install into VS Code yet. You build the extension and start VS Code with it. You need:
 
-- Python 3.9 or newer, for `xavet-service`;
+- Python 3.11 or newer, for `xavet-service`;
 - Node 24 or newer, to build the extension;
 - VS Code Desktop 1.134 or newer. The tests run on 1.134.0 only.
 

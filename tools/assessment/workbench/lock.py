@@ -72,7 +72,7 @@ import contextlib
 import os
 import socket
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Iterator, Optional, Union
 
@@ -147,7 +147,7 @@ def _lock_payload() -> bytes:
         {
             "pid": os.getpid(),
             "hostname": socket.gethostname(),
-            "acquired_at": datetime.now(timezone.utc)
+            "acquired_at": datetime.now(UTC)
             .isoformat(timespec="microseconds")
             .replace("+00:00", "Z"),
         }

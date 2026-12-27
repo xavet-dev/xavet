@@ -13,15 +13,11 @@ what Part A's own exit condition asserts exists.
 
 from __future__ import annotations
 
+import tomllib
 from pathlib import Path
 
 import pytest
 import yaml
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python 3.9: stdlib tomllib is 3.11+; tomli is the pinned backport.
-    import tomli as tomllib
 
 from tools.assessment import applicability, catalog_loader, gates, profile_invariants, schema
 from tools.assessment.catalog import render
@@ -239,7 +235,7 @@ def test_exactly_the_seven_part_a_schemas_exist():
 #
 # Actually running the full combined suite and confirming both Python versions is Task 12's/this
 # task's validation step (`python -m pytest tools/harness/tests tools/assessment/tests`, run on
-# 3.9 and 3.14), not something this module re-executes as a subprocess -- doing so from inside the
+# 3.11 and 3.14), not something this module re-executes as a subprocess -- doing so from inside the
 # suite itself would be redundant (pytest is already mid-run) and could recurse. What *is* checked
 # here is that both test directories are actually wired into the project's test configuration, so a
 # plain `pytest` invocation with no arguments covers both -- the CI-observable half of this claim.

@@ -9,15 +9,16 @@ branches on them:
   there, so a root that cannot be inspected would be reported as a missing one.
 - `Path.resolve()` raises `RuntimeError` for a symlink loop up to Python 3.12. From 3.13 on it
   returns the path of the loop, as if it named a file.
-- `os.path.realpath()` returns a path holding a NUL as it stands up to Python 3.9, and raises
-  `ValueError` on 3.14. An `objects` entry of a hand-edited manifest can hold one. It also gives up
-  at a symlink loop up to 3.9: the links behind the loop stay in its answer, so a containment check
-  on that answer passes a link that leads out.
+- `os.path.realpath()` returned a path holding a NUL as it stands up to Python 3.9, and raises
+  `ValueError` on 3.11 and 3.14. An `objects` entry of a hand-edited manifest can hold one.
+- `os.path.realpath()` gives up at a symlink loop on Python 3.11, and no longer on 3.14: the links
+  behind the loop stay in its answer, so a containment check on that answer passes a link that
+  leads out.
 
-The functions here give the answers of Python 3.9, which the error codes are defined by, except for
-that last one. They ask the operating system themselves, because its answers did not change. Program
-code uses them for every path that is not package data, which `test_filesystem.py` enforces.
-`resolve_inside` is the one containment check.
+The functions here give the answers of Python 3.9, except for that last one: it was the oldest
+supported version when the error codes were defined. They ask the operating system themselves,
+because its answers did not change. Program code uses them for every path that is not package data,
+which `test_filesystem.py` enforces. `resolve_inside` is the one containment check.
 
 `read_bytes` and `read_text` are how a file is read that somebody else may have put there, and they
 read regular files only: a named pipe would keep the command waiting for a writer that never comes.
@@ -40,7 +41,7 @@ PathLike = Union[str, Path]
 
 #: The errors that mean "nothing is there": no such name, a file where a directory is needed, and a
 #: symlink loop, which leads nowhere. Every other error means that the question was not answered.
-#: Python 3.9 has `EBADF` here too, but no call on a path can produce it.
+#: `pathlib` has `EBADF` here too on Python 3.11, but no call on a path can produce it.
 _ABSENT_ERRNOS = frozenset({errno.ENOENT, errno.ENOTDIR, errno.ELOOP})
 
 

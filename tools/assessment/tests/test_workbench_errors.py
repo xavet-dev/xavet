@@ -582,8 +582,8 @@ def test_no_workbench_module_calls_the_schema_validator_directly():
 # --------------------------------------------------------------------------
 
 
-def test_the_limit_leaves_python_3_9_room_to_walk_what_it_admits():
-    # The value is a promise to every recursive stage behind it. On Python 3.9 the JSON codec's C
+def test_the_limit_leaves_python_3_11_room_to_walk_what_it_admits():
+    # The value is a promise to every recursive stage behind it. On Python 3.11 the JSON codec's C
     # code counts against the same limit as Python frames do, so the document and the call stack
     # that handles it have to fit together.
     assert sys.getrecursionlimit() - MAX_NESTING_DEPTH >= 400
@@ -659,7 +659,7 @@ def test_parse_json_hands_over_the_callers_constant_hook():
 def test_refuse_deep_tree_judges_the_same_depth_as_the_parser():
     for depth in (1, MAX_NESTING_DEPTH - 1, MAX_NESTING_DEPTH):
         refuse_deep_tree(json.loads("[" * depth + "]" * depth))
-    # Built rather than parsed: Python 3.9 may parse this one, and need not.
+    # Built rather than parsed: `parse_json` refuses this one, and `json.loads` need not read it.
     with pytest.raises(NestingTooDeep):
         refuse_deep_tree(_nested(MAX_NESTING_DEPTH))
     with pytest.raises(NestingTooDeep):

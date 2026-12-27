@@ -123,7 +123,7 @@ def test_read_refuses_a_hand_written_object_carrying_nan(tmp_path):
 
 
 def test_content_digest_refuses_content_nested_past_the_recursion_limit():
-    # Python 3.9's `json.dumps` raises `RecursionError` -- not a `ValueError` -- for such a tree, so
+    # Python 3.11's `json.dumps` raises `RecursionError` -- not a `ValueError` -- for such a tree, so
     # this used to escape untranslated from *both* directions: the write path, and (three lines
     # after its own guarded parse) `read_content_addressed_object`'s digest recomputation. The tree
     # is built iteratively, so the test itself never needs the stack it is probing.
@@ -344,7 +344,7 @@ def test_read_rejects_an_object_whose_bytes_are_not_json(tmp_path):
 
 
 def test_read_rejects_an_object_nested_past_the_recursion_limit(tmp_path):
-    # Python 3.9's `json.loads` raises `RecursionError` -- a `RuntimeError`, not a `ValueError` --
+    # Python 3.11's `json.loads` raises `RecursionError` -- a `RuntimeError`, not a `ValueError` --
     # for such an input, so this used to be the one exception that left this module untranslated,
     # crossing every service boundary (each of which catches only `WorkbenchError`) and surfacing as
     # exit 3, "a genuine programming bug", for untrusted workspace content.

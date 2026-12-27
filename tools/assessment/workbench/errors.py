@@ -70,7 +70,7 @@ translate their own `RecursionError` where they run (:func:`validate_tree` and t
 `except (TypeError, ValueError, RecursionError)`), so neither can silently skip past this guard.
 
 **How deep a tree may be is this program's rule, not the interpreter's.** The C code of the JSON
-codec stops near 1000 levels on Python 3.9 and accepts tens of thousands on 3.14, so a rule that
+codec stops near 1000 levels on Python 3.11 and accepts tens of thousands on 3.14, so a rule that
 waits for its `RecursionError` gives two answers to one document. :data:`MAX_NESTING_DEPTH` is the
 one limit, and it is applied at the stages whose own limit moved: :func:`parse_json` is the only way
 a workbench module parses JSON it did not write, and :func:`refuse_deep_tree` stands before the
@@ -105,7 +105,7 @@ RECURSION_DEPTH_VALIDATOR = "recursion-depth"
 
 #: How many objects and arrays may stand inside one another in a document, the outermost included.
 #: The deepest document in this repository has 10 levels. The value is `arxml.loading`'s for XML,
-#: and about half of what Python 3.9 can walk, so a caller that is itself deep in the stack does not
+#: and about half of what Python 3.11 can walk, so a caller that is itself deep in the stack does not
 #: meet the interpreter's limit first.
 MAX_NESTING_DEPTH = 512
 
@@ -117,8 +117,8 @@ _JSON_STRUCTURE = re.compile(r'\\.|["\[\]{}]', re.DOTALL)
 class NestingTooDeep(RecursionError):
     """A document nested deeper than :data:`MAX_NESTING_DEPTH`.
 
-    A `RecursionError`, because it stands for the one that Python 3.9 raises for such a document and
-    every boundary handles.
+    A `RecursionError`, because it stands for the one that Python 3.11 raises for a document about
+    twice as deep, and every boundary handles that one.
     """
 
     def __init__(self) -> None:

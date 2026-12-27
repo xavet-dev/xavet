@@ -22,16 +22,12 @@ from __future__ import annotations
 
 import json
 import re
+import tomllib
 from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python 3.9: stdlib tomllib is 3.11+; tomli is the pinned backport.
-    import tomli as tomllib
 
 from tools.assessment import catalog_loader, gates, schema
 from tools.assessment.catalog import render

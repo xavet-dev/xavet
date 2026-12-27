@@ -1,8 +1,9 @@
 """Tests for `tools/assessment/_filesystem.py`: one answer about a path on every Python version.
 
-The expected answers are Python 3.9's, written out rather than taken from `pathlib`, so that the
-suite asserts the same thing on each version. The services' own suites assert the error codes that
-follow from them; the last section here covers the ones no other suite does.
+The expected answers are Python 3.9's, which the error codes were defined by. They are written out
+rather than taken from `pathlib`, so that the suite asserts the same thing on each version.
+The services' own suites assert the error codes that follow from them; the last section here covers
+the ones no other suite does.
 """
 
 from __future__ import annotations
@@ -212,7 +213,7 @@ def test_realpath_keeps_a_name_no_file_can_have_below_its_resolved_parent(tree, 
     ],
 )
 def test_realpath_follows_every_link_behind_a_loop(tree, name, leads_to):
-    # Python 3.9's own stops at the loop and leaves the links behind it in its answer.
+    # Python 3.11's own stops at the loop and leaves the links behind it in its answer.
     (tree / "through-loop").symlink_to("loop/../link-to-file")
     (tree / "through-loop-and-a-directory").symlink_to("loop/../link-to-directory/below")
 

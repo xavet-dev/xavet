@@ -689,8 +689,8 @@ def test_a_document_that_is_a_symlink_loop_is_reported_not_crashed_into(
 
     A shell glob over a delivered artifact tree is how a cycle reaches `--file`, and the tree is the
     assessed party's. The loader always handled it (`ELOOP` -> `document-unreadable`); what did not
-    was the *reporting* step, where `document_key` resolves the path to name the document. On Python
-    3.9 and 3.10 that is a `RuntimeError` whose message embeds the absolute path -- so the verb took
+    was the *reporting* step, where `document_key` resolves the path to name the document. Up to
+    Python 3.12 that is a `RuntimeError` whose message embeds the absolute path -- so the verb took
     the exit-3 backstop, printed a traceback carrying the operator's filesystem, and reported no
     verdict for any document in the run. Here it is exit 1, a named block, and the file's own name.
     """

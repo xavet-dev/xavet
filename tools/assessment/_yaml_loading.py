@@ -6,10 +6,10 @@ handed to `datetime.date`, which raises a bare `ValueError`; `!!bool maybe` is a
 `yaml.YAMLError`, so each would cross every boundary that handles a document that cannot be read.
 Here each is one, at the parse.
 
-Python 3.11 limits how many digits `int` and `str` convert to each other, and the maintenance
-releases of the older versions have the limit too. A number past it is one more such error, and a
-hexadecimal one is read and raises it later, wherever the document is first written or quoted. It is
-refused at the parse as well. An interpreter without the limit reads the number as before.
+Python limits how many digits `int` and `str` convert to each other. A number past the limit is one
+more such error, and a hexadecimal one is read and raises it later, wherever the document is first
+written or quoted. It is refused at the parse as well. Every supported version has the limit, but a
+user can switch it off (`PYTHONINTMAXSTRDIGITS=0`), and then the number is read as it stands.
 
 `RecursionError` is not renamed: every boundary handles it beside `yaml.YAMLError`.
 

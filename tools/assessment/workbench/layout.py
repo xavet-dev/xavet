@@ -19,10 +19,11 @@ things forced that shape:
   a later format bump can stay backward-compatible; a commit that silently upgraded the manifest it
   rewrote would defeat that. Only the layout that loaded a manifest knows the value it was loaded
   under, which is another reason `to_manifest` lives on the instance.
-- **Python 3.9.** `pyproject.toml` requires `>=3.9` and CI runs a `3.9`/`3.14` matrix, so
-  `@dataclass(kw_only=True)` -- the obvious fix for a base class contributing fields ahead of a
-  subclass's own -- does not exist here. A mixin with no fields has no ordering problem, and each
-  concrete layout's fields stay exactly where a reader finds them today.
+- **The order of the fields.** A base class with fields puts them ahead of a subclass's own. A mixin
+  with no fields has no ordering problem, and each concrete layout's fields stay exactly where a
+  reader finds them today. When this was decided, Python 3.9 was supported and had no
+  `@dataclass(kw_only=True)`, the obvious fix. Every supported version has it now, but the two
+  reasons above do not depend on it.
 
 What *is* shared is the part that must not be written twice: :meth:`ManifestLayout.path_for`, the
 single choke point through which any tracked object's path is obtained. Root content is

@@ -1,8 +1,9 @@
 """Tests for `tools/assessment/_yaml_loading.py`: every document that cannot be read is a
 `yaml.YAMLError`.
 
-Whether there is an integer that the interpreter will not print depends on the interpreter: Python 3.9.6 has no limit and 3.14 has
-one. The tests therefore set the answer of the interpreter themselves, and one asks the real one.
+Whether there is an integer that the interpreter will not print depends on its settings:
+`PYTHONINTMAXSTRDIGITS=0` switches the limit off. The tests therefore set the answer of the
+interpreter themselves, and one asks the real one.
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ class _Refused(Exception):
 
 @pytest.fixture
 def digit_limit(monkeypatch):
-    """The refusal of an interpreter that has the limit, on every version."""
+    """The refusal of an interpreter that has the limit, whatever its settings."""
 
     def refuse(loader, node):
         raise ValueError("Exceeds the limit (4300 digits) for integer string conversion")

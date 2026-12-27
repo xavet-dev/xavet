@@ -30,10 +30,9 @@ M3A-1 moved that guard onto :class:`layout.ManifestLayout`, which :class:`Worksp
 derives from. Nothing about a workspace changed: the same three escapes are refused under the same
 codes, and `WorkspaceLayout.path_for` still resolves here. What changed is that M3A-1's assessment-session
 root, governed by its own manifest, applies the *same* guard rather than a second copy of it that
-could drift. The mixin declares no dataclass fields (the project targets Python 3.9, which has no
-`@dataclass(kw_only=True)`), so this class's five fields stay exactly where they were, and
-:meth:`WorkspaceLayout.to_manifest` is what tells the shared commit protocol how a `workspace.yaml`
--- as opposed to a `session.yaml` -- is assembled.
+could drift. The mixin declares no dataclass fields (:mod:`layout` says why), so this class's five
+fields stay exactly where they were, and :meth:`WorkspaceLayout.to_manifest` is what tells the
+shared commit protocol how a `workspace.yaml` -- as opposed to a `session.yaml` -- is assembled.
 
 Task 8 adds the diagnose/repair pair, and the split between them is the design. This module holds the
 first half:

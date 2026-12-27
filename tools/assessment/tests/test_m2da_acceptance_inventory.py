@@ -131,10 +131,10 @@ def _non_protocol_module_sources() -> dict[str, str]:
 # --------------------------------------------------------------------------
 
 
-#: Every top-level package `workbench/` imports, named exactly rather than filtered against a
-#: stdlib list (`sys.stdlib_module_names` is 3.10+; this repo supports 3.9). Only two are not
-#: standard library: `tools`, the repo's own package, and `yaml`, which M1/M2 already depend on.
-#: Notably absent is any CLI framework -- Overview #4's "`argparse`, one dependency" is what this
+#: Every top-level package `workbench/` imports, named exactly rather than filtered against
+#: `sys.stdlib_module_names`, which would let a new standard module such as `http` pass. Only two
+#: are not standard library: `tools`, the repo's own package, and `yaml`, which M1/M2 already depend
+#: on. Notably absent is any CLI framework -- Overview #4's "`argparse`, one dependency" is what this
 #: pins -- and any RPC, HTTP or subprocess machinery.
 _EXPECTED_IMPORT_ROOTS = frozenset(
     {

@@ -25,7 +25,9 @@ a gate is triggered against it. Section 10 lists the limits that change how you 
 
 ## 2. Installation
 
-You need Python 3.9 or newer. The examples are written for a POSIX shell and also use `jq`, which reads JSON.
+You need Python 3.11 or newer. The `python3` that Apple ships with macOS is 3.9 and too old: the
+[README](../README.md#installation-and-a-first-command) says what to do then. The examples are written for a POSIX shell
+and also use `jq`, which reads JSON.
 
 Run this in the root directory of the repository:
 

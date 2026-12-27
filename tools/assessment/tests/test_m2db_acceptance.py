@@ -30,15 +30,11 @@ from __future__ import annotations
 
 import ast
 import subprocess
+import tomllib
 from pathlib import PurePosixPath
 from typing import Iterable
 
 import pytest
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python 3.9: stdlib tomllib is 3.11+; tomli is the pinned backport.
-    import tomli as tomllib
 
 from tools.assessment.tests import _wheel_inventory
 from tools.assessment.tests._protocol_fixtures import (

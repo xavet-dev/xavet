@@ -48,16 +48,12 @@ import subprocess
 import sys
 import tarfile
 import textwrap
+import tomllib
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 
 import pytest
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python 3.9: stdlib tomllib is 3.11+; tomli is the pinned backport.
-    import tomli as tomllib
 
 from tools.assessment.arxml import schema_validation
 from tools.assessment.tests import _wheel_inventory

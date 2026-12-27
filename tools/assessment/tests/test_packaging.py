@@ -1,9 +1,9 @@
 """Real-packaging test (Part C).
 
-Builds an actual wheel from the checkout (`python -m pip wheel . --no-deps --no-build-isolation`,
-same invocation the plan specifies and this repo's own CI/README dev-setup already produce a
-compatible build environment for -- `requirements-dev.lock` pins a `setuptools` that meets
-`[build-system]`), then asserts two different kinds of thing against it:
+Builds an actual wheel from a copy of the checkout (`python -m pip wheel . --no-deps
+--no-build-isolation`, same invocation the plan specifies and this repo's own CI/README dev-setup
+already produce a compatible build environment for -- `requirements-dev.lock` pins a `setuptools`
+that meets `[build-system]`), then asserts two different kinds of thing against it:
 
 1. An **exact** inventory (via `zipfile`, no extras, no omissions) of the three data-only
    directories under `tools/assessment` that `package-data` globs govern and that silently drop
@@ -60,6 +60,7 @@ except ModuleNotFoundError:  # Python 3.9: stdlib tomllib is 3.11+; tomli is the
     import tomli as tomllib
 
 from tools.assessment.arxml import schema_validation
+from tools.assessment.tests import _wheel_inventory
 from tools.assessment.tests._wheel_inventory import (
     ARXML_PACKAGE_PATH,
     COMPARE_PACKAGE_PATH,
@@ -81,6 +82,7 @@ from tools.assessment.tests._wheel_inventory import (
     WHEEL_BUILD_TIMEOUT_SECONDS,
     WHEEL_INSTALL_TIMEOUT_SECONDS,
     build_sdist,
+    build_wheel,
     expected_protocol_fixture_members,
     expected_protocol_schema_members,
 )
@@ -449,9 +451,10 @@ print(build_wheel(Path(sys.argv[1])).name)
 
 
 def test_wheels_built_at_the_same_time_do_not_break_each_other(tmp_path: Path):
-    """`pip wheel` works inside the checkout's one `build/`, and `pytest -n` has a `built_wheel` per
-    worker process. Separate processes here, because that is what the workers are. Each has a
-    temporary directory of its own, as two runs started from different environments do."""
+    """`pip wheel` works inside the `build/` of the directory it builds from, so two builds in one
+    directory break each other, and `pytest -n` has a `built_wheel` per worker process. Separate
+    processes here, because that is what the workers are. Each has a temporary directory of its own,
+    as two runs started from different environments do."""
 
     def build(number: int) -> subprocess.CompletedProcess:
         dest_dir = tmp_path / str(number)
@@ -463,8 +466,8 @@ def test_wheels_built_at_the_same_time_do_not_break_each_other(tmp_path: Path):
             env={**os.environ, "TMPDIR": str(temp_dir)},
             capture_output=True,
             text=True,
-            # The builds may run one after another, and each has its own limit.
-            timeout=_SIMULTANEOUS_BUILDS * WHEEL_BUILD_TIMEOUT_SECONDS,
+            # More than the limit of the build itself, which ends first and says more.
+            timeout=2 * WHEEL_BUILD_TIMEOUT_SECONDS,
             check=False,
         )
 
@@ -474,6 +477,66 @@ def test_wheels_built_at_the_same_time_do_not_break_each_other(tmp_path: Path):
     failures = [result.stderr for result in results if result.returncode != 0]
     assert not failures, f"{len(failures)} of {len(results)} builds failed:\n" + "\n".join(failures)
     assert len(list(tmp_path.glob("*/*.whl"))) == _SIMULTANEOUS_BUILDS
+
+
+@pytest.fixture
+def small_checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A small project in the place of the checkout. Only the test that asked for it uses it, so a
+    change there comes from the build and not from another worker."""
+    checkout = tmp_path / "checkout"
+    (checkout / "tools").mkdir(parents=True)
+    for name, text in {
+        "pyproject.toml": (
+            '[project]\nname = "small"\nversion = "1"\n'
+            '[build-system]\nrequires = ["setuptools"]\n'
+            'build-backend = "setuptools.build_meta"\n'
+            '[tool.setuptools]\npackages = ["tools"]\npackage-data = {tools = ["*.yaml"]}\n'
+        ),
+        "tools/__init__.py": "",
+    }.items():
+        (checkout / name).write_text(text, encoding="utf-8")
+    monkeypatch.setattr(_wheel_inventory, "REPO_ROOT", checkout)
+    return checkout
+
+
+def _change_times(folder: Path) -> dict:
+    """A directory gets a new time also when something is made in it and removed again."""
+    return {
+        path.relative_to(folder).as_posix(): path.stat().st_ctime_ns
+        for path in (folder, *folder.rglob("*"))
+    }
+
+
+@pytest.mark.parametrize("build", [build_wheel, build_sdist])
+def test_a_build_changes_nothing_in_the_checkout(build, small_checkout: Path, tmp_path: Path):
+    """A test in another worker may read the checkout at any moment of the build."""
+    before = _change_times(small_checkout)
+
+    build(tmp_path)
+
+    after = _change_times(small_checkout)
+    names = before.keys() | after.keys()
+    changed = sorted(name for name in names if before.get(name) != after.get(name))
+    assert not changed, f"the build made, changed or removed: {changed}"
+
+
+def test_a_build_takes_what_an_earlier_one_left_in_the_checkout(
+    small_checkout: Path, tmp_path: Path
+):
+    """As a build in the checkout does. Else the tests of the contents would pass while a wheel that
+    somebody builds there holds a file that must not go out."""
+    for name, text in {
+        "build/lib/tools/left.yaml": "",
+        "small.egg-info/SOURCES.txt": "closed/named.txt\n",
+        "closed/named.txt": "",
+    }.items():
+        (small_checkout / name).parent.mkdir(parents=True, exist_ok=True)
+        (small_checkout / name).write_text(text, encoding="utf-8")
+
+    with zipfile.ZipFile(build_wheel(tmp_path)) as wheel:
+        assert "tools/left.yaml" in wheel.namelist()
+    with tarfile.open(build_sdist(tmp_path)) as archive:
+        assert "small-1/closed/named.txt" in archive.getnames()
 
 
 # --------------------------------------------------------------------------

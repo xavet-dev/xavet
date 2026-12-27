@@ -11,9 +11,10 @@ per consuming test module.
 
 from __future__ import annotations
 
-import fcntl
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Iterable
 
@@ -1509,33 +1510,55 @@ def expected_protocol_fixture_members() -> set[str]:
 
 
 def build_wheel(dest_dir: Path) -> Path:
-    """Build a real wheel from the checkout into `dest_dir`, exactly as the plan and this repo's
-    CI/README dev-setup invoke it, and return the built `.whl` path.
+    """Build a real wheel of the checkout into `dest_dir`, with the `pip` command that the plan and
+    this repo's CI/README dev-setup use, and return the built `.whl` path.
 
     Bounded by `WHEEL_BUILD_TIMEOUT_SECONDS` so a stalled `pip` fails the test instead of hanging
     the run indefinitely.
-
-    One build at a time per checkout: `pip wheel` works inside the checkout's `build/`, and two
-    builds there break each other. The lock is on a file of the checkout, so that every build there
-    takes the same one, whatever its `TMPDIR`. The wait for it does not count against the timeout.
     """
     options = ("--no-deps", "--no-build-isolation", "-w", str(dest_dir))
-    return _build("wheel", ("-m", "pip", "wheel", str(REPO_ROOT), *options), dest_dir, "*.whl")
+    return _build("wheel", ("-m", "pip", "wheel", ".", *options), dest_dir, "*.whl")
 
 
 def build_sdist(dest_dir: Path) -> Path:
-    """Build a real source distribution and return its path, under the lock of `build_wheel`. `pip` has
-    no command for it, so the backend that `pyproject.toml` names is asked itself."""
+    """Build a real source distribution and return its path. `pip` has no command for it, so the
+    backend that `pyproject.toml` names is asked itself."""
     code = "import sys; from setuptools import build_meta; build_meta.build_sdist(sys.argv[1])"
     return _build("sdist", ("-c", code, str(dest_dir)), dest_dir, "*.tar.gz")
 
 
+#: What a build does not get to see: the history, the caches, the environments and the working files
+#: of tools. Everything else is copied, also what git ignores. A build takes files that an earlier
+#: one left in `build/` or named in `*.egg-info/`, and the packaging tests must see that it does.
+NOT_COPIED = (
+    ".git",
+    ".claude",
+    ".venv",
+    "venv",
+    "node_modules",
+    ".vscode-test",
+    "__pycache__",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+)
+
+
 def _build(kind: str, arguments: tuple[str, ...], dest_dir: Path, pattern: str) -> Path:
-    with (REPO_ROOT / "pyproject.toml").open("rb") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)  # released when the file is closed
+    """Run one build in a temporary copy of the checkout. The backend writes into the directory it
+    builds from, for example a second copy of the code, and a test that reads the checkout in a
+    parallel process must not see that. Builds share no directory, so they need no lock."""
+    with tempfile.TemporaryDirectory(prefix="xavet-build-") as temporary:
+        copy = Path(temporary) / "checkout"
+        shutil.copytree(
+            REPO_ROOT,
+            copy,
+            ignore=shutil.ignore_patterns(*NOT_COPIED),
+            ignore_dangling_symlinks=True,
+        )
         result = subprocess.run(
             [sys.executable, *arguments],
-            cwd=REPO_ROOT,
+            cwd=copy,
             capture_output=True,
             text=True,
             timeout=WHEEL_BUILD_TIMEOUT_SECONDS,
